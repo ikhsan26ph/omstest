@@ -1,8 +1,8 @@
 # Coverage Review — OMS017 Penugasan Tracking
 
 Reviewer: QA Reviewer (AUTO MODE)
-Tanggal review: 2026-08-29 (addendum: 2026-09-18)
-Sumber: `oms017-penugasan-tracking.analysis.md` (83 REQ termasuk REQ-065a..c, 22 layar UI Inventory), `oms017-penugasan-tracking.feature` (196 skenario Gherkin), `oms017-penugasan-tracking.scenarios.json` (196 entri sidecar)
+Tanggal review: 2026-08-29 (addendum: 2026-09-18, 2026-09-19, 2026-11-27, 2026-12-02)
+Sumber: `oms017-penugasan-tracking.analysis.md` (104 REQ termasuk REQ-065a..c dan REQ-081..101, 22 layar desain + 4 layar live SP-* pada UI Inventory), `oms017-penugasan-tracking.feature` (241 skenario Gherkin), `oms017-penugasan-tracking.scenarios.json` (246 entri sidecar) — angka per addendum 2026-11-27
 
 ---
 
@@ -10,11 +10,13 @@ Sumber: `oms017-penugasan-tracking.analysis.md` (83 REQ termasuk REQ-065a..c, 22
 
 | Kategori | Jumlah | % dari total |
 |---|---|---|
-| Positive (TC-P-001..069) | 69 | 35.2% |
-| Negative (TC-N-001..061) | 61 | 31.1% |
-| Edge (TC-E-001..042) | 42 | 21.4% |
-| Stress (TC-S-001..024) | 24 | 12.2% |
-| **Total** | **196** | **100%** |
+| Positive (TC-P-001..091) | 91 | 37.0% |
+| Negative (TC-N-001..076) | 76 | 30.9% |
+| Edge (TC-E-001..053) | 53 | 21.5% |
+| Stress (TC-S-001..026) | 26 | 10.6% |
+| **Total** | **246** | **100%** |
+
+_Angka tabel diperbarui pada addendum 2026-11-27 dan 2026-12-02 (sebelumnya 69/61/42/24 = 196 → 241 → 246). Butir verdict di bawah merepresentasikan review 2026-08-29 kecuali disebut lain._
 
 **Verdict keseluruhan: LULUS DENGAN CATATAN (Pass with Minor Findings).**
 
@@ -133,7 +135,7 @@ Kategori: P=positive, N=negative, E=edge, S=stress. Status: **Full** = memiliki 
 | REQ-004 | Paginasi default 20/halaman | TC-P-004, TC-P-005, TC-N-006, TC-E-002, TC-E-003, TC-S-001, TC-S-002, TC-S-003, TC-S-006 | P,N,E,S | Full |
 | REQ-005 | Urutan data terbaru di atas | TC-P-006, TC-E-004, TC-S-002 | P,E,S | Partial (tanpa N) |
 | REQ-006 | Kolom tabel (4 kolom) | TC-P-007, TC-P-011, TC-E-005 | P,E | Partial (tanpa N) |
-| REQ-007 | Action menu 4 opsi | TC-P-002, TC-P-008, TC-P-009, TC-P-012, TC-N-002 | P,N | Full |
+| REQ-007 | Action menu (matriks jenis × status, revisi 2026-12-02) | TC-P-002, TC-P-008, TC-P-009, TC-P-012, TC-N-002, TC-E-052 | P,N,E | Full |
 | REQ-008 | Tombol Tambah Penugasan | TC-P-010 | P | Partial (tanpa N) |
 | REQ-009 | Filter ID Order | TC-P-013, TC-N-007, TC-N-009, TC-E-008, TC-S-004 | P,N,E,S | Full |
 | REQ-010 | Filter Jenis Shipment | TC-P-021, TC-N-008 | P,N | Full |
@@ -248,3 +250,143 @@ User/BA mengonfirmasi eksplisit bahwa REQ-065a/b/c (Mode Penugasan menentukan me
 - **Gap coverage yang diketahui, BELUM ditutup**: seluruh skenario tertulis untuk REQ-064 s.d. REQ-067 dan REQ-065a/b/c (`TC-P-056`, `TC-P-057`, `TC-N-042/043/044/045/047/061`, `TC-E-033/034/035`, `TC-S-020`) memakai precondition order **FCL saja** — TIDAK ADA satu pun skenario dengan precondition LCL untuk area Penugasan Sopir Bongkar. `TC-P-057`/`TC-N-061` sudah diberi catatan (`notes`) yang menyebutkan applicability LCL, tapi ini BUKAN pengganti skenario nyata — status REQ tetap dihitung berdasarkan bukti FCL saja.
 - Tidak ditambahkan skenario LCL baru pada addendum ini karena belum ada verifikasi langsung terhadap layar Penugasan Sopir Bongkar varian LCL (selector/field bisa saja sedikit berbeda, mis. label `Jenis Pengiriman`) — menambah skenario tanpa bukti berisiko mengarang perilaku. Rekomendasi: jalankan 1 order LCL (Metode Pengiriman Door to Door) melalui Tambah Penugasan → Penugasan Sopir Bongkar dengan kedua Mode Penugasan (kalau tersedia) sebelum menuliskan skenario LCL definitif.
 - Statistik Ringkasan Eksekutif & RTM **tidak berubah** pada addendum ini (tidak ada skenario ditambah/dihapus).
+
+## Addendum — 2026-11-27
+
+Improvement **"Simpan Parsial Penugasan Tracking"** (FTL/FCL) sudah live dan diverifikasi di staging 2026-11-25 s.d. 2026-11-27; ground truth yang dikonfirmasi user: `artifacts/partial-save/GROUND-TRUTH.md`. Tiket bug-candidate: `shared/tickets/2026-11-26-simpan-parsial-penugasan.md`. Keputusan user dicatat di `shared/decisions.md` (entri 2026-11-27).
+
+### Ringkasan perubahan
+
+**REQ direvisi (ID tetap, ditandai "(revisi 2026-11-27)" / catatan 2026-11-27 di `analysis.md`):**
+- REQ-024 — Pilih Order kini menampilkan order yang penugasannya **belum lengkap** (order parsial tetap tampil; teks opsi = total unit).
+- REQ-029 — card hanya untuk unit **sisa**, penomoran mengikuti nomor asli.
+- REQ-035 — Batal = `confirm()` native "Perubahan akan hilang. Yakin ingin membatalkan?"; assignment yang sudah tersimpan tetap ada.
+- REQ-036 — Simpan per card + Simpan Semua (FTL/FCL ≥ 2 unit) / Simpan (1 unit); dialog "Konfirmasi Penugasan" (Periksa Kembali / Simpan) sebelum simpan; pop-up "Penugasan Berhasil"; **tanpa toast**.
+- REQ-043, REQ-045, REQ-046, REQ-049 — FCL: jadwal kapal di atas, gating card, jadwal tersimpan pada simpan pertama, error ETD Connecting inline langsung ("ETD Connecting maksimal Tiba (ETA)").
+- Catatan saja: REQ-020 (status per assignment), REQ-032/REQ-042 (rujuk REQ-100, PARSIAL-04), REQ-033 (bug-candidate PARSIAL-01, REQ tetap), REQ-065a (Mode Penugasan tergantung entitlement).
+
+**REQ baru — section M (REQ-081 s.d. REQ-101, 21 REQ):** REQ-081 Simpan per card · REQ-082 Simpan Semua · REQ-083 Visibilitas Simpan per card & footer · REQ-084 Card tersimpan hilang · REQ-085 Pop-up parsial vs final · REQ-086 Teks jumlah pop-up · REQ-087 Esc/klik luar pop-up · REQ-088 FCL jadwal di atas & gating card · REQ-089 Card tersembunyi lagi saat jadwal dikosongkan · REQ-090 Jadwal read-only setelah simpan pertama · REQ-091 Perubahan jadwal via Edit tercermin · REQ-092 FCL CY to Door/CY to CY simpan parsial · REQ-093 Status "Ditugaskan" & 1 baris per assignment · REQ-094 Mode Penugasan — tenant OMS-only · REQ-095 Mode Penugasan — tenant OMS+TMS · REQ-096 Mode — sopir manual · REQ-097 Mode — FCL CY to Door · REQ-098 Banner PIC (FCL) · REQ-099 Validasi duplikasi armada/sopir · REQ-100 Label Sopir Muat manual FCL · REQ-101 Label tombol pop-up parsial FCL.
+
+**Dokumen analysis lain:** UF-02/UF-03 direvisi, UF-07 (Simpan Parsial) baru; UI Inventory SP-FTL, SP-FCL (termasuk jadwal read-only), SP-KONF, SP-OK + baris Pemetaan Layar → REQ; Assumptions Log D-21 s.d. D-28 (D-22 mengoreksi D-20: Closing Time live = tanggal + jam).
+
+**Skenario diubah (42):** TC-P-023, 026, 027, 031, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046 · TC-N-017, 020, 021, 022, 025, 026, 027, 028, 029, 030, 032, 033, 059 · TC-E-017, 018, 019, 020, 021, 022, 035 · TC-S-007, 010, 011, 012, 013, 014 (catatan: TC-P-036 & TC-N-022 hanya `notes`). Perubahan utama: ekspektasi toast "tersimpan" → pop-up "Penugasan Berhasil"; tombol "Ya"/"Tidak" → "Simpan"/"Periksa Kembali" pada dialog "Konfirmasi Penugasan"; Batal → `confirm()` native; FCL mengisi jadwal dulu lalu Simpan per card / Simpan Semua; TC-N-029/030 kini menguji gating (card tersembunyi + Simpan Semua disabled), TC-E-022 kini "Direct↔Connecting tidak menghapus isian connecting". Judul JSON skenario yang diubah disinkronkan dengan `.feature`.
+
+**Skenario baru (44):** TC-P-070..089 (20), TC-N-062..074 (13), TC-E-043..051 (9), TC-S-025..026 (2).
+
+**Total skenario: 196 → 240** (positive 69→89, negative 61→74, edge 42→51, stress 24→26). Total REQ: 83 → 104.
+
+### RTM — REQ baru (REQ-081 s.d. REQ-101)
+
+| REQ | Deskripsi Singkat | Scenario IDs | Kategori | Status |
+|---|---|---|---|---|
+| REQ-081 | Simpan per card | TC-P-070, TC-P-078, TC-P-081, TC-P-084, TC-N-059, TC-N-062, TC-N-063, TC-N-065, TC-N-073, TC-S-025, TC-S-026 | P,N,S | Full |
+| REQ-082 | Simpan Semua (all-or-nothing) | TC-P-072, TC-P-082, TC-N-064, TC-N-072, TC-E-048, TC-S-007 | P,N,E,S | Full |
+| REQ-083 | Visibilitas Simpan per card & footer | TC-P-074, TC-P-088, TC-N-074, TC-E-050 | P,N,E | Full |
+| REQ-084 | Card tersimpan hilang / masuk ulang card sisa | TC-P-071, TC-P-073, TC-P-078, TC-E-047, TC-S-025 | P,E,S | Partial (tanpa N) |
+| REQ-085 | Pop-up parsial vs final | TC-P-070, TC-P-071, TC-P-072, TC-P-074, TC-P-075, TC-P-086, TC-P-088, TC-S-025 | P,S | Partial (tanpa N) |
+| REQ-086 | Teks jumlah pop-up | TC-P-070, TC-P-072, TC-P-082, TC-E-048, TC-E-049 | P,E | Partial (tanpa N) |
+| REQ-087 | Esc / klik luar pop-up | TC-E-043, TC-E-044 | E | Partial (edge saja) |
+| REQ-088 | FCL jadwal di atas & gating card | TC-P-076, TC-P-077, TC-N-029, TC-N-030, TC-N-066, TC-E-045 | P,N,E | Full |
+| REQ-089 | Card tersembunyi lagi saat jadwal dikosongkan | TC-E-022, TC-E-045 | E | Partial (edge saja) |
+| REQ-090 | Jadwal read-only setelah simpan pertama | TC-P-078, TC-P-079, TC-N-067 | P,N | Full |
+| REQ-091 | Perubahan jadwal via Edit tercermin | TC-P-080 | P | Partial — cakupan tipis |
+| REQ-092 | FCL CY to Door/CY to CY simpan parsial | TC-P-081 | P | Partial — cakupan tipis |
+| REQ-093 | Status Ditugaskan & 1 baris per assignment | TC-P-075 | P | Partial — cakupan tipis |
+| REQ-094 | Mode Penugasan — OMS-only disembunyikan | TC-N-068 | N | Partial (blocked selama tenant ber-TMS) |
+| REQ-095 | Mode Penugasan — OMS+TMS, default Sopir, per card | TC-P-083, TC-P-084, TC-P-089 | P | Partial (tanpa N) |
+| REQ-096 | Mode — sopir manual → Pengurus terkunci | TC-N-069 | N | Partial (tanpa P) |
+| REQ-097 | Mode — FCL CY to Door → Pengurus terkunci | TC-N-070 | N | Partial (tanpa P) |
+| REQ-098 | Banner PIC hanya FCL (PARSIAL-06) | TC-P-085, TC-N-071 | P,N | Full |
+| REQ-099 | Validasi duplikasi armada/sopir (PARSIAL-02) | TC-N-072, TC-N-073, TC-E-051 | N,E | Partial (tanpa P) |
+| REQ-100 | Label Sopir Muat manual FCL (PARSIAL-04) | TC-P-087 | P | Partial — cakupan tipis |
+| REQ-101 | Label tombol pop-up parsial FCL (PARSIAL-03) | TC-P-086 | P | Partial — cakupan tipis |
+
+**RTM REQ direvisi (setelah addendum):**
+
+| REQ | Scenario IDs | Kategori | Status |
+|---|---|---|---|
+| REQ-024 | TC-P-027, TC-P-073, TC-N-017, TC-N-059, TC-E-046, TC-S-009, TC-S-011 | P,N,E,S | Full |
+| REQ-029 | TC-P-031, TC-P-071, TC-P-073, TC-E-015, TC-E-016, TC-E-023, TC-E-047, TC-S-007, TC-S-012 | P,E,S | Partial (tanpa N) |
+| REQ-033 | TC-P-036, TC-N-022, TC-E-049, TC-S-008 | P,N,E,S | Full (bug-candidate PARSIAL-01) |
+| REQ-035 | TC-P-037, TC-N-020, TC-E-032, TC-E-046 | P,N,E | Full |
+| REQ-036 | TC-P-026, TC-P-038, TC-P-070, TC-N-021, TC-N-065, TC-S-010, TC-S-026 | P,N,S | Full |
+| REQ-043 | TC-P-041, TC-P-076, TC-N-029, TC-N-066, TC-E-050 | P,N,E | Full |
+| REQ-045 | TC-P-041, TC-P-046, TC-P-078 | P | Partial (tanpa N) |
+| REQ-046 | TC-P-042, TC-P-076, TC-N-030 | P,N | Full |
+| REQ-049 | TC-N-032, TC-E-020, TC-E-021, TC-S-013 | N,E,S | Partial (tanpa P) — gap lama tetap |
+
+**Ringkasan status (setelah addendum):** REQ baru Full = 6/21, Partial = 15/21. Keseluruhan modul (dengan basis 48/83 Full pada addendum 2026-09-18; tidak ada REQ lama yang berubah status) → **Full = 54/104 (51.9%)**, **Partial = 50/104 (48.1%)**, None = 0.
+
+### Bug-candidate PARSIAL (tiket sudah diserahkan ke developer)
+
+| ID | Ringkas | REQ | Skenario (expected = perilaku benar) |
+|---|---|---|---|
+| PARSIAL-01 | Dropdown master armada tidak difilter jenis armada order; teks pop-up ikut memakai jenis armada master | REQ-033, REQ-086 | TC-P-036, TC-N-022, TC-E-049 |
+| PARSIAL-02 | Tidak ada validasi duplikasi armada/sopir (dalam order; lintas order menunggu PO) | REQ-099 | TC-N-072, TC-N-073 (dalam order); TC-E-051 (lintas order — observasi) |
+| PARSIAL-03 | Tombol pop-up parsial FCL "Tugaskan Armada Lain" (seharusnya "Tugaskan Kontainer Lain") | REQ-101 | TC-P-086 |
+| PARSIAL-04 | Sopir Muat manual FCL: kolom WA tanpa label "No. WhatsApp (opsional)", placeholder nama "Nama Sopir" | REQ-100 (REQ-032/042) | TC-P-087 |
+| PARSIAL-06 | Banner PIC kurang spasi ("Muatdan", "menuPenugasan") | REQ-098 | TC-P-085 |
+
+PARSIAL-05 (ETD/ETA tanpa jam) **dibatalkan** — tanggal saja adalah perilaku benar (D-22). Saat eksekusi, skenario di atas yang gagal karena perilaku live = tiket ditandai `bug-candidate` dengan rujukan ID PARSIAL, bukan failed tanpa keterangan.
+
+### Gap & catatan tersisa
+
+1. **Duplikasi lintas order (PARSIAL-02 kasus B) menunggu keputusan PO** — TC-E-051 belum punya expected; verdict `skipped` sampai PO memutuskan.
+2. **Entitlement tenant:** staging per 2026-11-27 = `["TMS","OMS"]` (dibiarkan, keputusan user). TC-N-068 (OMS-only) **blocked** sampai ada tenant OMS-only; skenario Mode Penugasan lain (TC-P-083/084/085/089, TC-N-069/070/071) blocked bila tenant kembali OMS-only. Jangan mengubah entitlement tenant untuk test.
+3. **Data uji:** seluruh order ground truth §9 sudah ditugaskan penuh → setiap run butuh order baru (FTL 1/2/3 armada, FCL D2D 2 kontainer Direct & Connecting, FCL CY to Door 2 kontainer). TC-S-007/TC-S-025 butuh order 20 armada (stress, hanya atas permintaan eksplisit).
+4. ~~Asumsi D-27~~ — **dikoreksi 2026-12-02**: footer "Simpan" order 1 unit = dialog → toast "Penugasan berhasil dibuat" + redirect, tanpa pop-up (lihat Addendum 2026-12-02).
+5. ~~Tidak diverifikasi live~~ — **terverifikasi 2026-12-02** (CY to CY, default Jenis Jadwal Kapal, klik ganda, form basi 409, data connecting saat Direct); sisa yang belum terverifikasi: race murni dua sesi persis bersamaan.
+6. **Cakupan tipis (1 skenario):** REQ-091, REQ-092, REQ-093, REQ-100, REQ-101; REQ-094/096/097 hanya sisi negative.
+7. **LTL/LCL:** tidak berubah; hanya TC-N-074 (LTL) dan TC-E-050 (LCL) yang memastikan layout lama tidak ikut berubah.
+8. **Pre-existing — SUDAH DIPERBAIKI 2026-12-02:** 65 skenario lama dengan `title` JSON ≠ judul `.feature` disinkronkan (judul `.feature` dijadikan acuan); TC-P-003 diseragamkan ke REQ-050 (aktornya Pengurus/Admin, bukan Vendor).
+9. **Menu Aksi baris daftar — SUDAH DIREVISI 2026-12-02:** REQ-007 dan D-04 mengikuti perilaku live (matriks jenis × status); TC-P-002/008/009/012 diperbarui, TC-E-052 baru (baris Selesai = 3 opsi).
+
+### Validasi addendum
+- `scenarios.json` valid JSON (array top-level, 241 objek; format satu objek per baris dipertahankan).
+- Konsistensi ID `.feature` ↔ JSON dua arah: 241 = 241, tidak ada ID yatim di salah satu file, tidak ada duplikat. Untuk 44 skenario baru dan 42 skenario yang diubah, id/judul/kategori/priority/requirements identik di kedua file.
+
+## Addendum — 2026-12-02 (perapian dokumen)
+
+- REQ-007 direvisi: isi menu Aksi bergantung jenis order dan status (verifikasi live 20 baris). Skenario diubah: TC-P-002, TC-P-008, TC-P-009, TC-P-012. Skenario baru: TC-E-052 (baris Selesai = 3 opsi).
+- 65 judul JSON disinkronkan ke judul `.feature`; TC-P-003 requirements = REQ-050.
+- Total skenario: 240 → **241** (edge 51 → 52). Validasi: JSON valid; ID `.feature` ↔ JSON 241 = 241, tanpa duplikat; judul identik di kedua file.
+
+## Addendum — 2026-12-02 (verifikasi live lanjutan)
+
+Koreksi dokumen berdasarkan verifikasi live staging 2026-12-02 (sudah dikonfirmasi lewat uji). Mengoreksi asumsi/ketidakpastian pada Addendum 2026-11-27.
+
+### Temuan yang diterapkan
+1. **Order 1 unit (FTL 1 armada / FCL 1 kontainer, footer Batal/Simpan):** Simpan → dialog "Konfirmasi Penugasan" → toast hijau "Penugasan berhasil dibuat" → redirect ke `/penugasan-tracking`; **tidak ada** pop-up "Penugasan Berhasil"; `orderKapal` FCL tetap terkirim. D-27 dikoreksi; REQ-036/083/085 diperbarui.
+2. **Jenis Armada (baru):** isian manual Armada (FTL) / Armada Muat (FCL) punya dropdown wajib "Jenis Armada"; kosong → error inline "Jenis Armada harus diisi" (REQ-032/037/041, D-29).
+3. **Klik ganda cepat** pada Simpan di dialog: 1 POST 201, 1 assignment (TC-S-026, TC-S-010 terverifikasi).
+4. **Form basi / order sudah penuh:** HTTP 409 `ORDER_ALREADY_ASSIGNED`, toast merah "Seluruh armada/kontainer pada order ini sudah ditugaskan", tetap di halaman, tanpa pop-up (TC-N-059). Kapasitas tersisa + armada/sopir sama di dua sesi → keduanya 201 = PARSIAL-02 (TC-E-053; REQ-099, D-28).
+5. **Jenis Jadwal Kapal default Direct**; Direct/Connecting = button (bukan radio) (REQ-088, D-30). TC-N-030 diubah.
+6. **TC-E-022:** kembali ke Direct → baris connecting disembunyikan, POST `orderKapal` berisi `jenisJadwal` DIRECT tanpa `kapalConnecting`; pilih Connecting lagi → isian lama masih ada.
+7. **CY to CY** terverifikasi sama dengan CY to Door (info teks CY TO CY, simpan parsial + Simpan Semua, penguncian Mode Penugasan, banner PIC) — keterangan "tidak diverifikasi" dihapus dari REQ-092/097.
+8. **Selector nyata:** jadwal FCL tanpa label (placeholder `Masukkan Nama Kapal`/`Masukkan Voyage`, button `Pilih Pelayaran`, trigger tanggal `dd/mm/yyyy hh:mm` / `dd/mm/yyyy`); radio Pilih Dari Master/Isi Data Manual = role radio; Mode Penugasan = button; Aksi baris = `button[title="Aksi"]:visible`; No. Kontainer/Segel via placeholder. UI Inventory SP-FTL/SP-FCL dan selectorHint semua skenario diperbarui.
+
+### Skenario
+- **Diubah:** TC-P-023, 026, 035, 038, 039, 040, 043, 044, 088 · TC-N-030, 059, 070 · TC-E-017, 018, 019, 022, 049 · TC-S-010, 011, 026; selectorHint diperbarui di seluruh skenario terkait. TC-P-026 dan TC-P-088 berganti judul (JSON = `.feature`).
+- **Baru (5):** TC-P-090 (FCL 1 kontainer: toast + redirect), TC-P-091 (CY to CY parsial + Simpan Semua), TC-N-075 (Jenis Armada kosong FTL), TC-N-076 (Jenis Armada kosong FCL Armada Muat), TC-E-053 (kapasitas tersisa dua sesi armada/sopir sama; PARSIAL-02).
+- **Total: 241 → 246** (positive 89→91, negative 74→76, edge 52→53, stress 26).
+
+### RTM — perubahan
+| REQ | Scenario IDs baru | Catatan |
+|---|---|---|
+| REQ-083 | TC-P-090 | 1 unit FCL |
+| REQ-085 | TC-P-090 (kontras: tanpa pop-up) | pengecualian 1 unit |
+| REQ-088 | TC-P-090, TC-N-030 (diubah) | default Direct |
+| REQ-092 | TC-P-091 | CY to CY terverifikasi |
+| REQ-097 | TC-N-070 (Outline CY to Door + CY to CY) | |
+| REQ-037 / REQ-041 / REQ-032 / REQ-034 | TC-N-075, TC-N-076 | Jenis Armada wajib |
+| REQ-099 | TC-E-053 | PARSIAL-02 kapasitas tersisa |
+
+Status REQ-092 (P) tetap Partial; REQ-037/041 tetap Full; REQ-099 tetap Partial (tanpa P). Full = 54/104 tidak berubah.
+
+### Masih tidak terverifikasi
+- Race murni: dua sesi menyimpan pada saat yang persis sama (hanya form basi berurutan yang terverifikasi).
+- Duplikasi lintas order (PARSIAL-02 kasus B) tetap menunggu keputusan PO (TC-E-051).
+- Mode Penugasan pada tenant OMS-only (TC-N-068) blocked selama tenant `["TMS","OMS"]`.
+
+### Validasi addendum
+`scenarios.json` valid (array, 246 objek); ID `.feature` ↔ JSON 246 = 246 dua arah, tanpa duplikat; id/judul/kategori/priority/requirements identik di kedua file untuk seluruh skenario.

@@ -1,7 +1,10 @@
 # ============================================================================
 # OMS017 - Penugasan Tracking
 # Sumber : output/oms017-penugasan-tracking/oms017-penugasan-tracking.analysis.md
-#          (83 Requirements termasuk REQ-065a..c, 6 User Flows, 22 layar UI Inventory, A-01..A-15 / D-01..D-20)
+#          (104 Requirements termasuk REQ-065a..c dan REQ-081..101, 7 User Flows, 22 layar desain + 4 layar live SP-*, A-01..A-15 / D-01..D-28)
+#  - Revisi 2026-11-27: improvement Simpan Parsial Penugasan (UF-07). Setelah simpan tidak ada toast;
+#    dialog "Konfirmasi Penugasan" sebelum simpan dan pop-up "Penugasan Berhasil" sesudahnya.
+#    Skenario bug-candidate PARSIAL-xx menulis expected = perilaku yang benar (lihat notes JSON).
 # Catatan:
 #  - Assertion status memakai pola alternatif/regex karena penamaan status ganda
 #    (A-01 / D-02): "Belum Berangkat|Menunggu Proses", "Dalam Perjalanan|Selesai Muat",
@@ -42,7 +45,7 @@ Feature: OMS017 Penugasan Tracking
     Given user login sebagai "Vendor"
     And user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Aksi" pada baris "ORD76392092"
-    Then sistem menampilkan 4 menu aksi Penugasan Tracking
+    Then sistem menampilkan menu aksi Penugasan Tracking sesuai jenis order dan status baris
     And seluruh menu aksi dalam keadaan enabled
 
   @positive @priority-medium @REQ-050 @screen-isi-data-tracking @TC-P-003
@@ -92,22 +95,29 @@ Feature: OMS017 Penugasan Tracking
     And baris "ORD82090192" menampilkan nopol "L 1892 PGS" dan sopir "Murtiono"
 
   @positive @priority-high @REQ-007 @screen-128 @TC-P-008
-  Scenario: Action menu pada baris trucking menampilkan empat opsi
+  Scenario: Action menu pada baris FTL berstatus belum Selesai menampilkan tujuh opsi
     Given user berada di halaman "Penugasan Tracking"
-    When user mengklik tombol "Aksi" pada baris "ORD82090192"
-    Then sistem menampilkan "Detail Penugasan"
-    And sistem menampilkan "Edit Penugasan"
+    When user mengklik tombol "Aksi" pada baris FTL berstatus "Belum Berangkat"
+    Then sistem menampilkan "Detail"
+    And sistem menampilkan "Bagikan Tracking"
+    And sistem menampilkan "Edit"
     And sistem menampilkan "Isi Data Tracking"
+    And sistem menampilkan "Isi Kendala"
+    And sistem menampilkan "Alihkan Armada"
     And sistem menampilkan "Riwayat Perubahan"
 
   @positive @priority-medium @REQ-007 @screen-129 @TC-P-009
-  Scenario: Action menu pada baris kontainer menampilkan opsi yang sama dengan trucking
+  Scenario: Action menu pada baris FCL/LCL Door to Door atau CY to Door belum Selesai menampilkan tujuh opsi termasuk Penugasan Sopir Bongkar
     Given user berada di halaman "Penugasan Tracking"
-    When user mengklik tombol "Aksi" pada baris "ORD76392092"
-    Then sistem menampilkan "Detail Penugasan"
-    And sistem menampilkan "Edit Penugasan"
+    When user mengklik tombol "Aksi" pada baris FCL "Door to Door" berstatus "Belum Berangkat"
+    Then sistem menampilkan "Detail"
+    And sistem menampilkan "Bagikan Tracking"
+    And sistem menampilkan "Edit"
     And sistem menampilkan "Isi Data Tracking"
+    And sistem menampilkan "Isi Kendala"
+    And sistem menampilkan "Penugasan Sopir Bongkar"
     And sistem menampilkan "Riwayat Perubahan"
+    But sistem tidak menampilkan "Alihkan Armada"
 
   @positive @priority-high @REQ-008 @screen-127 @screen-134 @TC-P-010
   Scenario: Tombol Tambah Penugasan mengarahkan ke halaman Tambah Penugasan
@@ -125,14 +135,17 @@ Feature: OMS017 Penugasan Tracking
     And baris "ORD00986289" menampilkan badge status yang cocok dengan pola "Selesai|Selesai Bongkar"
 
   @positive @priority-low @REQ-007 @screen-139 @TC-P-012
-  Scenario: Action menu versi revisi tetap memuat empat menu wajib
-    Given user berada di halaman "Penugasan Tracking" versi revisi
-    When user mengklik tombol "Aksi" pada baris "ORD62838963"
-    Then sistem menampilkan "Detail Penugasan"
-    And sistem menampilkan "Edit Penugasan"
+  Scenario: Action menu baris FCL/LCL Door to CY belum Selesai menampilkan enam opsi tanpa Penugasan Sopir Bongkar
+    Given user berada di halaman "Penugasan Tracking"
+    When user mengklik tombol "Aksi" pada baris LCL "Door to CY" berstatus "Dalam Perjalanan"
+    Then sistem menampilkan "Detail"
+    And sistem menampilkan "Bagikan Tracking"
+    And sistem menampilkan "Edit"
     And sistem menampilkan "Isi Data Tracking"
+    And sistem menampilkan "Isi Kendala"
     And sistem menampilkan "Riwayat Perubahan"
-    But sistem tidak membatasi menu hanya empat item
+    But sistem tidak menampilkan "Penugasan Sopir Bongkar"
+    And sistem tidak menampilkan "Alihkan Armada"
 
   # ==========================================================================
   # POSITIVE - AREA 3: FILTER DAFTAR (REQ-009 s.d. REQ-019)
@@ -227,15 +240,16 @@ Feature: OMS017 Penugasan Tracking
   # POSITIVE - AREA 4: STATUS PENUGASAN (REQ-020 s.d. REQ-022, REQ-052)
   # ==========================================================================
 
-  @positive @priority-high @REQ-020 @screen-143 @screen-127 @TC-P-023
+  @positive @priority-high @REQ-020 @screen-143 @screen-127 @screen-sp-konf @TC-P-023
   Scenario: Status awal penugasan adalah Belum Berangkat setelah tersimpan
     Given user berada di halaman "Tambah Penugasan"
-    And user memilih order "LKL903902399"
+    And user memilih order "LKL903902399" dengan Jumlah Armada 1
     And user mengisi seluruh field required penugasan FTL
-    When user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
-    And user diarahkan ke halaman "Penugasan Tracking"
+    When user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
     And baris "LKL903902399" menampilkan badge status yang cocok dengan pola "Belum Berangkat|Menunggu Proses"
 
   @positive @priority-high @REQ-021 @REQ-052 @screen-isi-data-tracking @TC-P-024
@@ -264,8 +278,8 @@ Feature: OMS017 Penugasan Tracking
   # POSITIVE - AREA 5: TAMBAH PENUGASAN UMUM (REQ-023 s.d. REQ-038)
   # ==========================================================================
 
-  @positive @priority-high @REQ-023 @REQ-027 @REQ-036 @screen-143 @TC-P-026
-  Scenario: Tambah penugasan FTL berhasil dari pemilihan order sampai notifikasi tersimpan
+  @positive @priority-high @REQ-023 @REQ-027 @REQ-036 @screen-143 @screen-sp-konf @TC-P-026
+  Scenario: Tambah penugasan FTL berhasil dari pemilihan order sampai toast Penugasan berhasil dibuat
     Given user login sebagai "Vendor"
     And user berada di halaman "Tambah Penugasan"
     When user memilih order "LKL903902399" pada daftar "Pilih Order"
@@ -274,17 +288,20 @@ Feature: OMS017 Penugasan Tracking
     And user memilih "L 1892 PGS" pada field "No. Polisi"
     And user memilih "Pilih Dari Master" pada "Sopir"
     And user memilih "Murtiono" pada field "Sopir"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
-    And user diarahkan ke halaman "Penugasan Tracking"
+    And user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
-  @positive @priority-high @REQ-024 @screen-134 @TC-P-027
-  Scenario: Daftar Pilih Order hanya menampilkan order yang belum ditugaskan
+  @positive @priority-high @REQ-024 @screen-134 @screen-sp-ftl @TC-P-027
+  Scenario: Daftar Pilih Order hanya menampilkan order yang penugasannya belum lengkap
     Given order "LKL903901897" belum memiliki penugasan
-    And order "ORD82090192" sudah memiliki penugasan
+    And order FTL "ORD-FTL-PARSIAL" berjumlah 3 armada dan baru 1 armada yang ditugaskan
+    And order "ORD82090192" sudah ditugaskan penuh
     When user berada di halaman "Tambah Penugasan"
     Then daftar "Pilih Order" menampilkan "LKL903901897"
+    And daftar "Pilih Order" menampilkan "ORD-FTL-PARSIAL" dengan teks jumlah total armada order
     And daftar "Pilih Order" tidak menampilkan "ORD82090192"
 
   @positive @priority-medium @REQ-025 @screen-134 @TC-P-028
@@ -317,7 +334,7 @@ Feature: OMS017 Penugasan Tracking
 
   @positive @priority-high @REQ-029 @screen-134 @TC-P-031
   Scenario: Jumlah card armada mengikuti jumlah armada pada order
-    Given order "ORD-FTL-3ARM" memiliki Jumlah Armada 3
+    Given order "ORD-FTL-3ARM" memiliki Jumlah Armada 3 dan belum ada unit yang ditugaskan
     And user berada di halaman "Tambah Penugasan"
     When user memilih order "ORD-FTL-3ARM"
     Then sistem menampilkan 3 card input armada
@@ -353,12 +370,15 @@ Feature: OMS017 Penugasan Tracking
     And user memilih order "LKL903902399"
     When user memilih "Isi Data Manual" pada "Armada"
     And user mengisi field "No. Polisi" dengan "L 1892 PGS"
+    And user memilih "CDE" pada field "Jenis Armada"
     And user memilih "Isi Data Manual" pada "Sopir"
-    And user mengisi field "Nama Sopir" dengan "Murtiono"
+    And user mengisi field "Nama Sopir" dengan "AUTOTEST-20261127-Murtiono"
     And user mengosongkan field "No. WhatsApp (opsional)"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-033 @screen-143 @TC-P-036
   Scenario: Dropdown master armada hanya menampilkan jenis armada yang dipesan
@@ -369,24 +389,29 @@ Feature: OMS017 Penugasan Tracking
     And user mengklik field "No. Polisi"
     Then seluruh opsi dropdown berjenis armada "Tronton Box"
 
-  @positive @priority-high @REQ-035 @screen-134 @TC-P-037
-  Scenario: Tombol Batal menampilkan alert konfirmasi dan membatalkan proses
+  @positive @priority-high @REQ-035 @screen-134 @screen-sp-ftl @TC-P-037
+  Scenario: Tombol Batal menampilkan konfirmasi native dan membatalkan proses
     Given user berada di halaman "Tambah Penugasan"
     And user memilih order "LKL903902399"
     When user mengklik tombol "Batal"
-    Then sistem menampilkan alert konfirmasi pembatalan
-    When user mengklik tombol "Ya" pada alert konfirmasi
+    Then browser menampilkan dialog konfirmasi native dengan teks "Perubahan akan hilang. Yakin ingin membatalkan?"
+    When user menerima (OK) dialog konfirmasi native
     Then user diarahkan ke halaman "Penugasan Tracking"
     And data penugasan tidak tersimpan
 
-  @positive @priority-high @REQ-036 @screen-134 @TC-P-038
-  Scenario: Tombol Simpan menampilkan dialog konfirmasi sebelum menyimpan
+  @positive @priority-high @REQ-036 @screen-134 @screen-sp-konf @TC-P-038
+  Scenario: Tombol simpan menampilkan dialog Konfirmasi Penugasan sebelum menyimpan
     Given user berada di halaman "Tambah Penugasan"
+    And user memilih order FTL dengan Jumlah Armada 1
     And seluruh field required sudah terisi valid
-    When user mengklik tombol "Simpan"
-    Then sistem menampilkan dialog konfirmasi penyimpanan
-    When user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    When user mengklik tombol "Simpan" pada footer
+    Then sistem menampilkan dialog "Konfirmasi Penugasan"
+    And dialog menampilkan teks "Pastikan data penugasan sudah benar sebelum melanjutkan"
+    And dialog menampilkan tombol "Periksa Kembali" dan "Simpan"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-037 @REQ-038 @screen-143 @TC-P-039
   Scenario: Tambah penugasan FTL dengan No. Polisi dan Sopir dari master
@@ -396,9 +421,11 @@ Feature: OMS017 Penugasan Tracking
     And user memilih "L54543 FDS - FUSO" pada field "No. Polisi"
     And user memilih "Pilih Dari Master" pada "Sopir"
     And user memilih "Alex - 62895397310385" pada field "Sopir"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-032 @REQ-037 @REQ-038 @screen-144 @TC-P-040
   Scenario: Tambah penugasan FTL dengan metode Isi Data Manual lengkap
@@ -406,103 +433,116 @@ Feature: OMS017 Penugasan Tracking
     And user memilih order "LKL903902399"
     When user memilih "Isi Data Manual" pada "Armada"
     And user mengisi field "No. Polisi" dengan "P 7872 UJ"
+    And user memilih "CDE" pada field "Jenis Armada"
     And user memilih "Isi Data Manual" pada "Sopir"
-    And user mengisi field "Nama Sopir" dengan "M. Putra"
+    And user mengisi field "Nama Sopir" dengan "AUTOTEST-20261127-M. Putra"
     And user mengisi field "No. WhatsApp (opsional)" dengan "082139240985"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   # ==========================================================================
   # POSITIVE - AREA 6: TAMBAH PENUGASAN FCL/LCL (REQ-039 s.d. REQ-049)
   # ==========================================================================
 
-  @positive @priority-high @REQ-039 @REQ-040 @REQ-041 @REQ-042 @REQ-043 @REQ-045 @REQ-047 @screen-134 @TC-P-041
+  @positive @priority-high @REQ-039 @REQ-040 @REQ-041 @REQ-042 @REQ-043 @REQ-045 @REQ-047 @screen-134 @screen-sp-fcl @screen-sp-ok @TC-P-041
   Scenario: Tambah penugasan FCL Door to Door dua kontainer dengan jadwal kapal Direct
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order "LKL903902398" dengan metode pengiriman "Door to Door"
+    Then sistem menampilkan section "Jadwal Kapal" di atas area card kontainer
+    When user memilih "Direct" pada "Jenis Jadwal Kapal"
+    And user memilih "Parade" pada field "Pelayaran"
+    And user mengisi field "Nama Kapal" dengan "AUTOTEST-20261127-KM Malboure"
+    And user mengisi field "Voyage" dengan "2"
+    And user mengisi field "Closing Time" dengan "20/08/2026 10:00"
+    And user mengisi field "Berangkat (ETD)" dengan "21/08/2026"
+    And user mengisi field "Tiba (ETA)" dengan "25/08/2026"
     Then sistem menampilkan 2 card input kontainer
+    And sistem tidak menampilkan tombol "Tambah Kapal Connecting"
     When user mengisi field "No. Kontainer" pada kontainer 1 dengan "CTN698383902"
     And user mengisi field "No. Segel" pada kontainer 1 dengan "SGL67930"
-    And user memilih "L54543 FDS - FUSO" pada field "No. Polisi/Jenis Armada" kontainer 1
-    And user memilih "Alex - 62895397310385" pada field "Sopir/No. WhatsApp" kontainer 1
+    And user memilih "L54543 FDS - FUSO" pada field "Armada Muat" kontainer 1
+    And user memilih "Alex - 62895397310385" pada field "Sopir Muat" kontainer 1
     And user mengisi field "No. Kontainer" pada kontainer 2 dengan "CTN698383903"
     And user mengisi field "No. Segel" pada kontainer 2 dengan "SGL67931"
-    And user memilih "L54544 FDS - FUSO" pada field "No. Polisi/Jenis Armada" kontainer 2
-    And user memilih "Aldam - 62895397310211" pada field "Sopir/No. WhatsApp" kontainer 2
-    And user memilih "Direct" pada "Jenis Jadwal Kapal"
-    And user memilih "Parade" pada field "Pelayaran"
-    And user mengisi field "Nama Kapal" dengan "KM. Malboure"
-    And user mengisi field "Voyage" dengan "2"
-    And user mengisi field "Closing Time" dengan "20/08/2026"
-    And user mengisi field "Berangkat (ETD)" dengan "20/08/2026"
-    And user mengisi field "Tiba (ETA)" dengan "25/08/2026"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
-    And sistem tidak menampilkan tombol "Tambah Kapal Connecting"
+    And user memilih "L54544 FDS - FUSO" pada field "Armada Muat" kontainer 2
+    And user memilih "Aldam - 62895397310211" pada field "Sopir Muat" kontainer 2
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up hanya menampilkan tombol "Daftar Penugasan"
 
-  @positive @priority-high @REQ-046 @REQ-048 @screen-135 @TC-P-042
+  @positive @priority-high @REQ-046 @REQ-048 @screen-135 @screen-sp-fcl @TC-P-042
   Scenario: Jenis Jadwal Kapal Connecting dapat menambahkan lebih dari satu baris kapal
     Given user berada di halaman "Tambah Penugasan"
     And user memilih order FCL "LKL903902398"
     When user memilih "Connecting" pada "Jenis Jadwal Kapal"
     Then sistem menampilkan "Data Kapal Connecting"
     And sistem menampilkan tombol "Tambah Kapal Connecting"
-    When user memilih "Tanjung Emas (SMG)" pada field "Pelabuhan Connecting"
-    And user mengisi field "Kapal Connecting" dengan "KM. Nusantara"
+    When user melengkapi data kapal utama dengan Tiba (ETA) "25/08/2026"
+    And user memilih "Tanjung Emas (SMG)" pada field "Pelabuhan Connecting"
+    And user mengisi field "Kapal Connecting" dengan "AUTOTEST-20261127-KM Nusantara"
+    And user mengisi field "Voyage" baris connecting dengan "C1"
     And user mengisi field "ETD Connecting" dengan "24/08/2026"
     And user mengklik tombol "Tambah Kapal Connecting"
     Then sistem menampilkan 2 baris "Data Kapal Connecting"
     When user melengkapi baris connecting kedua dengan ETD "25/08/2026"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    Then sistem menampilkan card input kontainer
+    When user melengkapi seluruh card kontainer
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
 
-  @positive @priority-high @REQ-044 @screen-137 @TC-P-043
+  @positive @priority-high @REQ-044 @screen-137 @screen-sp-fcl @TC-P-043
   Scenario: Metode CY to Door hanya menampilkan No. Kontainer dan No. Segel
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order FCL dengan metode pengiriman "CY to Door"
+    And user melengkapi jadwal kapal
     Then sistem menampilkan field "No. Kontainer"
     And sistem menampilkan field "No. Segel"
     And sistem tidak menampilkan field "Armada Muat"
     And sistem tidak menampilkan field "Sopir Muat"
     When user mengisi field "No. Kontainer" dengan "CTN700000001"
     And user mengisi field "No. Segel" dengan "SGL70001"
-    And user melengkapi jadwal kapal
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user melengkapi card "Kontainer 2"
+    And user mengklik tombol "Simpan Semua" (order 2 kontainer)
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
 
-  @positive @priority-high @REQ-044 @screen-137 @TC-P-044
+  @positive @priority-high @REQ-044 @screen-137 @screen-sp-fcl @TC-P-044
   Scenario: Metode CY to CY hanya menampilkan No. Kontainer dan No. Segel
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order FCL dengan metode pengiriman "CY to CY"
+    And user melengkapi jadwal kapal
     Then sistem tidak menampilkan field "Armada Muat"
     And sistem tidak menampilkan field "Sopir Muat"
     When user mengisi field "No. Kontainer" dengan "CTN700000002"
     And user mengisi field "No. Segel" dengan "SGL70002"
-    And user melengkapi jadwal kapal
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user melengkapi card "Kontainer 2"
+    And user mengklik tombol "Simpan Semua" (order 2 kontainer)
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-044 @screen-136 @TC-P-045
   Scenario: Metode Door to CY tetap menampilkan Armada Muat dan Sopir Muat
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order FCL dengan metode pengiriman "Door to CY"
+    And user melengkapi jadwal kapal
     Then sistem menampilkan field "Armada Muat"
     And sistem menampilkan field "Sopir Muat"
     And sistem menampilkan field "No. Kontainer"
     And sistem menampilkan field "No. Segel"
 
-  @positive @priority-medium @REQ-045 @screen-134 @TC-P-046
+  @positive @priority-medium @REQ-045 @screen-134 @screen-sp-fcl @TC-P-046
   Scenario: Jadwal kapal ditetapkan satu kali untuk seluruh kontainer
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order FCL dengan Jumlah Kontainer 2
+    And user melengkapi jadwal kapal
     Then sistem menampilkan 2 card input kontainer
-    And sistem menampilkan 1 section "Detail Kapal Utama"
-    And section "Detail Kapal Utama" berada di luar card kontainer
+    And sistem menampilkan 1 section "Jadwal Kapal"
+    And section "Jadwal Kapal" berada di atas card kontainer, bukan di dalam card
 
   # ==========================================================================
   # POSITIVE - AREA 7: ISI DATA TRACKING (REQ-050 s.d. REQ-063) - selector asumsi D-17
@@ -774,6 +814,300 @@ Feature: OMS017 Penugasan Tracking
     Then sistem menampilkan notifikasi data tersimpan
 
   # ==========================================================================
+  # POSITIVE - AREA 11: SIMPAN PARSIAL PENUGASAN FTL/FCL (REQ-081 s.d. REQ-101) - improvement 2026-11
+  # ==========================================================================
+
+  @positive @priority-high @REQ-081 @REQ-036 @REQ-085 @REQ-086 @screen-sp-ftl @screen-sp-konf @screen-sp-ok @TC-P-070
+  Scenario: Simpan per card FTL menyimpan hanya card tersebut dan menampilkan pop-up parsial
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "ORD-FTL-3ARM"
+    Then setiap card "Armada 1", "Armada 2", "Armada 3" menampilkan tombol "Simpan"
+    And footer menampilkan tombol "Batal" dan "Simpan Semua"
+    When user melengkapi Armada dan Sopir pada card "Armada 1"
+    And user mengklik tombol "Simpan" pada card "Armada 1"
+    Then sistem menampilkan dialog "Konfirmasi Penugasan"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up menampilkan teks "Penugasan untuk 1 <jenis armada order> telah ditambahkan ke dalam sistem"
+    And pop-up menampilkan tombol "Daftar Penugasan" dan "Tugaskan Armada Lain"
+    And sistem tidak menampilkan toast notifikasi tersimpan
+
+  @positive @priority-high @REQ-084 @REQ-085 @REQ-029 @screen-sp-ftl @screen-sp-ok @TC-P-071
+  Scenario: Tugaskan Armada Lain mempertahankan halaman dan menghilangkan card yang tersimpan
+    Given user telah menyimpan card "Armada 1" order FTL 3 armada lewat Simpan per card
+    And pop-up parsial "Penugasan Berhasil" sedang tampil
+    When user mengklik tombol "Tugaskan Armada Lain"
+    Then user tetap berada di halaman "Tambah Penugasan" dengan order yang sama
+    And sistem tidak menampilkan card "Armada 1"
+    And sistem menampilkan card "Armada 2" dan "Armada 3"
+
+  @positive @priority-high @REQ-082 @REQ-085 @REQ-086 @screen-sp-ftl @screen-sp-konf @screen-sp-ok @TC-P-072
+  Scenario: Simpan Semua FTL menyimpan seluruh card dan menampilkan pop-up final
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    When user melengkapi Armada dan Sopir pada ketiga card dengan armada dan sopir yang berbeda
+    And user mengklik tombol "Simpan Semua"
+    Then sistem menampilkan dialog "Konfirmasi Penugasan"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up menampilkan teks "Penugasan untuk 3 <jenis armada order> telah ditambahkan ke dalam sistem"
+    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+
+  @positive @priority-high @REQ-024 @REQ-029 @REQ-084 @screen-sp-ftl @TC-P-073
+  Scenario: Order parsial tetap tampil di Pilih Order dan hanya menampilkan card sisa dengan nomor asli
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan card "Armada 1" sudah disimpan
+    And user berada di halaman "Penugasan Tracking"
+    When user mengklik tombol "Tambah Penugasan"
+    And user mengisi field "Cari order..." dengan "ORD-FTL-3ARM"
+    Then daftar "Pilih Order" menampilkan "ORD-FTL-3ARM" dengan teks jumlah total armada order
+    When user memilih order "ORD-FTL-3ARM"
+    Then sistem menampilkan 2 card input armada
+    And sistem menampilkan card "Armada 2" dan "Armada 3"
+    And sistem tidak menampilkan card "Armada 1"
+
+  @positive @priority-medium @REQ-083 @REQ-085 @screen-sp-ftl @screen-sp-ok @TC-P-074
+  Scenario: Order dua unit yang tinggal satu card tetap menampilkan Simpan per card dan Simpan Semua
+    Given order FTL "ORD-FTL-2ARM" berjumlah 2 armada dan card "Armada 1" sudah disimpan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "ORD-FTL-2ARM"
+    Then sistem menampilkan 1 card "Armada 2" dengan tombol "Simpan"
+    And footer menampilkan tombol "Batal" dan "Simpan Semua"
+    When user melengkapi card "Armada 2"
+    And user mengklik tombol "Simpan" pada card "Armada 2"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+
+  @positive @priority-high @REQ-093 @REQ-020 @REQ-085 @screen-sp-ok @screen-127 @TC-P-075
+  Scenario: Simpan parsial membuat status order Ditugaskan dan satu baris Belum Berangkat per assignment
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user menyimpan card "Armada 1" lewat Simpan per card
+    When user mengklik tombol "Daftar Penugasan" pada pop-up "Penugasan Berhasil"
+    Then user diarahkan ke halaman "Penugasan Tracking"
+    And tabel menampilkan 1 baris untuk "ORD-FTL-3ARM" dengan status yang cocok dengan pola "Belum Berangkat|Menunggu Proses"
+    When user membuka daftar Order dan mencari "ORD-FTL-3ARM"
+    Then status order "ORD-FTL-3ARM" adalah "Ditugaskan"
+
+  @positive @priority-high @REQ-088 @REQ-043 @REQ-046 @screen-sp-fcl @TC-P-076
+  Scenario: FCL menampilkan Jadwal Kapal di atas dan memunculkan card kontainer setelah jadwal Direct lengkap
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "ORD-FCL-2KTN"
+    Then sistem menampilkan section "Jadwal Kapal" di atas area card kontainer
+    And sistem menampilkan banner "Lengkapi data jadwal kapal terlebih dahulu"
+    And sistem tidak menampilkan card "Kontainer 1"
+    And tombol "Simpan Semua" dalam keadaan disabled
+    When user melengkapi jadwal kapal Direct
+    And user memilih "Direct" pada "Jenis Jadwal Kapal"
+    And user memilih pelayaran pada field "Pelayaran"
+    And user mengisi field "Nama Kapal" dengan "AUTOTEST-20261127-KM PARSIAL"
+    And user mengisi field "Voyage" dengan "V2711"
+    And user mengisi field "Closing Time" dengan tanggal dan jam
+    And user mengisi field "Berangkat (ETD)" dan "Tiba (ETA)" setelah Closing Time
+    Then sistem menampilkan card "Kontainer 1" dan "Kontainer 2" secara otomatis
+    And setiap card kontainer menampilkan tombol "Simpan"
+    And tombol "Simpan Semua" dalam keadaan enabled
+
+  @positive @priority-high @REQ-088 @REQ-048 @screen-sp-fcl @TC-P-077
+  Scenario: FCL jadwal Connecting memunculkan card setelah baris connecting lengkap
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    When user memilih "Connecting" pada "Jenis Jadwal Kapal"
+    And user melengkapi Pelayaran, Nama Kapal, Voyage, Closing Time, Berangkat (ETD), dan Tiba (ETA)
+    Then sistem tidak menampilkan card "Kontainer 1"
+    When user melengkapi Pelabuhan Connecting, Kapal Connecting, Voyage, dan ETD Connecting yang tidak melebihi Tiba (ETA)
+    Then sistem menampilkan card "Kontainer 1" dan "Kontainer 2" secara otomatis
+
+  @positive @priority-high @REQ-090 @REQ-045 @REQ-084 @REQ-081 @screen-sp-fcl @screen-sp-ok @TC-P-078
+  Scenario: Simpan parsial FCL pertama menyimpan jadwal dan masuk ulang menampilkan jadwal read-only
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    And user melengkapi jadwal kapal Direct dengan Nama Kapal "AUTOTEST-20261127-KM PARSIAL"
+    When user melengkapi card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    When user mengklik tombol "Daftar Penugasan" pada pop-up
+    And user membuka kembali halaman "Tambah Penugasan" dan memilih order "ORD-FCL-2KTN"
+    Then sistem menampilkan jadwal kapal sebagai read-only dengan "Jenis Jadwal", "Pelayaran", dan "Detail Jadwal"
+    And "Detail Jadwal" menampilkan Nama Kapal "AUTOTEST-20261127-KM PARSIAL", Voyage, Closing Time, Berangkat (ETD), dan Tiba (ETA)
+    And sistem tidak menampilkan input jadwal kapal yang dapat diedit
+    And sistem hanya menampilkan card "Kontainer 2"
+    And tombol "Simpan Semua" dalam keadaan enabled
+
+  @positive @priority-medium @REQ-090 @screen-sp-fcl @TC-P-079
+  Scenario: Jadwal Connecting read-only menampilkan tabel Kapal Connecting
+    Given order FCL Door to Door 3 kontainer dengan jadwal Connecting sudah tersimpan lewat simpan parsial
+    And masih ada kontainer yang belum ditugaskan
+    When user membuka halaman "Tambah Penugasan" dan memilih order tersebut
+    Then sistem menampilkan jadwal kapal read-only dengan "Jenis Jadwal" bernilai "Connecting"
+    And sistem menampilkan tabel "Kapal Connecting" berisi Pelabuhan Connecting, Kapal Connecting, Voyage, dan ETD Connecting yang tersimpan
+    And label "Berangkat (ETD)" menampilkan tanggal berangkat dan label "Tiba (ETA)" menampilkan tanggal tiba
+
+  @positive @priority-medium @REQ-091 @REQ-079 @screen-149 @screen-sp-fcl @TC-P-080
+  Scenario: Perubahan jadwal kapal lewat Edit Penugasan tercermin di read-only Tambah Penugasan
+    Given order FCL Door to Door 2 kontainer dengan 1 kontainer sudah ditugaskan (jadwal tersimpan)
+    And penugasan kontainer tersebut berstatus "Belum Berangkat"
+    When user membuka menu Aksi "Edit" pada baris penugasan order tersebut
+    And user mengubah field "Nama Kapal" menjadi "AUTOTEST-20261127-KM EDIT"
+    And user mengklik tombol "Simpan"
+    Then sistem menampilkan toast "Penugasan berhasil diperbarui"
+    When user membuka halaman "Tambah Penugasan" dan memilih order yang sama
+    Then jadwal kapal read-only menampilkan Nama Kapal "AUTOTEST-20261127-KM EDIT"
+
+  @positive @priority-high @REQ-092 @REQ-044 @REQ-081 @screen-sp-fcl @screen-sp-ok @TC-P-081
+  Scenario: FCL CY to Door menyimpan kontainer secara parsial tanpa armada dan sopir muat
+    Given order FCL "ORD-FCL-CY2" metode "CY to Door" berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-CY2"
+    And user melengkapi jadwal kapal
+    Then card "Kontainer 1" hanya menampilkan field "No. Kontainer" dan "No. Segel"
+    And card menampilkan info "Metode pengiriman CY TO DOOR: kontainer diantar customer ke CY, jadi armada & sopir muat tidak diperlukan. Tahap stuffing diisi 1x sebagai milestone di halaman tracking."
+    When user mengisi No. Kontainer dan No. Segel pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up menampilkan teks "Penugasan untuk 1 kontainer"
+    And pop-up menampilkan tombol "Daftar Penugasan" dan tombol untuk menugaskan unit lain
+
+  @positive @priority-medium @REQ-082 @REQ-086 @screen-sp-fcl @screen-sp-ok @TC-P-082
+  Scenario: Simpan Semua FCL menampilkan jumlah kontainer dan jenis kontainer pada pop-up final
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    And user melengkapi jadwal kapal
+    When user melengkapi card "Kontainer 1" dan "Kontainer 2"
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up menampilkan teks "Penugasan untuk 2 kontainer <jenis kontainer order> telah ditambahkan ke dalam sistem"
+    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+
+  @positive @priority-high @REQ-095 @screen-sp-ftl @TC-P-083
+  Scenario: Tenant OMS+TMS menampilkan Mode Penugasan per card dengan default Tugaskan ke Sopir
+    Given tenant products berisi "TMS" berdasarkan /api/system/status
+    And order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user login sebagai "Admin"
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "ORD-FTL-3ARM"
+    Then setiap card armada menampilkan field "Mode Penugasan" dengan opsi "Tugaskan ke Sopir" dan "Tugaskan ke Pengurus"
+    And opsi "Tugaskan ke Sopir" terpilih secara default pada setiap card
+
+  @positive @priority-medium @REQ-095 @REQ-081 @screen-sp-ftl @screen-sp-ok @TC-P-084
+  Scenario: Mode Penugasan per card independen dan tidak menghalangi Simpan per card
+    Given tenant products berisi "TMS" berdasarkan /api/system/status
+    And order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    When user memilih "Tugaskan ke Pengurus" pada card "Armada 1"
+    And user melengkapi Armada dan Sopir dari master pada card "Armada 1"
+    And user tidak mengisi card "Armada 2" dan "Armada 3"
+    Then card "Armada 2" tetap menampilkan "Tugaskan ke Sopir" terpilih
+    When user mengklik tombol "Simpan" pada card "Armada 1"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And assignment "Armada 1" tersimpan dengan Mode Penugasan "Tugaskan ke Pengurus"
+
+  @positive @priority-low @REQ-098 @screen-sp-fcl @TC-P-085
+  Scenario: Banner PIC tampil pada card FCL dengan teks berspasi benar
+    Given tenant products berisi "TMS" berdasarkan /api/system/status
+    And order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    And user melengkapi jadwal kapal
+    Then card "Kontainer 1" menampilkan banner "PIC dapat mengelola seluruh tahapan tracking. Jika ditugaskan ke sopir, sopir hanya dapat mengelola tahap Berangkat Muat dan Selesai Muat. Penugasan sopir untuk proses bongkar dapat ditambahkan sesuai kebutuhan melalui menu Penugasan Sopir Bongkar."
+    And teks banner tidak memuat "Muatdan" maupun "menuPenugasan"
+
+  @positive @priority-low @REQ-101 @REQ-085 @screen-sp-fcl @screen-sp-ok @TC-P-086
+  Scenario: Pop-up parsial FCL menampilkan tombol Tugaskan Kontainer Lain
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    And user melengkapi jadwal kapal
+    When user melengkapi card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up menampilkan tombol "Daftar Penugasan" dan "Tugaskan Kontainer Lain"
+    And pop-up tidak menampilkan tombol "Tugaskan Armada Lain"
+
+  @positive @priority-low @REQ-100 @REQ-032 @REQ-042 @screen-sp-fcl @TC-P-087
+  Scenario: Sopir Muat manual FCL menampilkan label No. WhatsApp opsional dan placeholder nama yang konsisten
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    And user melengkapi jadwal kapal
+    When user memilih "Isi Data Manual" pada "Sopir Muat" card "Kontainer 1"
+    Then kolom nama sopir menampilkan placeholder "Masukkan Nama Sopir"
+    And kolom nomor WhatsApp memiliki label "No. WhatsApp (opsional)" dengan placeholder "Contoh: 081234567898"
+
+  @positive @priority-high @REQ-083 @REQ-085 @screen-sp-ftl @TC-P-088
+  Scenario: Order FTL satu armada memakai footer Batal dan Simpan lalu toast dan redirect tanpa pop-up
+    Given order FTL "ORD-FTL-1ARM" berjumlah 1 armada dan belum ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "ORD-FTL-1ARM"
+    Then card "Armada 1" tidak menampilkan tombol "Simpan" di dalam card
+    And footer menampilkan tombol "Batal" dan "Simpan"
+    And sistem tidak menampilkan tombol "Simpan Semua"
+    When user melengkapi card "Armada 1"
+    And user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+
+  @positive @priority-medium @REQ-095 @screen-sp-fcl @TC-P-089
+  Scenario: Akun Vendor pada tenant OMS+TMS juga melihat Mode Penugasan di card FCL
+    Given tenant products berisi "TMS" berdasarkan /api/system/status
+    And user login sebagai "Vendor"
+    And order FCL Door to Door milik vendor tersebut berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order tersebut
+    And user melengkapi jadwal kapal
+    Then setiap card kontainer menampilkan field "Mode Penugasan" dengan "Tugaskan ke Sopir" terpilih
+
+  @positive @priority-high @REQ-083 @REQ-085 @REQ-088 @REQ-045 @screen-sp-fcl @screen-sp-konf @TC-P-090
+  Scenario: Order FCL satu kontainer memakai footer Simpan lalu toast dan redirect tanpa pop-up
+    Given order FCL "ORD-FCL-1KTN" Door to Door berjumlah 1 kontainer dan belum ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "ORD-FCL-1KTN"
+    And user melengkapi jadwal kapal Direct
+    Then sistem menampilkan card "Kontainer 1" tanpa tombol "Simpan" di dalam card
+    And footer menampilkan tombol "Batal" dan "Simpan"
+    And sistem tidak menampilkan tombol "Simpan Semua"
+    When user melengkapi card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada footer
+    Then sistem menampilkan dialog "Konfirmasi Penugasan"
+    When user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And POST /api/penugasan memuat orderKapal berisi jadwal kapal yang diisi
+
+  @positive @priority-high @REQ-092 @REQ-081 @REQ-082 @REQ-090 @screen-sp-fcl @screen-sp-ok @TC-P-091
+  Scenario: FCL CY to CY menyimpan parsial dan Simpan Semua sama seperti CY to Door
+    Given order FCL "ORD-FCL-CYCY2" metode "CY to CY" berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-CYCY2"
+    And user melengkapi jadwal kapal
+    Then card "Kontainer 1" hanya menampilkan field "No. Kontainer" dan "No. Segel"
+    And card menampilkan info "Metode pengiriman CY TO CY: kontainer diantar customer ke CY, jadi armada & sopir muat tidak diperlukan. Tahap stuffing diisi 1x sebagai milestone di halaman tracking."
+    When user mengisi No. Kontainer dan No. Segel pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil" dengan tombol "Daftar Penugasan" dan "Tugaskan Armada Lain"
+    When user mengklik tombol "Tugaskan Armada Lain"
+    Then jadwal kapal tampil read-only dan hanya card "Kontainer 2" yang tampil
+    When user mengisi No. Kontainer dan No. Segel pada card "Kontainer 2"
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil" yang hanya menampilkan tombol "Daftar Penugasan"
+
+  # ==========================================================================
   # NEGATIVE - HAK AKSES (REQ-001 s.d. REQ-003, REQ-050)
   # ==========================================================================
 
@@ -916,10 +1250,10 @@ Feature: OMS017 Penugasan Tracking
     And user tetap berada di halaman "Tambah Penugasan"
 
   @negative @priority-high @REQ-024 @screen-134 @TC-N-017
-  Scenario: Order yang sudah ditugaskan tidak muncul pada hasil pencarian
-    Given order "ORD82090192" sudah memiliki penugasan
+  Scenario: Order yang sudah ditugaskan penuh tidak muncul pada hasil pencarian
+    Given order "ORD82090192" sudah ditugaskan penuh (seluruh unit)
     And user berada di halaman "Tambah Penugasan"
-    When user mengisi field "Cari Order" dengan "ORD82090192"
+    When user mengisi field "Cari order..." dengan "ORD82090192"
     Then daftar "Pilih Order" tidak menampilkan "ORD82090192"
     And sistem menampilkan state hasil pencarian kosong
 
@@ -941,23 +1275,24 @@ Feature: OMS017 Penugasan Tracking
     And border field "No. Polisi" berwarna error
     And data penugasan tidak tersimpan
 
-  @negative @priority-medium @REQ-035 @screen-134 @TC-N-020
-  Scenario: Membatalkan alert konfirmasi Batal membuat user tetap di form dengan data utuh
+  @negative @priority-medium @REQ-035 @screen-134 @screen-sp-ftl @TC-N-020
+  Scenario: Membatalkan konfirmasi native Batal membuat user tetap di form dengan data utuh
     Given user berada di halaman "Tambah Penugasan"
     And user telah mengisi field "No. Polisi" dengan "L 1892 PGS"
     When user mengklik tombol "Batal"
-    And user mengklik tombol "Tidak" pada alert konfirmasi
+    And user menolak (Cancel) dialog konfirmasi native "Perubahan akan hilang. Yakin ingin membatalkan?"
     Then user tetap berada di halaman "Tambah Penugasan"
     And nilai field "No. Polisi" tetap "L 1892 PGS"
 
-  @negative @priority-high @REQ-036 @screen-134 @TC-N-021
-  Scenario: Membatalkan dialog konfirmasi Simpan membuat data tidak tersimpan
+  @negative @priority-high @REQ-036 @screen-134 @screen-sp-konf @TC-N-021
+  Scenario: Periksa Kembali pada dialog Konfirmasi Penugasan membuat data tidak tersimpan
     Given user berada di halaman "Tambah Penugasan"
     And seluruh field required sudah terisi valid
-    When user mengklik tombol "Simpan"
-    And user mengklik tombol "Tidak" pada dialog konfirmasi
-    Then sistem tidak menampilkan notifikasi data tersimpan
-    And user tetap berada di halaman "Tambah Penugasan"
+    When user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Periksa Kembali" pada dialog "Konfirmasi Penugasan"
+    Then dialog "Konfirmasi Penugasan" tertutup
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And user tetap berada di halaman "Tambah Penugasan" dengan isian utuh
     And data penugasan tidak tersimpan
 
   @negative @priority-high @REQ-033 @screen-143 @TC-N-022
@@ -991,60 +1326,66 @@ Feature: OMS017 Penugasan Tracking
   # NEGATIVE - TAMBAH PENUGASAN FCL/LCL (REQ-039 s.d. REQ-049)
   # ==========================================================================
 
-  @negative @priority-high @REQ-039 @screen-134 @TC-N-025
+  @negative @priority-high @REQ-039 @screen-134 @screen-sp-fcl @TC-N-025
   Scenario: Menyimpan penugasan FCL tanpa No. Kontainer diblokir
     Given user berada di halaman "Tambah Penugasan"
-    And user memilih order FCL "LKL903902398"
+    And user memilih order FCL "LKL903902398" dengan metode pengiriman "Door to Door"
+    And user melengkapi jadwal kapal
     And user mengosongkan field "No. Kontainer" pada kontainer 1
-    When user mengklik tombol "Simpan"
-    Then sistem menampilkan helper error di bawah field "No. Kontainer"
+    When user mengklik tombol "Simpan" pada card "Kontainer 1"
+    Then sistem menampilkan helper error di bawah field "No. Kontainer" pada card "Kontainer 1"
     And data penugasan tidak tersimpan
 
-  @negative @priority-high @REQ-040 @screen-134 @TC-N-026
+  @negative @priority-high @REQ-040 @screen-134 @screen-sp-fcl @TC-N-026
   Scenario: Menyimpan penugasan FCL tanpa No. Segel diblokir
     Given user berada di halaman "Tambah Penugasan"
-    And user memilih order FCL "LKL903902398"
+    And user memilih order FCL "LKL903902398" dengan metode pengiriman "Door to Door"
+    And user melengkapi jadwal kapal
     And user mengosongkan field "No. Segel" pada kontainer 1
-    When user mengklik tombol "Simpan"
-    Then sistem menampilkan helper error di bawah field "No. Segel"
+    When user mengklik tombol "Simpan" pada card "Kontainer 1"
+    Then sistem menampilkan helper error di bawah field "No. Segel" pada card "Kontainer 1"
     And data penugasan tidak tersimpan
 
-  @negative @priority-high @REQ-041 @screen-134 @TC-N-027
+  @negative @priority-high @REQ-041 @screen-134 @screen-sp-fcl @TC-N-027
   Scenario: Menyimpan penugasan FCL Door to Door tanpa Armada Muat diblokir
     Given user berada di halaman "Tambah Penugasan"
-    And user memilih order FCL dengan metode pengiriman "Door to Door"
-    And user mengosongkan field "No. Polisi/Jenis Armada" pada kontainer 1
-    When user mengklik tombol "Simpan"
-    Then sistem menampilkan helper error pada field "Armada Muat"
+    And user memilih order FCL "LKL903902398" dengan metode pengiriman "Door to Door"
+    And user melengkapi jadwal kapal
+    And user mengosongkan field "Armada Muat" pada kontainer 1
+    When user mengklik tombol "Simpan" pada card "Kontainer 1"
+    Then sistem menampilkan helper error pada field "Armada Muat" card "Kontainer 1"
     And data penugasan tidak tersimpan
 
-  @negative @priority-high @REQ-042 @screen-134 @TC-N-028
+  @negative @priority-high @REQ-042 @screen-134 @screen-sp-fcl @TC-N-028
   Scenario: Menyimpan penugasan FCL Door to Door tanpa Sopir Muat diblokir
     Given user berada di halaman "Tambah Penugasan"
-    And user memilih order FCL dengan metode pengiriman "Door to Door"
-    And user mengosongkan field "Sopir/No. WhatsApp" pada kontainer 1
-    When user mengklik tombol "Simpan"
-    Then sistem menampilkan helper error pada field "Sopir Muat"
+    And user memilih order FCL "LKL903902398" dengan metode pengiriman "Door to Door"
+    And user melengkapi jadwal kapal
+    And user mengosongkan field "Sopir Muat" pada kontainer 1
+    When user mengklik tombol "Simpan" pada card "Kontainer 1"
+    Then sistem menampilkan helper error pada field "Sopir Muat" card "Kontainer 1"
     And data penugasan tidak tersimpan
 
-  @negative @priority-high @REQ-043 @screen-134 @TC-N-029
-  Scenario: Menyimpan penugasan FCL tanpa jadwal kapal diblokir
+  @negative @priority-high @REQ-043 @REQ-088 @screen-134 @screen-sp-fcl @TC-N-029
+  Scenario: Penugasan FCL tidak dapat disimpan selama jadwal kapal kosong
     Given user berada di halaman "Tambah Penugasan"
-    And user memilih order FCL "LKL903902398"
-    And seluruh field kontainer sudah terisi valid
-    When user mengosongkan field "Pelayaran"
-    And user mengosongkan field "Nama Kapal"
-    And user mengklik tombol "Simpan"
-    Then sistem menampilkan helper error pada section "Detail Kapal Utama"
+    When user memilih order FCL "LKL903902398" dengan 2 kontainer
+    And user belum mengisi jadwal kapal
+    Then sistem menampilkan banner "Lengkapi data jadwal kapal terlebih dahulu"
+    And sistem tidak menampilkan card "Kontainer 1"
+    And tombol "Simpan Semua" dalam keadaan disabled
     And data penugasan tidak tersimpan
 
-  @negative @priority-high @REQ-046 @screen-134 @TC-N-030
-  Scenario: Menyimpan penugasan FCL tanpa memilih Jenis Jadwal Kapal diblokir
+  @negative @priority-high @REQ-046 @REQ-088 @screen-134 @screen-sp-fcl @TC-N-030
+  Scenario: Jenis Jadwal Kapal FCL default Direct dan Simpan Semua disabled sampai field wajib jadwal terisi
     Given user berada di halaman "Tambah Penugasan"
-    And user memilih order FCL "LKL903902398"
-    And user belum memilih "Jenis Jadwal Kapal"
-    When user mengklik tombol "Simpan"
-    Then sistem menampilkan helper error pada field "Jenis Jadwal Kapal"
+    When user memilih order FCL "LKL903902398"
+    Then button "Direct" pada "Jenis Jadwal Kapal" sudah terpilih secara default
+    And sistem tidak menampilkan card "Kontainer 1"
+    And tombol "Simpan Semua" dalam keadaan disabled
+    When user mengisi Pelayaran, Nama Kapal, Voyage, Closing Time, dan Berangkat (ETD) tetapi belum mengisi Tiba (ETA)
+    Then sistem tetap tidak menampilkan card "Kontainer 1"
+    And tombol "Simpan Semua" tetap dalam keadaan disabled
     And data penugasan tidak tersimpan
 
   @negative @priority-high @REQ-047 @screen-134 @TC-N-031
@@ -1055,23 +1396,25 @@ Feature: OMS017 Penugasan Tracking
     Then sistem tidak menampilkan tombol "Tambah Kapal Connecting"
     And sistem tidak menampilkan "Data Kapal Connecting"
 
-  @negative @priority-high @REQ-049 @screen-135 @TC-N-032
+  @negative @priority-high @REQ-049 @screen-135 @screen-sp-fcl @TC-N-032
   Scenario: ETD kapal connecting melebihi ETA kapal utama diblokir
     Given user berada di halaman "Tambah Penugasan"
     And user memilih order FCL "LKL903902398"
-    And user mengisi field "Tiba (ETA)" dengan "25/08/2026"
+    And user melengkapi data kapal utama dengan Tiba (ETA) "25/08/2026"
     When user memilih "Connecting" pada "Jenis Jadwal Kapal"
-    And user mengisi field "ETD Connecting" dengan "26/08/2026"
-    And user mengklik tombol "Simpan"
-    Then sistem menampilkan pesan error validasi pada field "ETD Connecting"
+    And user melengkapi baris connecting dengan ETD Connecting "26/08/2026"
+    Then sistem langsung menampilkan pesan "ETD Connecting maksimal Tiba (ETA)" pada field "ETD Connecting"
+    And sistem tidak menampilkan card "Kontainer 1"
+    And tombol "Simpan Semua" dalam keadaan disabled
     And data penugasan tidak tersimpan
 
-  @negative @priority-high @REQ-044 @screen-137 @TC-N-033
+  @negative @priority-high @REQ-044 @screen-137 @screen-sp-fcl @TC-N-033
   Scenario: Field armada dan sopir tidak dirender pada metode CY to Door
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order FCL dengan metode pengiriman "CY to Door"
-    Then field "No. Polisi/Jenis Armada" tidak ada pada halaman
-    And field "Sopir/No. WhatsApp" tidak ada pada halaman
+    And user melengkapi jadwal kapal
+    Then field "Armada Muat" tidak ada pada card kontainer
+    And field "Sopir Muat" tidak ada pada card kontainer
     And sistem tidak memvalidasi required untuk Armada Muat dan Sopir Muat
 
   # ==========================================================================
@@ -1285,14 +1628,17 @@ Feature: OMS017 Penugasan Tracking
     When user mengklik menu aksi "Edit Penugasan" pada baris "ORD00986289"
     Then seluruh field penugasan dalam keadaan disabled atau menu Edit tidak tersedia
 
-  @negative @priority-medium @REQ-024 @screen-134 @TC-N-059
-  Scenario: Menyimpan penugasan untuk order yang baru saja ditugaskan user lain ditolak
-    Given user A dan user B membuka halaman "Tambah Penugasan" dengan order "LKL903901897" tersedia
-    And user B telah menyimpan penugasan untuk order "LKL903901897"
-    When user A mengklik tombol "Simpan"
-    And user A mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan pesan error bahwa order sudah memiliki penugasan
-    And penugasan ganda tidak terbentuk
+  @negative @priority-medium @REQ-024 @REQ-081 @REQ-099 @screen-134 @screen-sp-ftl @TC-N-059
+  Scenario: Menyimpan pada form basi untuk order yang unitnya sudah penuh ditolak dengan 409
+    Given user A dan user B membuka halaman "Tambah Penugasan" untuk order FTL "LKL903901897" yang sama
+    And user B telah menyimpan penugasan untuk seluruh unit order "LKL903901897"
+    When user A mengklik tombol simpan pada form yang masih terbuka
+    And user A mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then server menolak POST /api/penugasan dengan HTTP 409 kode "ORDER_ALREADY_ASSIGNED"
+    And sistem menampilkan toast merah "Seluruh armada/kontainer pada order ini sudah ditugaskan"
+    And user A tetap berada di halaman "Tambah Penugasan"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And jumlah assignment order "LKL903901897" tidak melebihi jumlah armada order
 
   @negative @priority-low @REQ-057 @screen-isi-data-tracking @TC-N-060
   Scenario: Mengunggah file gambar kosong atau korup ditolak
@@ -1310,6 +1656,181 @@ Feature: OMS017 Penugasan Tracking
     And opsi "Isi Data Manual" pada "Armada Bongkar" tidak dapat dipilih
     And opsi "Isi Data Manual" pada "Sopir Bongkar" tidak dapat dipilih
     And hanya opsi "Pilih Dari Master" yang dapat dipilih dan disimpan
+
+  # ==========================================================================
+  # NEGATIVE - SIMPAN PARSIAL PENUGASAN FTL/FCL (REQ-081 s.d. REQ-101) - improvement 2026-11
+  # ==========================================================================
+
+  @negative @priority-high @REQ-081 @REQ-034 @screen-sp-ftl @TC-N-062
+  Scenario: Simpan per card pada card tidak lengkap menampilkan error hanya di card tersebut
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    And user mengisi Armada pada card "Armada 1" tanpa mengisi Sopir
+    And card "Armada 2" dan "Armada 3" dibiarkan kosong
+    When user mengklik tombol "Simpan" pada card "Armada 1"
+    Then sistem menampilkan helper error Sopir pada card "Armada 1"
+    And card "Armada 2" dan "Armada 3" tidak menampilkan helper error
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And data penugasan tidak tersimpan
+
+  @negative @priority-high @REQ-081 @screen-sp-ftl @screen-sp-ok @TC-N-063
+  Scenario: Simpan per card tidak ikut menyimpan card lain yang sudah terisi
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    And user melengkapi card "Armada 1" dan card "Armada 2"
+    When user mengklik tombol "Simpan" pada card "Armada 1"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    And user mengklik tombol "Tugaskan Armada Lain" pada pop-up
+    Then sistem masih menampilkan card "Armada 2" dengan isian sebelumnya
+    And pop-up sebelumnya menampilkan teks "Penugasan untuk 1"
+    And daftar Penugasan Tracking hanya memuat 1 assignment untuk order "ORD-FTL-3ARM"
+
+  @negative @priority-high @REQ-082 @REQ-034 @screen-sp-ftl @TC-N-064
+  Scenario: Simpan Semua dengan satu card tidak lengkap tidak menyimpan card mana pun
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    And user melengkapi card "Armada 1" dan card "Armada 2"
+    And user mengosongkan Sopir pada card "Armada 3"
+    When user mengklik tombol "Simpan Semua"
+    Then sistem menampilkan helper error hanya pada card "Armada 3"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And tidak ada assignment yang tersimpan untuk order "ORD-FTL-3ARM"
+
+  @negative @priority-medium @REQ-036 @REQ-081 @screen-sp-ftl @screen-sp-konf @TC-N-065
+  Scenario: Periksa Kembali pada konfirmasi Simpan per card tidak menyimpan card
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    And user melengkapi card "Armada 1"
+    When user mengklik tombol "Simpan" pada card "Armada 1"
+    And user mengklik tombol "Periksa Kembali" pada dialog "Konfirmasi Penugasan"
+    Then dialog "Konfirmasi Penugasan" tertutup
+    And card "Armada 1" tetap tampil dengan isian utuh
+    And data penugasan tidak tersimpan
+
+  @negative @priority-high @REQ-088 @REQ-043 @screen-sp-fcl @TC-N-066
+  Scenario: Card kontainer tetap tersembunyi dan Simpan Semua disabled saat satu field jadwal kosong
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    When user mengisi seluruh field jadwal kapal Direct kecuali "Voyage"
+    Then sistem tetap menampilkan banner "Lengkapi data jadwal kapal terlebih dahulu"
+    And sistem tidak menampilkan card "Kontainer 1"
+    And tombol "Simpan Semua" dalam keadaan disabled
+
+  @negative @priority-medium @REQ-090 @screen-sp-fcl @TC-N-067
+  Scenario: Jadwal kapal read-only tidak dapat diubah dari Tambah Penugasan setelah simpan pertama
+    Given order FCL Door to Door 2 kontainer dengan 1 kontainer sudah ditugaskan (jadwal tersimpan)
+    When user membuka halaman "Tambah Penugasan" dan memilih order tersebut
+    Then sistem tidak menampilkan input "Nama Kapal", "Voyage", "Closing Time", "Berangkat (ETD)", maupun "Tiba (ETA)" yang dapat diedit
+    And sistem tidak menampilkan pilihan "Direct" / "Connecting" yang dapat diubah
+    And jadwal hanya dapat diubah melalui menu Aksi "Edit" pada daftar Penugasan Tracking
+
+  @negative @priority-high @REQ-094 @screen-sp-ftl @screen-sp-fcl @TC-N-068
+  Scenario: Tenant OMS-only tidak menampilkan Mode Penugasan dan banner PIC
+    Given tenant products hanya berisi "OMS" tanpa "TMS" berdasarkan /api/system/status
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order FTL dengan Jumlah Armada 2
+    Then card armada tidak menampilkan "Mode Penugasan", "Tugaskan ke Sopir", maupun "Tugaskan ke Pengurus"
+    When user memilih order FCL Door to Door dan melengkapi jadwal kapal
+    Then card kontainer tidak menampilkan "Mode Penugasan" maupun banner "PIC dapat mengelola seluruh tahapan tracking"
+    And penyimpanan tetap dapat dilakukan
+
+  @negative @priority-high @REQ-096 @screen-sp-ftl @TC-N-069
+  Scenario: Sopir Isi Data Manual mengunci Mode Penugasan ke Tugaskan ke Pengurus
+    Given tenant products berisi "TMS" berdasarkan /api/system/status
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order FTL dengan Jumlah Armada 2
+    When user memilih "Isi Data Manual" pada "Sopir" card "Armada 1"
+    Then opsi "Tugaskan ke Sopir" pada card "Armada 1" dalam keadaan disabled
+    And tooltip "Sopir manual harus pakai 'Tugaskan ke Pengurus'" tampil saat opsi tersebut di-hover
+    And opsi "Tugaskan ke Pengurus" pada card "Armada 1" terpilih otomatis
+
+  @negative @priority-high @REQ-097 @screen-sp-fcl @TC-N-070
+  Scenario Outline: FCL CY to Door dan CY to CY mengunci Mode Penugasan ke Tugaskan ke Pengurus
+    Given tenant products berisi "TMS" berdasarkan /api/system/status
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order FCL metode "<metode>" dengan Jumlah Kontainer 2
+    When user melengkapi jadwal kapal
+    Then opsi "Tugaskan ke Sopir" pada card "Kontainer 1" dalam keadaan disabled
+    And tooltip "Asal CY tanpa sopir muat — wajib 'Tugaskan ke Pengurus'" tampil saat opsi tersebut di-hover
+    And opsi "Tugaskan ke Pengurus" terpilih
+    And card "Kontainer 1" menampilkan banner PIC
+
+    Examples:
+      | metode     |
+      | CY to Door |
+      | CY to CY   |
+
+  @negative @priority-low @REQ-098 @screen-sp-ftl @TC-N-071
+  Scenario: Banner PIC tidak tampil pada card FTL
+    Given tenant products berisi "TMS" berdasarkan /api/system/status
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order FTL dengan Jumlah Armada 2
+    Then card armada menampilkan "Mode Penugasan"
+    And card armada tidak menampilkan banner "PIC dapat mengelola seluruh tahapan tracking"
+
+  @negative @priority-high @REQ-099 @REQ-082 @screen-sp-ftl @TC-N-072
+  Scenario: Simpan Semua menolak armada dan sopir yang sama pada dua card dalam satu order
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    And user memilih armada "L6001BB" dan sopir "Meikel" dari master pada card "Armada 1"
+    When user mencoba memilih armada "L6001BB" dan sopir "Meikel" pada card "Armada 2"
+    And user mengklik tombol "Simpan Semua"
+    Then armada dan sopir yang sudah dipilih tidak tersedia di card "Armada 2" atau sistem menampilkan error duplikasi pada card "Armada 2"
+    And tidak ada dua assignment dengan armada atau sopir yang sama pada order "ORD-FTL-3ARM"
+
+  @negative @priority-high @REQ-099 @REQ-081 @screen-sp-ftl @screen-sp-ok @TC-N-073
+  Scenario: Simpan per card berurutan menolak armada dan sopir yang sudah ditugaskan di order yang sama
+    Given order FTL "ORD-FTL-2ARM" berjumlah 2 armada
+    And card "Armada 1" sudah disimpan dengan armada "L6001BB" dan sopir "Meikel"
+    And user berada di halaman "Tambah Penugasan" dengan card sisa "Armada 2"
+    When user memilih armada "L6001BB" dan sopir "Meikel" pada card "Armada 2"
+    And user mengklik tombol "Simpan" pada card "Armada 2"
+    Then penyimpanan ditolak dengan error duplikasi pada card "Armada 2" atau opsi tersebut tidak tersedia
+    And order "ORD-FTL-2ARM" tidak memiliki dua assignment dengan armada atau sopir yang sama
+
+  @negative @priority-medium @REQ-083 @REQ-030 @screen-134 @TC-N-074
+  Scenario: Order LTL tidak menampilkan Simpan per card maupun Simpan Semua
+    Given order LTL "LKL903901897" belum ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "LKL903901897"
+    Then sistem menampilkan 1 card input armada
+    And card tidak menampilkan tombol "Simpan" di dalam card
+    And sistem tidak menampilkan tombol "Simpan Semua"
+    And footer menampilkan tombol "Batal" dan "Simpan"
+
+  @negative @priority-high @REQ-037 @REQ-032 @REQ-034 @screen-sp-ftl @TC-N-075
+  Scenario: Armada manual FTL tanpa Jenis Armada diblokir dengan error Jenis Armada harus diisi
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    When user memilih "Isi Data Manual" pada "Armada" card "Armada 1"
+    And user mengisi field "No. Polisi" dengan "L 1892 PGS"
+    And user tidak memilih "Jenis Armada"
+    And user melengkapi Sopir pada card "Armada 1"
+    And user mengklik tombol "Simpan" pada card "Armada 1"
+    Then sistem menampilkan error inline "Jenis Armada harus diisi" pada card "Armada 1"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And data penugasan tidak tersimpan
+
+  @negative @priority-high @REQ-041 @REQ-032 @REQ-034 @screen-sp-fcl @TC-N-076
+  Scenario: Armada Muat manual FCL tanpa Jenis Armada diblokir dengan error Jenis Armada harus diisi
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    And user melengkapi jadwal kapal
+    When user memilih "Isi Data Manual" pada "Armada Muat" card "Kontainer 1"
+    And user mengisi field "No. Polisi" dengan "L 1892 PGS"
+    And user tidak memilih "Jenis Armada"
+    And user melengkapi field lain pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada card "Kontainer 1"
+    Then sistem menampilkan error inline "Jenis Armada harus diisi" pada card "Kontainer 1"
+    And data penugasan tidak tersimpan
 
   # ==========================================================================
   # EDGE - BOUNDARY, KOMBINASI LANGKA, KARAKTER SPESIAL
@@ -1451,10 +1972,11 @@ Feature: OMS017 Penugasan Tracking
   Scenario: Metode pengisian dapat berbeda antar card pada satu penugasan
     Given user berada di halaman "Tambah Penugasan"
     And user memilih order FCL dengan 2 kontainer
+    And user melengkapi jadwal kapal
     When user memilih "Isi Data Manual" pada "Armada Muat" kontainer 1
     And user memilih "Pilih Dari Master" pada "Sopir Muat" kontainer 2
-    Then kontainer 1 menampilkan input teks "No. Polisi"
-    And kontainer 2 menampilkan dropdown "Sopir/No. WhatsApp"
+    Then kontainer 1 menampilkan input teks "No. Polisi" dan dropdown wajib "Jenis Armada"
+    And kontainer 2 menampilkan dropdown sopir master
 
   @edge @priority-low @REQ-032 @REQ-037 @screen-144 @TC-E-018
   Scenario: Data manual dengan karakter spesial dan spasi berlebih dinormalisasi
@@ -1462,56 +1984,70 @@ Feature: OMS017 Penugasan Tracking
     And user memilih order "LKL903902399"
     When user memilih "Isi Data Manual" pada "Armada"
     And user mengisi field "No. Polisi" dengan "  l 1892  pgs  "
+    And user memilih "CDE" pada field "Jenis Armada"
     And user memilih "Isi Data Manual" pada "Sopir"
-    And user mengisi field "Nama Sopir" dengan "M. O'Brien-Sanjaya"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user mengisi field "Nama Sopir" dengan "AUTOTEST-20261127-M. O'Brien-Sanjaya"
+    And user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
     And nilai nopol tersimpan tanpa spasi ganda di awal dan akhir
 
   @edge @priority-low @REQ-032 @screen-144 @TC-E-019
   Scenario: No. WhatsApp menerima format internasional
     Given user berada di halaman "Tambah Penugasan"
+    And user memilih order "LKL903902399"
     And user memilih "Isi Data Manual" pada "Sopir"
     When user mengisi field "No. WhatsApp (opsional)" dengan "+62 821-3924-0985"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
-  @edge @priority-high @REQ-049 @screen-135 @TC-E-020
+  @edge @priority-high @REQ-049 @screen-135 @screen-sp-fcl @TC-E-020
   Scenario: ETD kapal connecting sama dengan ETA kapal utama tetap valid
     Given user berada di halaman "Tambah Penugasan"
     And user memilih order FCL "LKL903902398"
-    And user mengisi field "Tiba (ETA)" dengan "25/08/2026"
+    And user melengkapi data kapal utama dengan Tiba (ETA) "25/08/2026"
     When user memilih "Connecting" pada "Jenis Jadwal Kapal"
-    And user mengisi field "ETD Connecting" dengan "25/08/2026"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
-    And sistem tidak menampilkan pesan error validasi pada field "ETD Connecting"
+    And user melengkapi baris connecting dengan ETD Connecting "25/08/2026"
+    Then sistem tidak menampilkan pesan "ETD Connecting maksimal Tiba (ETA)"
+    And sistem menampilkan card input kontainer
+    When user melengkapi seluruh card kontainer
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
 
-  @edge @priority-high @REQ-048 @REQ-049 @screen-135 @TC-E-021
+  @edge @priority-high @REQ-048 @REQ-049 @screen-135 @screen-sp-fcl @TC-E-021
   Scenario: Pelanggaran ETD pada baris connecting ketiga tetap memblokir penyimpanan
     Given user berada di halaman "Tambah Penugasan"
-    And user mengisi field "Tiba (ETA)" dengan "25/08/2026"
+    And user memilih order FCL "LKL903902398"
+    And user melengkapi data kapal utama dengan Tiba (ETA) "25/08/2026"
     And user memilih "Connecting" pada "Jenis Jadwal Kapal"
     And user menambahkan 3 baris data kapal connecting
     When user mengisi ETD baris 1 dengan "22/08/2026"
     And user mengisi ETD baris 2 dengan "23/08/2026"
     And user mengisi ETD baris 3 dengan "30/08/2026"
-    And user mengklik tombol "Simpan"
-    Then sistem menampilkan pesan error validasi pada baris connecting ke-3
+    Then sistem menampilkan pesan "ETD Connecting maksimal Tiba (ETA)" pada baris connecting ke-3
+    And sistem tidak menampilkan card "Kontainer 1"
     And data penugasan tidak tersimpan
 
-  @edge @priority-medium @REQ-047 @REQ-048 @screen-136 @TC-E-022
-  Scenario: Mengubah Connecting menjadi Direct menghapus baris kapal connecting
+  @edge @priority-medium @REQ-047 @REQ-048 @REQ-089 @screen-136 @screen-sp-fcl @TC-E-022
+  Scenario: Mengubah Connecting menjadi Direct menyembunyikan baris connecting dan tidak mengirim data connecting
     Given user berada di halaman "Tambah Penugasan"
+    And user memilih order FCL "LKL903902398"
     And user memilih "Connecting" pada "Jenis Jadwal Kapal"
     And user mengisi 2 baris data kapal connecting
     When user memilih "Direct" pada "Jenis Jadwal Kapal"
     Then sistem tidak menampilkan "Data Kapal Connecting"
     And sistem tidak menampilkan tombol "Tambah Kapal Connecting"
-    And data connecting tidak ikut tersimpan saat Simpan ditekan
+    When user memilih kembali "Connecting" pada "Jenis Jadwal Kapal"
+    Then sistem menampilkan 2 baris data kapal connecting dengan isian sebelumnya
+    When user memilih "Direct" pada "Jenis Jadwal Kapal" lalu melengkapi card kontainer dan menyimpan
+    Then payload orderKapal berisi jenisJadwal "DIRECT"
+    And payload orderKapal tidak memuat field kapalConnecting
 
   @edge @priority-high @REQ-030 @REQ-029 @screen-134 @TC-E-023
   Scenario: Order LCL dengan tiga kontainer tetap hanya menampilkan satu card
@@ -1616,6 +2152,7 @@ Feature: OMS017 Penugasan Tracking
   Scenario Outline: Matriks metode pengiriman FCL/LCL pada form penugasan dan tahap bongkar
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order FCL dengan metode pengiriman "<metode>"
+    And user melengkapi jadwal kapal
     Then field armada dan sopir muat "<tampil_armada_muat>" pada form penugasan
     When penugasan tersebut mencapai tahap "Selesai Bongkar"
     And user berada di halaman "Isi Data Tracking"
@@ -1692,6 +2229,128 @@ Feature: OMS017 Penugasan Tracking
     And keterangan tersimpan utuh tanpa terpotong
 
   # ==========================================================================
+  # EDGE - SIMPAN PARSIAL PENUGASAN FTL/FCL (REQ-081 s.d. REQ-101) - improvement 2026-11
+  # ==========================================================================
+
+  @edge @priority-medium @REQ-087 @screen-sp-ok @screen-sp-ftl @TC-E-043
+  Scenario: Menutup pop-up parsial dengan Esc atau klik di luar sama dengan Tugaskan Armada Lain
+    Given user telah menyimpan card "Armada 1" order FTL 3 armada lewat Simpan per card
+    And pop-up parsial "Penugasan Berhasil" sedang tampil
+    When user menekan tombol "Escape"
+    Then pop-up tertutup
+    And user tetap berada di halaman "Tambah Penugasan"
+    And sistem menampilkan card "Armada 2" dan "Armada 3"
+
+  @edge @priority-medium @REQ-087 @screen-sp-ok @screen-127 @TC-E-044
+  Scenario: Menutup pop-up final dengan Esc atau klik di luar mengarah ke Daftar Penugasan
+    Given user telah menyimpan seluruh card order FTL 2 armada lewat Simpan Semua
+    And pop-up final "Penugasan Berhasil" sedang tampil
+    When user mengklik area di luar pop-up
+    Then user diarahkan ke halaman "Penugasan Tracking"
+
+  @edge @priority-high @REQ-089 @REQ-088 @screen-sp-fcl @TC-E-045
+  Scenario: Mengosongkan field jadwal menyembunyikan card dan mengisinya kembali memulihkan isian card
+    Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FCL-2KTN"
+    And user melengkapi jadwal kapal
+    And user mengisi field "No. Kontainer" pada card "Kontainer 1" dengan "ATCU271102"
+    When user mengosongkan field "Voyage"
+    Then sistem tidak menampilkan card "Kontainer 1"
+    And tombol "Simpan Semua" dalam keadaan disabled
+    When user mengisi field "Voyage" dengan "V2711"
+    Then sistem menampilkan card "Kontainer 1"
+    And field "No. Kontainer" pada card "Kontainer 1" tetap bernilai "ATCU271102"
+
+  @edge @priority-high @REQ-035 @REQ-024 @screen-sp-ftl @screen-127 @TC-E-046
+  Scenario: Batal setelah simpan parsial tidak menghapus penugasan yang sudah tersimpan
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan card "Armada 1" sudah disimpan
+    And user berada di halaman "Tambah Penugasan" dengan card sisa "Armada 2" dan "Armada 3"
+    And user mengisi sebagian card "Armada 2"
+    When user mengklik tombol "Batal"
+    And user menerima (OK) dialog konfirmasi native "Perubahan akan hilang. Yakin ingin membatalkan?"
+    Then user diarahkan ke halaman "Penugasan Tracking"
+    And assignment "Armada 1" order "ORD-FTL-3ARM" tetap tampil di daftar
+    And order "ORD-FTL-3ARM" tetap tampil di "Pilih Order" pada halaman "Tambah Penugasan"
+
+  @edge @priority-medium @REQ-029 @REQ-084 @screen-sp-ftl @TC-E-047
+  Scenario: Menyimpan card tengah lebih dulu mempertahankan nomor asli card sisa
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    When user melengkapi dan menyimpan card "Armada 2" lewat Simpan per card
+    And user mengklik tombol "Tugaskan Armada Lain" pada pop-up
+    Then sistem menampilkan card "Armada 1" dan "Armada 3"
+    And sistem tidak menampilkan card "Armada 2"
+
+  @edge @priority-medium @REQ-086 @REQ-082 @screen-sp-ok @screen-sp-ftl @TC-E-048
+  Scenario: Teks pop-up memakai jumlah unit yang disimpan pada aksi tersebut
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan card "Armada 1" sudah disimpan
+    And user berada di halaman "Tambah Penugasan" dengan card sisa "Armada 2" dan "Armada 3"
+    When user melengkapi kedua card sisa
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up menampilkan teks "Penugasan untuk 2"
+    And pop-up tidak menampilkan teks "Penugasan untuk 3"
+    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+
+  @edge @priority-medium @REQ-086 @REQ-033 @screen-sp-ok @screen-sp-ftl @TC-E-049
+  Scenario: Teks pop-up FTL memakai jenis armada order untuk armada master maupun manual
+    Given order FTL "ORD-FTL-CDE" memesan jenis armada "CDE" dengan Jumlah Armada 2
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-CDE"
+    When user mengisi card "Armada 1" dengan armada "Isi Data Manual" (No. Polisi dan Jenis Armada "CDE") dan menyimpannya lewat Simpan per card
+    Then pop-up menampilkan teks "Penugasan untuk 1 CDE telah ditambahkan ke dalam sistem"
+    When user mengklik tombol "Tugaskan Armada Lain"
+    And user mengisi card "Armada 2" dengan armada "Pilih Dari Master" dan menyimpannya lewat Simpan per card
+    Then pop-up menampilkan teks "Penugasan untuk 1 CDE telah ditambahkan ke dalam sistem"
+
+  @edge @priority-medium @REQ-083 @REQ-043 @REQ-030 @screen-134 @TC-E-050
+  Scenario: Order LCL tetap memakai layout lama dengan jadwal kapal di bawah card
+    Given order LCL "LKL903900010" belum ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "LKL903900010"
+    Then sistem menampilkan 1 card input kontainer tanpa menunggu jadwal kapal diisi
+    And section jadwal kapal berada di bawah card kontainer
+    And sistem tidak menampilkan tombol "Simpan Semua" maupun tombol "Simpan" di dalam card
+    And footer menampilkan tombol "Batal" dan "Simpan"
+
+  @edge @priority-medium @REQ-007 @REQ-060 @screen-127 @TC-E-052
+  Scenario: Action menu baris berstatus Selesai hanya menampilkan tiga opsi
+    Given user berada di halaman "Penugasan Tracking"
+    When user mengklik tombol "Aksi" pada baris berstatus "Selesai"
+    Then sistem menampilkan "Detail"
+    And sistem menampilkan "Bagikan Tracking"
+    And sistem menampilkan "Riwayat Perubahan"
+    But sistem tidak menampilkan "Edit"
+    And sistem tidak menampilkan "Isi Data Tracking"
+    And sistem tidak menampilkan "Isi Kendala"
+    And sistem tidak menampilkan "Alihkan Armada"
+    And sistem tidak menampilkan "Penugasan Sopir Bongkar"
+
+  @edge @priority-medium @REQ-099 @REQ-081 @screen-sp-ftl @TC-E-053
+  Scenario: Kapasitas order tersisa membuat dua sesi menyimpan armada dan sopir yang sama keduanya diterima
+    Given order FTL "ORD-FTL-2ARM" berjumlah 2 armada dan belum ada unit yang ditugaskan
+    And user A dan user B membuka halaman "Tambah Penugasan" untuk order yang sama
+    When user A memilih armada "L6001BB" dan sopir "Meikel" pada card "Armada 1" lalu menyimpannya
+    And user B memilih armada "L6001BB" dan sopir "Meikel" pada card "Armada 2" lalu menyimpannya
+    Then penyimpanan oleh user B seharusnya ditolak karena armada dan sopir yang sama sudah ditugaskan pada order yang sama
+    And order "ORD-FTL-2ARM" tidak memiliki dua assignment dengan armada atau sopir yang sama
+    When kapasitas order sudah penuh dan user C menyimpan dari form basi
+    Then server menolak POST dengan HTTP 409 "ORDER_ALREADY_ASSIGNED"
+
+  @edge @priority-low @REQ-099 @screen-sp-ftl @TC-E-051
+  Scenario: Penugasan armada dan sopir yang sama lintas order pada tanggal muat sama
+    Given order FTL "ORD-A" sudah ditugaskan dengan armada "L6001BB" dan sopir "Meikel"
+    And order FTL "ORD-B" memiliki tanggal muat yang sama dan belum ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    When user memilih order "ORD-B"
+    And user memilih armada "L6001BB" dan sopir "Meikel" pada card "Armada 1"
+    And user menyimpan card tersebut dan mengonfirmasi pada dialog "Konfirmasi Penugasan"
+    Then perilaku sistem dicatat sebagai observasi sampai ada keputusan PO
+
+  # ==========================================================================
   # STRESS - VOLUME BESAR, SESI PARALEL, PAYLOAD PANJANG, TIMEOUT
   # ==========================================================================
 
@@ -1742,16 +2401,18 @@ Feature: OMS017 Penugasan Tracking
     Then sistem menampilkan maksimal 20 baris pada tabel penugasan
     And info paginasi menampilkan total data hasil filter
 
-  @stress @priority-medium @REQ-029 @screen-134 @TC-S-007
+  @stress @priority-medium @REQ-029 @REQ-082 @screen-134 @screen-sp-ftl @TC-S-007
   Scenario: Order dengan dua puluh armada menampilkan dan menyimpan dua puluh card
-    Given order "ORD-FTL-20ARM" memiliki Jumlah Armada 20
+    Given order "ORD-FTL-20ARM" memiliki Jumlah Armada 20 dan belum ada unit yang ditugaskan
     And user berada di halaman "Tambah Penugasan"
     When user memilih order "ORD-FTL-20ARM"
     Then sistem menampilkan 20 card input armada
     When user mengisi seluruh 20 card dengan data valid
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    And pop-up menampilkan teks "Penugasan untuk 20"
+    And pop-up hanya menampilkan tombol "Daftar Penugasan"
 
   @stress @priority-low @REQ-031 @REQ-033 @screen-143 @TC-S-008
   Scenario: Dropdown master dengan lima ribu armada tetap responsif saat dicari
@@ -1771,52 +2432,55 @@ Feature: OMS017 Penugasan Tracking
     When user memilih order pertama pada hasil pencarian
     Then jumlah order terpilih adalah 1
 
-  @stress @priority-high @REQ-036 @screen-134 @TC-S-010
+  @stress @priority-high @REQ-036 @screen-134 @screen-sp-konf @TC-S-010
   Scenario: Klik ganda pada tombol Simpan tidak membuat penugasan duplikat
     Given user berada di halaman "Tambah Penugasan"
-    And seluruh field required sudah terisi valid
-    When user mengklik tombol "Simpan" dua kali secara cepat
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then hanya 1 penugasan yang tersimpan untuk order tersebut
-    And sistem menampilkan notifikasi data tersimpan
+    And order FTL 1 armada terpilih dan seluruh field required sudah terisi valid
+    When user mengklik tombol "Simpan" pada footer
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan" dua kali secara cepat
+    Then hanya 1 penugasan yang tersimpan untuk unit tersebut
+    And sistem menampilkan toast "Penugasan berhasil dibuat" satu kali lalu diarahkan ke halaman "Penugasan Tracking"
 
   @stress @priority-high @REQ-024 @screen-134 @TC-S-011
   Scenario: Dua sesi paralel menyimpan penugasan untuk order yang sama
     Given user A dan user B memilih order "LKL903901897" pada waktu bersamaan
-    When keduanya mengklik tombol "Simpan" dan mengonfirmasi
-    Then hanya 1 penugasan yang terbentuk untuk order "LKL903901897"
-    And sesi kedua menerima pesan error bahwa order sudah ditugaskan
+    When keduanya menyimpan unit yang sama dan mengonfirmasi pada dialog "Konfirmasi Penugasan"
+    Then jumlah assignment order "LKL903901897" tidak melebihi jumlah armada order
+    And sesi kedua menerima pesan error bahwa unit sudah ditugaskan
 
-  @stress @priority-medium @REQ-029 @REQ-039 @REQ-040 @screen-134 @TC-S-012
+  @stress @priority-medium @REQ-029 @REQ-039 @REQ-040 @screen-134 @screen-sp-fcl @TC-S-012
   Scenario: Order FCL dengan sepuluh kontainer dapat diisi dan disimpan
     Given order "ORD-FCL-10KTN" memiliki Jumlah Kontainer 10
     And user berada di halaman "Tambah Penugasan"
     When user memilih order "ORD-FCL-10KTN"
-    Then sistem menampilkan 10 card input kontainer
-    When user mengisi No. Kontainer dan No. Segel pada seluruh card
     And user melengkapi jadwal kapal
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya" pada dialog konfirmasi
-    Then sistem menampilkan notifikasi data tersimpan
+    Then sistem menampilkan 10 card input kontainer
+    When user mengisi No. Kontainer, No. Segel, Armada Muat, dan Sopir Muat pada seluruh card
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil"
 
-  @stress @priority-low @REQ-048 @REQ-049 @screen-135 @TC-S-013
+  @stress @priority-low @REQ-048 @REQ-049 @screen-135 @screen-sp-fcl @TC-S-013
   Scenario: Menambahkan lima puluh baris kapal connecting tetap tervalidasi
     Given user berada di halaman "Tambah Penugasan"
-    And user mengisi field "Tiba (ETA)" dengan "25/08/2026"
+    And user memilih order FCL "LKL903902398"
+    And user melengkapi data kapal utama dengan Tiba (ETA) "25/08/2026"
     And user memilih "Connecting" pada "Jenis Jadwal Kapal"
     When user mengklik tombol "Tambah Kapal Connecting" 49 kali
     Then sistem menampilkan 50 baris "Data Kapal Connecting"
     When user mengisi ETD baris ke-50 dengan "30/08/2026"
-    And user mengklik tombol "Simpan"
-    Then sistem menampilkan pesan error validasi pada field "ETD Connecting"
+    Then sistem menampilkan pesan "ETD Connecting maksimal Tiba (ETA)" pada baris ke-50
+    And sistem tidak menampilkan card "Kontainer 1"
 
-  @stress @priority-low @REQ-040 @screen-134 @TC-S-014
+  @stress @priority-low @REQ-040 @screen-134 @screen-sp-fcl @TC-S-014
   Scenario: Input No. Segel sepanjang seribu karakter ditangani sistem
     Given user berada di halaman "Tambah Penugasan"
     And user memilih order FCL "LKL903902398"
-    When user mengisi field "No. Segel" dengan teks 1000 karakter
-    And user mengklik tombol "Simpan"
-    Then sistem menampilkan pesan validasi panjang input atau menyimpan nilai secara utuh
+    And user melengkapi jadwal kapal
+    When user mengisi field "No. Segel" pada kontainer 1 dengan teks 1000 karakter
+    And user melengkapi field lain pada card "Kontainer 1"
+    And user mengklik tombol "Simpan" pada card "Kontainer 1"
+    Then sistem menampilkan pesan validasi panjang input atau dialog "Konfirmasi Penugasan"
     And sistem tidak menampilkan error aplikasi
 
   @stress @priority-medium @REQ-057 @screen-isi-data-tracking @TC-S-015
@@ -1900,3 +2564,30 @@ Feature: OMS017 Penugasan Tracking
     And user membuka section "History Tracking"
     Then seluruh grup lokasi ditampilkan tanpa error
     And halaman tetap responsif saat digulir
+
+  # ==========================================================================
+  # STRESS - SIMPAN PARSIAL PENUGASAN FTL/FCL (REQ-081 s.d. REQ-101) - improvement 2026-11
+  # ==========================================================================
+
+  @stress @priority-low @REQ-081 @REQ-084 @REQ-085 @screen-sp-ftl @screen-sp-ok @TC-S-025
+  Scenario: Order dua puluh armada disimpan bertahap lewat Simpan per card
+    Given order FTL "ORD-FTL-20ARM" memiliki Jumlah Armada 20 dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-20ARM"
+    When user menyimpan card satu per satu lewat Simpan per card sebanyak 19 kali dengan memilih "Tugaskan Armada Lain" setelah setiap simpan
+    Then setiap pop-up menampilkan teks "Penugasan untuk 1" dengan tombol "Tugaskan Armada Lain"
+    And jumlah card yang tampil berkurang satu setiap kali simpan
+    When user menyimpan card terakhir lewat Simpan per card
+    Then pop-up final hanya menampilkan tombol "Daftar Penugasan"
+    And order "ORD-FTL-20ARM" memiliki 20 assignment tanpa duplikasi
+
+  @stress @priority-high @REQ-081 @REQ-036 @screen-sp-ftl @screen-sp-konf @TC-S-026
+  Scenario: Klik ganda tombol Simpan pada dialog konfirmasi Simpan per card tidak menggandakan assignment
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-3ARM"
+    And user melengkapi card "Armada 1"
+    When user mengklik tombol "Simpan" pada card "Armada 1"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan" dua kali secara cepat
+    Then hanya 1 POST /api/penugasan (201) terkirim dan hanya 1 assignment tersimpan untuk "Armada 1"
+    And pop-up "Penugasan Berhasil" menampilkan teks "Penugasan untuk 1"

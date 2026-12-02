@@ -2,7 +2,7 @@
 
 Modul: **OMS017 — Penugasan Tracking**
 Sumber spesifikasi: `inputs/oms017-penugasan-tracking/spec.txt`
-Tanggal analisis: 2026-08-28
+Tanggal analisis: 2026-08-28 (revisi 2026-11-27: improvement Simpan Parsial Penugasan — REQ-020/024/029/033/035/036/042/043/045/046/049/065a direvisi/diberi catatan, REQ-081 s.d. REQ-101 baru, UF-07, UI Inventory SP-*, D-21 s.d. D-30)
 
 Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL, FCL, LCL) beserta pengisian data tracking (Selesai Muat / Selesai Bongkar), edit penugasan, detail penugasan, dan riwayat perubahan.
 
@@ -25,7 +25,7 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 | REQ-004 | Paginasi daftar | Data pada tabel Penugasan Tracking ditampilkan default 20 baris per halaman dan tersedia pagination. | Default page size = 20. | Saat halaman dibuka, maksimal 20 baris tampil; kontrol pagination tersedia dan berfungsi pindah halaman. |
 | REQ-005 | Urutan data | Urutan data pada tabel adalah terbaru di posisi teratas. | Sort default: data terbaru → terlama. | Baris pertama tabel adalah penugasan/entri terbaru. |
 | REQ-006 | Kolom tabel | Tabel menampilkan kolom: (a) ID Order + Jenis Shipment, (b) Rute (Kota Asal – Kota Tujuan), (c) Nopol/No. Kontainer + Sopir, (d) Status. | Kolom Status menampilkan salah satu nilai status penugasan (lihat REQ-016). | Seluruh 4 kolom tampil dengan data yang sesuai order terkait. |
-| REQ-007 | Action menu | Setiap baris memiliki action menu: Detail, Edit, Isi Data Tracking, Riwayat Perubahan. | Ketersediaan aksi tunduk pada hak akses (REQ-001 s.d. REQ-003) dan aturan editability (REQ-060 s.d. REQ-062). | Membuka action menu pada satu baris menampilkan 4 opsi tersebut dan tiap opsi mengarah ke halaman/pop-up yang benar. |
+| REQ-007 | Action menu (revisi 2026-12-02) | Setiap baris memiliki action menu; isi menu bergantung pada jenis order dan status baris. **Selalu ada**: Detail, Bagikan Tracking, Riwayat Perubahan. Baris **belum Selesai** menambah Edit, Isi Data Tracking, Isi Kendala. **FTL** belum Selesai menambah Alihkan Armada. **FCL/LCL Door to Door dan CY to Door** belum Selesai menambah Penugasan Sopir Bongkar (tidak untuk Door to CY / CY to CY). Baris **Selesai** hanya 3 item dasar. | Ketersediaan aksi tunduk pada hak akses (REQ-001 s.d. REQ-003) dan aturan editability (REQ-060 s.d. REQ-062). | Baris FTL belum Selesai → 7 opsi (Detail, Bagikan Tracking, Edit, Isi Data Tracking, Isi Kendala, Alihkan Armada, Riwayat Perubahan); FCL/LCL Door to Door / CY to Door belum Selesai → 7 opsi (Alihkan Armada diganti Penugasan Sopir Bongkar); FCL/LCL Door to CY belum Selesai → 6 opsi; baris Selesai → 3 opsi. Verifikasi live 2026-12-02 pada 20 baris (FTL, FCL, LCL; semua status). |
 | REQ-008 | Tombol Tambah Penugasan | Tersedia tombol "Tambah Penugasan" pada halaman Penugasan Tracking yang mengarahkan ke halaman "Tambah Penugasan". | Hanya untuk role dengan akses penuh (REQ-001, REQ-003). | Klik "Tambah Penugasan" → user diarahkan ke halaman Tambah Penugasan. |
 
 ### C. Filter Daftar Penugasan Tracking
@@ -48,7 +48,7 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 
 | ID | Requirement | Deskripsi | Aturan Transisi | Acceptance Criteria |
 |---|---|---|---|---|
-| REQ-020 | Status "Belum Berangkat" | Order sudah ditugaskan namun belum ada update status muat. | State awal setelah penugasan tersimpan. | Setelah Tambah Penugasan berhasil, status penugasan = "Belum Berangkat". |
+| REQ-020 | Status "Belum Berangkat" | Order sudah ditugaskan namun belum ada update status muat. Catatan 2026-11-27: berlaku **per assignment** — simpan parsial menghasilkan 1 baris "Belum Berangkat" per armada/kontainer yang disimpan (lihat REQ-093). | State awal setelah penugasan tersimpan. | Setelah Tambah Penugasan berhasil (simpan penuh maupun parsial), setiap assignment yang tersimpan berstatus "Belum Berangkat". |
 | REQ-021 | Status "Dalam Perjalanan" | Penugasan telah melakukan update status muat (Selesai Muat). | Transisi: Belum Berangkat → Dalam Perjalanan saat data Selesai Muat tersimpan. | Menyimpan data tracking Selesai Muat → status berubah menjadi "Dalam Perjalanan" di daftar & detail. |
 | REQ-022 | Status "Selesai" | Penugasan telah melakukan update status bongkar; menandakan order selesai. | Transisi: Dalam Perjalanan → Selesai saat data Selesai Bongkar tersimpan (seluruh tahap/kota selesai). | Menyimpan data tracking Selesai Bongkar terakhir → status berubah menjadi "Selesai". |
 
@@ -57,25 +57,25 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 | ID | Requirement | Deskripsi | Aturan Validasi | Acceptance Criteria |
 |---|---|---|---|---|
 | REQ-023 | Pemilihan order | User wajib memilih order yang akan ditugaskan pada bagian "Pilih Order". | Wajib; harus memilih sebelum dapat menyimpan. | Tanpa memilih order, proses penyimpanan tidak dapat dilanjutkan. |
-| REQ-024 | Hanya order belum ditugaskan | Pada bagian "Pilih Order" hanya ditampilkan order yang belum memiliki penugasan. | Order yang sudah ditugaskan tidak muncul di daftar. | Order yang sudah punya penugasan tidak tampil pada daftar/search "Pilih Order". |
+| REQ-024 | Hanya order yang penugasannya belum lengkap (revisi 2026-11-27) | Pada bagian "Pilih Order" hanya ditampilkan order yang penugasannya **belum lengkap**: order tanpa penugasan **dan** order yang baru sebagian unitnya ditugaskan (simpan parsial). Order yang seluruh unitnya sudah ditugaskan tidak tampil. Sumber data live: `GET /api/orders?penugasanBelumLengkap=true` (field `jumlahArmada`, `assignedCount`). | Order dengan `assignedCount < jumlahArmada` tetap tampil; teks opsi tetap menampilkan **total** unit order (mis. "CDE × 3"), bukan sisa. Order dengan semua unit ditugaskan tidak muncul. | (1) Order parsial (mis. 1 dari 3 armada ditugaskan) tetap tampil pada daftar/search "Pilih Order" dengan teks total unit; (2) order yang sudah ditugaskan penuh tidak tampil; (3) order tanpa penugasan tampil. |
 | REQ-025 | Search bar order | Tersedia search bar untuk mencari order berdasarkan ID Order dan Kota. | Pencarian mendukung 2 kriteria: ID dan kota. | Mengetik ID order atau nama kota → daftar order terfilter sesuai kata kunci. |
 | REQ-026 | Single selection | Hanya dapat memilih 1 order per penugasan. | Selection = single (bukan multi-select). | Memilih order kedua akan menggantikan pilihan pertama / tidak diizinkan memilih lebih dari 1. |
 | REQ-027 | Auto-draft data order | Setelah memilih order, field Kota Asal, Kota Tujuan, Jenis Armada, dan Jumlah Armada otomatis ter-draft dari data order dan bersifat **read-only**. | Read-only; nilai bersumber dari data order. | Setelah order dipilih, keempat field terisi otomatis dan tidak dapat diedit user. |
 | REQ-028 | Prefix wilayah | Kota Asal & Kota Tujuan hasil draft harus menyertakan prefix "Kota" atau "Kab.". | Format wajib: `Kota <Nama>` atau `Kab. <Nama>`. | Nilai draft tampil misalnya "Kota Surabaya" / "Kab. Bekasi", bukan "Surabaya"/"Bekasi". |
-| REQ-029 | Jumlah card armada/kontainer | Jumlah card input Armada/Kontainer mengikuti Jumlah Armada/Kontainer pada order yang dipilih. | Jumlah card = jumlah armada/kontainer pada order. | Order dengan 3 armada → tampil 3 card input; order dengan 1 armada → 1 card. |
+| REQ-029 | Jumlah card armada/kontainer (revisi 2026-11-27) | Jumlah card input Armada/Kontainer mengikuti jumlah unit order yang **belum ditugaskan**. Untuk order baru = Jumlah Armada/Kontainer order; untuk order parsial hanya card **sisa** yang tampil. Penomoran card mengikuti **nomor asli** unit (tidak diurutkan ulang). | Jumlah card = jumlah armada/kontainer order − unit yang sudah ditugaskan. Label card = nomor asli (mis. sisa "Armada 2", "Armada 3" / "Kontainer 2", "Kontainer 3"). | Order baru 3 armada → 3 card (Armada 1..3); order 3 armada yang Armada 1-nya sudah disimpan → hanya card "Armada 2" dan "Armada 3"; order 1 armada → 1 card. |
 | REQ-030 | Card tunggal untuk LTL/LCL | Untuk jenis shipment LTL/LCL, jumlah card selalu 1. | Override terhadap REQ-029 untuk LTL/LCL. | Memilih order LTL atau LCL → hanya 1 card input yang tampil apapun jumlah armada. |
 | REQ-031 | Metode pengisian: Pilih Dari Master | Untuk field No. Polisi/Jenis Armada dan Sopir tersedia metode "Pilih Dari Master" berupa dropdown yang mengambil data master. | Nilai harus berasal dari data master. | Memilih metode "Pilih Dari Master" → tampil dropdown berisi data master armada/sopir. |
-| REQ-032 | Metode pengisian: Isi Data Manual | Tersedia metode "Isi Data Manual" berupa text field yang diisi manual oleh user. | Untuk Sopir manual, field **No. WhatsApp bersifat opsional** (tidak wajib). | Memilih "Isi Data Manual" → tampil text field; menyimpan tanpa mengisi No. WhatsApp sopir manual tetap berhasil. |
-| REQ-033 | Filter armada dari master | Saat memilih armada dari master, armada yang tampil hanya yang sesuai dengan jenis armada yang dipesan pada order. | Dropdown master armada difilter berdasarkan jenis armada order. | Order memesan armada jenis X → dropdown master hanya menampilkan armada jenis X. |
+| REQ-032 | Metode pengisian: Isi Data Manual | Tersedia metode "Isi Data Manual" berupa text field yang diisi manual oleh user. | Untuk Sopir manual, field **No. WhatsApp bersifat opsional** (tidak wajib). | Memilih "Isi Data Manual" → tampil text field; menyimpan tanpa mengisi No. WhatsApp sopir manual tetap berhasil. Catatan 2026-11-27: pada card FCL (Sopir Muat manual) kolom WA live tanpa label → bug-candidate **PARSIAL-04**, lihat REQ-100. Catatan 2026-12-02: Armada manual (FTL & FCL Armada Muat) juga mewajibkan **Jenis Armada** (lihat REQ-037/REQ-041, D-29). |
+| REQ-033 | Filter armada dari master | Saat memilih armada dari master, armada yang tampil hanya yang sesuai dengan jenis armada yang dipesan pada order. **Catatan 2026-11-27 — bug-candidate PARSIAL-01:** live dropdown tidak difilter (`GET /api/armadas` tanpa `jenisArmadaId`) dan teks pop-up "Penugasan Berhasil" ikut memakai jenis armada master. REQ tetap; tiket `shared/tickets/2026-11-26-simpan-parsial-penugasan.md`. | Dropdown master armada difilter berdasarkan jenis armada order. | Order memesan armada jenis X → dropdown master hanya menampilkan armada jenis X. |
 | REQ-034 | Validasi field required | Jika field required tidak diisi, tampilkan helper error dan border field berubah menjadi warna error. | Trigger saat submit/validasi. | Klik Simpan dengan field required kosong → helper error muncul di bawah field dan border field berwarna error; data tidak tersimpan. |
-| REQ-035 | Tombol Batal | Tombol "Batal" membatalkan proses tambah penugasan dan menampilkan alert konfirmasi terlebih dahulu. | Konfirmasi wajib sebelum keluar. | Klik Batal → muncul alert konfirmasi; konfirmasi ya → proses dibatalkan, data tidak tersimpan. |
-| REQ-036 | Tombol Simpan | Tombol "Simpan" menyimpan data penugasan dengan konfirmasi, lalu menampilkan notifikasi data tersimpan. | Validasi seluruh field required lolos sebelum simpan. | Klik Simpan → muncul dialog konfirmasi; setelah dikonfirmasi data tersimpan dan notifikasi "tersimpan" muncul. |
+| REQ-035 | Tombol Batal (revisi 2026-11-27) | Tombol "Batal" membatalkan proses tambah penugasan dan menampilkan konfirmasi **native browser** (`confirm()`) dengan teks "Perubahan akan hilang. Yakin ingin membatalkan?". Data yang **sudah tersimpan** lewat simpan parsial sebelumnya **tetap ada**; yang dibuang hanya isian card yang belum disimpan. | Konfirmasi wajib sebelum keluar. Dismiss (Cancel) → tetap di halaman dengan isian utuh; Accept (OK) → ke daftar Penugasan Tracking. | Klik Batal → muncul dialog native dengan teks di atas; Cancel → tetap di form; OK → diarahkan ke `/penugasan-tracking`, isian belum disimpan hilang, assignment yang sudah tersimpan sebelumnya tetap tampil di daftar. |
+| REQ-036 | Tombol simpan & konfirmasi (revisi 2026-11-27) | Penyimpanan penugasan memakai: (a) FTL/FCL dengan total unit ≥ 2 → tombol **Simpan** per card (REQ-081) + footer **Batal / Simpan Semua** (REQ-082); (b) order 1 unit dan LTL/LCL → footer **Batal / Simpan** (REQ-083). Pada FTL/FCL, setiap aksi simpan (Simpan per card, Simpan Semua) menampilkan dialog **"Konfirmasi Penugasan"** (teks "Pastikan data penugasan sudah benar sebelum melanjutkan", tombol **Periksa Kembali** / **Simpan**). Setelah tersimpan **tidak ada toast/notifikasi "tersimpan"**; diganti pop-up **"Penugasan Berhasil"** (REQ-085, REQ-086). Footer **Simpan** pada order FTL/FCL 1 unit (**koreksi 2026-12-02, terverifikasi live**): dialog "Konfirmasi Penugasan" sama, tetapi setelah Simpan muncul **toast hijau "Penugasan berhasil dibuat"** lalu langsung redirect ke `/penugasan-tracking` — **tanpa** pop-up "Penugasan Berhasil" (D-27); jadwal kapal FCL tetap ikut terkirim (`orderKapal`); LTL/LCL memakai layout lama (tidak diverifikasi ulang pada improvement ini). | Validasi field required (card terkait / seluruh card) lolos sebelum simpan. Periksa Kembali → dialog tertutup, tidak ada yang tersimpan. API: `POST /api/penugasan` `{orderId, orderKapal?, assignments[]}`. | Klik tombol simpan → dialog "Konfirmasi Penugasan" tampil; klik Simpan pada dialog → data tersimpan dan pop-up "Penugasan Berhasil" tampil, **tanpa** toast; klik Periksa Kembali → tidak ada yang tersimpan, user tetap di form. |
 
 ### F. Tambah Penugasan — FTL / LTL
 
 | ID | Requirement | Field | Wajib | Tipe Input | Acceptance Criteria |
 |---|---|---|---|---|---|
-| REQ-037 | Field No. Polisi (FTL/LTL) | No. Polisi | Required | Pilih dari master atau isi manual | Menyimpan tanpa No. Polisi → error required tampil dan data tidak tersimpan. |
+| REQ-037 | Field No. Polisi (FTL/LTL) | No. Polisi | Required | Pilih dari master atau isi manual. Catatan 2026-12-02 (verifikasi live): isian **manual** Armada kini punya field wajib **Jenis Armada** (dropdown, placeholder "Pilih Jenis Armada"; opsi CDD, CDD Long, CDE, Fuso, Pickup, Trailer 20 Feet, Trailer 40 Feet, Tronton) di samping No. Polisi; kosong → error inline "Jenis Armada harus diisi" pada card dan simpan diblokir (tidak ada pada verifikasi 2026-11-27, kemungkinan deploy baru; D-29). | Menyimpan tanpa No. Polisi → error required tampil dan data tidak tersimpan; manual tanpa Jenis Armada → "Jenis Armada harus diisi". |
 | REQ-038 | Field Sopir (FTL/LTL) | Sopir | Required | Pilih dari master atau isi manual | Menyimpan tanpa Sopir → error required tampil dan data tidak tersimpan. |
 
 ### G. Tambah Penugasan — FCL / LCL
@@ -84,15 +84,15 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 |---|---|---|---|---|---|
 | REQ-039 | No. Kontainer | No. Kontainer | Required | Diisi per card kontainer. | Simpan tanpa No. Kontainer → error required. |
 | REQ-040 | No. Segel | No. Segel | Required | Diisi per card kontainer. | Simpan tanpa No. Segel → error required. |
-| REQ-041 | Armada Muat (Nopol) | Armada Muat (Nopol) | Required | Pilih dari master atau isi manual. | Simpan tanpa Armada Muat → error required. |
-| REQ-042 | Sopir Muat | Sopir Muat | Required | Pilih dari master atau isi manual. | Simpan tanpa Sopir Muat → error required. |
-| REQ-043 | Jadwal Kapal | Pilih jadwal kapal | Required | Wajib dipilih untuk FCL/LCL. | Simpan tanpa jadwal kapal → error required. |
+| REQ-041 | Armada Muat (Nopol) | Armada Muat (Nopol) | Required | Pilih dari master atau isi manual. Catatan 2026-12-02 (verifikasi live): isian **manual** Armada Muat kini punya field wajib **Jenis Armada** (dropdown, placeholder "Pilih Jenis Armada"; opsi CDD, CDD Long, CDE, Fuso, Pickup, Trailer 20 Feet, Trailer 40 Feet, Tronton) di samping No. Polisi; kosong → error inline "Jenis Armada harus diisi" pada card dan simpan diblokir (tidak ada pada verifikasi 2026-11-27, kemungkinan deploy baru; D-29). | Simpan tanpa Armada Muat → error required. |
+| REQ-042 | Sopir Muat | Sopir Muat | Required | Pilih dari master atau isi manual. Label kolom manual: lihat REQ-100 (bug-candidate PARSIAL-04). | Simpan tanpa Sopir Muat → error required. |
+| REQ-043 | Jadwal Kapal (revisi 2026-11-27) | Jadwal kapal: Jenis Jadwal Kapal, Pelayaran, Nama Kapal, Voyage, Closing Time (tanggal + jam), Berangkat (ETD) & Tiba (ETA) (tanggal saja) | Required | Wajib untuk FCL/LCL. **FCL:** section Jadwal Kapal berada **di atas** card kontainer; selama jadwal belum lengkap & valid card kontainer tersembunyi dan **Simpan Semua** disabled (REQ-088) — sehingga "simpan tanpa jadwal" tidak dapat dilakukan. **LCL:** layout lama (jadwal di bawah card, satu tombol Simpan). | FCL: jadwal kosong/tidak lengkap → banner "Lengkapi data jadwal kapal terlebih dahulu", card kontainer tidak tampil, Simpan Semua disabled. LCL: simpan tanpa jadwal kapal → error required. |
 | REQ-044 | Pengecualian CY-Door / CY-CY | Jika Metode Pengiriman adalah CY-Door atau CY-CY, kolom Nopol dan Armada **tidak ditampilkan**; hanya No. Kontainer dan No. Segel. | — | REQ-041 & REQ-042 tidak berlaku pada kondisi ini. | Memilih order FCL dengan metode CY-Door/CY-CY → form hanya menampilkan No. Kontainer & No. Segel (tanpa nopol/armada) dan dapat disimpan. |
-| REQ-045 | Jadwal kapal bukan per-kontainer | Jadwal kapal ditetapkan di level penugasan/order, bukan per kontainer. | 1 jadwal kapal berlaku untuk seluruh kontainer pada penugasan tersebut. | Order dengan >1 kontainer → hanya ada 1 section jadwal kapal, bukan 1 per card kontainer. |
-| REQ-046 | Jenis Jadwal Kapal | Field "Jenis Jadwal Kapal" wajib dipilih salah satu: **Direct** atau **Connecting**. | Required, single choice. | Simpan tanpa memilih jenis jadwal kapal → error required. |
+| REQ-045 | Jadwal kapal bukan per-kontainer (revisi 2026-11-27) | Jadwal kapal ditetapkan di level penugasan/order, bukan per kontainer. Pada simpan parsial FCL, jadwal tersimpan pada **simpan pertama** (`orderKapal` dikirim di POST yang sama); simpan berikutnya tidak mengirim `orderKapal` dan jadwal tampil read-only (REQ-090). | 1 jadwal kapal berlaku untuk seluruh kontainer pada order tersebut, termasuk kontainer yang disimpan belakangan. | Order dengan >1 kontainer → hanya ada 1 section jadwal kapal (di atas card), bukan 1 per card; setelah simpan parsial pertama, kontainer sisa memakai jadwal yang sama. |
+| REQ-046 | Jenis Jadwal Kapal (revisi 2026-11-27) | Field "Jenis Jadwal Kapal" wajib dipilih salah satu: **Direct** atau **Connecting** (live: radio-card). | Required, single choice. FCL: termasuk syarat jadwal lengkap untuk memunculkan card kontainer (REQ-088). | FCL: tanpa jenis jadwal valid, card kontainer tidak tampil & Simpan Semua disabled. LCL: simpan tanpa memilih jenis jadwal kapal → error required. |
 | REQ-047 | Aturan Direct | Jika Jenis Jadwal Kapal = Direct, user **tidak dapat** menambahkan baris data kapal connecting. | Kontrol tambah baris connecting disembunyikan/nonaktif. | Pilih Direct → section/tombol tambah "Data Kapal Connecting" tidak tersedia. |
 | REQ-048 | Aturan Connecting | Jika Jenis Jadwal Kapal = Connecting, user dapat menambahkan baris data kapal connecting (dapat lebih dari 1 baris). | Field "Data Kapal Connecting" muncul saat Connecting dipilih; mendukung multi-baris. | Pilih Connecting → field Data Kapal Connecting muncul dan dapat ditambah lebih dari 1 baris. |
-| REQ-049 | Validasi ETD Connecting | ETD kapal connecting **tidak boleh melebihi** ETA kapal utama. | `ETD Connecting <= ETA Kapal Utama`. Jika dilanggar → tampilkan error dan blokir penyimpanan. | Mengisi ETD Connecting > ETA kapal utama → muncul pesan error validasi dan data tidak tersimpan. |
+| REQ-049 | Validasi ETD Connecting (revisi 2026-11-27) | ETD kapal connecting **tidak boleh melebihi** ETA kapal utama. | `ETD Connecting <= ETA Kapal Utama`. Jika dilanggar → error inline **langsung** (tanpa menunggu klik simpan) "ETD Connecting maksimal Tiba (ETA)"; FCL: card kontainer tetap tersembunyi sehingga penyimpanan terblokir. | Mengisi ETD Connecting > ETA kapal utama → pesan "ETD Connecting maksimal Tiba (ETA)" tampil di field ETD Connecting, card kontainer tidak muncul, data tidak tersimpan. ETD Connecting = ETA → valid. |
 
 ### H. Isi Data Tracking — Ketentuan Umum
 
@@ -119,7 +119,7 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 | REQ-063 | Ubah No. Kontainer & No. Segel saat Selesai Muat | Khusus pengiriman FCL/LCL, pada saat update status Selesai Muat, user dapat mengubah No. Kontainer dan No. Segel. | Hanya tersedia pada tahap Selesai Muat untuk FCL/LCL. | Pada form Selesai Muat FCL/LCL, field No. Kontainer & No. Segel editable dan perubahannya tersimpan. |
 | REQ-064 | Penugasan Sopir Bongkar | Jika Metode Pengiriman adalah **CY-Door** atau **Door-Door**, maka pada saat update Selesai Bongkar tampil pilihan untuk menugaskan sopir bongkar. | Field yang perlu diisi hanya **Nopol** dan **Sopir**. | Update Selesai Bongkar pada order CY-Door/Door-Door → tampil opsi tugaskan sopir bongkar dengan field Nopol dan Sopir. |
 | REQ-065 | Metode pengisian sopir bongkar | Pengisian data sopir bongkar (Nopol & Sopir) dapat diambil dari data master atau diisi manual. | Sama dengan REQ-031 & REQ-032. | Tersedia dua metode (Pilih Dari Master / Isi Data Manual) pada form sopir bongkar. |
-| REQ-065a | Penentuan Mode Penugasan | Berlaku untuk **FCL maupun LCL**. Mode Penugasan (`Tugaskan Ke Pengurus` atau `Tugaskan Ke Sopir`) ditentukan pada saat **pertama kali Tambah Penugasan** dan berlaku tetap untuk penugasan tersebut, termasuk saat Penugasan Sopir Bongkar (REQ-064). | Nilai tidak berubah setelah penugasan awal dibuat; ditampilkan read-only pada form Penugasan Sopir Bongkar (field `Mode Penugasan`). | Penugasan awal dibuat dengan mode tertentu → form Penugasan Sopir Bongkar pada order FCL/LCL yang sama menampilkan Mode Penugasan yang sama (read-only) dan mengikuti aturan metode pengisian mode tersebut (REQ-065b/REQ-065c). |
+| REQ-065a | Penentuan Mode Penugasan | Berlaku untuk **FCL maupun LCL**. Catatan 2026-11-27: pada Tambah Penugasan, pilihan Mode Penugasan hanya tampil bila tenant memiliki produk TMS; tenant OMS-only otomatis `usePengurus: true` (REQ-094, REQ-095). Mode Penugasan (`Tugaskan Ke Pengurus` atau `Tugaskan Ke Sopir`) ditentukan pada saat **pertama kali Tambah Penugasan** dan berlaku tetap untuk penugasan tersebut, termasuk saat Penugasan Sopir Bongkar (REQ-064). | Nilai tidak berubah setelah penugasan awal dibuat; ditampilkan read-only pada form Penugasan Sopir Bongkar (field `Mode Penugasan`). | Penugasan awal dibuat dengan mode tertentu → form Penugasan Sopir Bongkar pada order FCL/LCL yang sama menampilkan Mode Penugasan yang sama (read-only) dan mengikuti aturan metode pengisian mode tersebut (REQ-065b/REQ-065c). |
 | REQ-065b | Metode pengisian saat Mode "Tugaskan Ke Pengurus" | Berlaku untuk **FCL maupun LCL**. Jika Mode Penugasan = **Tugaskan Ke Pengurus**, metode pengisian Armada Bongkar & Sopir Bongkar dapat memakai **Pilih Dari Master** maupun **Isi Data Manual**. | Kedua opsi radio (Pilih Dari Master, Isi Data Manual) enabled/dapat dipilih. | Penugasan dengan Mode "Tugaskan Ke Pengurus" (FCL/LCL) → pada form Penugasan Sopir Bongkar kedua opsi radio dapat dipilih dan disimpan. |
 | REQ-065c | Metode pengisian saat Mode "Tugaskan Ke Sopir" | Berlaku untuk **FCL maupun LCL**. Jika Mode Penugasan = **Tugaskan Ke Sopir**, metode pengisian Armada Bongkar & Sopir Bongkar hanya **Pilih Dari Master**; opsi **Isi Data Manual** dinonaktifkan. | Opsi radio "Isi Data Manual" disabled/tidak dapat dipilih. | Penugasan dengan Mode "Tugaskan Ke Sopir" (FCL/LCL) → pada form Penugasan Sopir Bongkar opsi radio "Isi Data Manual" tampak disabled dan hanya "Pilih Dari Master" yang dapat dipilih & disimpan. |
 | REQ-066 | Navigasi Batal pada sopir bongkar | Saat menugaskan sopir bongkar lalu user klik **Batal**, sistem harus kembali ke halaman **Isi Data Tracking** — BUKAN halaman Penugasan Tracking. | Aturan navigasi kritikal (ditekankan berulang pada spesifikasi). | Buka form tugaskan sopir bongkar → klik Batal → user berada di halaman Isi Data Tracking, bukan daftar Penugasan Tracking. |
@@ -153,6 +153,34 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 |---|---|---|---|---|
 | REQ-080 | Akses Riwayat Perubahan dari daftar | Action menu "Riwayat Perubahan" pada daftar Penugasan Tracking menampilkan riwayat perubahan penugasan untuk order terkait. | Konsisten dengan isi Riwayat Penugasan (REQ-072 s.d. REQ-074). | Klik "Riwayat Perubahan" → tampil riwayat perubahan armada/sopir beserta tanggal perubahan. |
 
+### M. Simpan Parsial Penugasan (FTL/FCL) — improvement 2026-11
+
+Sumber: spesifikasi improvement dari user + verifikasi live staging 2026-11-25 s.d. 2026-11-27 (ground truth `artifacts/partial-save/GROUND-TRUTH.md`, sudah dikonfirmasi user). Berlaku untuk halaman Tambah Penugasan (`/penugasan-tracking/tambah`) **hanya FTL dan FCL**; LTL/LCL tidak berubah. Tiket bug-candidate: `shared/tickets/2026-11-26-simpan-parsial-penugasan.md` (PARSIAL-01..04, 06; PARSIAL-05 dibatalkan).
+
+| ID | Requirement | Deskripsi | Aturan Validasi | Acceptance Criteria |
+|---|---|---|---|---|
+| REQ-081 | Simpan per card | Tiap card Armada/Kontainer memiliki tombol **Simpan** sendiri (kanan bawah card) untuk menyimpan hanya unit tersebut. | Validasi hanya field card yang diklik; error inline hanya muncul di card itu. Card lain (walau sudah terisi lengkap) **tidak ikut tersimpan**. Setelah konfirmasi, `POST /api/penugasan` hanya berisi assignment card itu; simpan parsial berikutnya menambah assignment ke penugasan yang sama. | Klik Simpan di card "Armada 1" → dialog "Konfirmasi Penugasan" → Simpan → hanya Armada 1 tersimpan; card lain tetap di form dengan isiannya. Card tidak lengkap → error inline di card itu saja, tidak ada yang tersimpan. |
+| REQ-082 | Simpan Semua | Tombol footer **Simpan Semua** menyimpan seluruh card yang belum ditugaskan dalam satu aksi. | Semua card divalidasi; bila ada satu card tidak lengkap → error inline **hanya di card itu** dan **tidak ada satu pun** yang tersimpan (all-or-nothing). FTL: aktif sejak awal; FCL: disabled sampai jadwal kapal valid (REQ-088). | Semua card lengkap → Simpan Semua → dialog → Simpan → semua card tersimpan, pop-up final (REQ-085). Satu card tidak lengkap → error di card itu, tidak ada assignment baru. |
+| REQ-083 | Visibilitas Simpan per card & footer | Tombol Simpan per card hanya tampil bila order **FTL/FCL** dan **total unit order ≥ 2**. | Order FTL/FCL 1 unit dan LTL/LCL: tanpa Simpan per card, footer **Batal / Simpan**. Order ≥ 2 unit yang tinggal 1 card sisa tetap punya Simpan per card + footer **Batal / Simpan Semua**. | Order FTL 3 armada → tiap card punya Simpan + footer Simpan Semua; order FTL 1 armada / FCL 1 kontainer / LTL / LCL → tidak ada Simpan per card, footer "Simpan" (FTL/FCL 1 unit: Simpan → dialog → toast "Penugasan berhasil dibuat" + redirect ke daftar, tanpa pop-up, REQ-085); order 2 armada dengan 1 sisa → Simpan per card + Simpan Semua tetap tampil. |
+| REQ-084 | Card tersimpan hilang dari form | Card yang sudah tersimpan hilang dari form; masuk ulang ke order parsial hanya menampilkan card sisa. | Penomoran card sisa tetap nomor asli (REQ-029). Untuk FCL, masuk ulang menampilkan jadwal kapal langsung read-only (REQ-090). | Setelah simpan "Armada 1" lalu Tugaskan Armada Lain → form hanya berisi "Armada 2", "Armada 3". Keluar lalu pilih order yang sama lagi → hanya card sisa yang tampil. |
+| REQ-085 | Pop-up "Penugasan Berhasil" — parsial vs final | Setelah simpan berhasil pada order **≥ 2 unit** (Simpan per card / Simpan Semua) tampil pop-up berjudul **"Penugasan Berhasil"** (bukan toast). **Pengecualian (koreksi 2026-12-02):** order 1 unit (FTL 1 armada / FCL 1 kontainer, footer Batal/Simpan) tidak memakai pop-up — muncul toast hijau "Penugasan berhasil dibuat" lalu redirect otomatis ke `/penugasan-tracking`. | **Parsial** (masih ada unit belum ditugaskan): tombol **Daftar Penugasan** (outline) + **Tugaskan Armada Lain** (primary; label FCL lihat REQ-101). **Final** (semua unit sudah ditugaskan, termasuk setelah Simpan Semua): hanya **Daftar Penugasan**. Tugaskan Armada Lain → tetap di halaman, card tersimpan hilang. Daftar Penugasan → `/penugasan-tracking`. | Simpan 1 dari 3 armada → pop-up dengan 2 tombol; Simpan Semua / simpan unit terakhir → pop-up hanya "Daftar Penugasan"; klik Daftar Penugasan → halaman daftar Penugasan Tracking. |
+| REQ-086 | Teks jumlah pada pop-up | Teks pop-up: "Penugasan untuk {N} {jenis} telah ditambahkan ke dalam sistem". | **N = jumlah unit yang disimpan pada aksi itu** (bukan total order). {jenis}: FTL = jenis armada order (mis. "1 CDE"); FCL = "kontainer {jenis kontainer}" (mis. "1 kontainer 40 ft High Flat Rack"). Live: FTL dengan armada Pilih Dari Master memakai jenis armada master → efek bug-candidate PARSIAL-01. | Simpan per card 1 unit → "Penugasan untuk 1 …"; Simpan Semua 2 sisa dari order 3 unit → "Penugasan untuk 2 …"; FCL → memuat kata "kontainer" + jenis kontainer order. |
+| REQ-087 | Menutup pop-up dengan Esc / klik di luar | Pop-up dapat ditutup dengan tombol Esc atau klik di luar pop-up. | Parsial: perilaku sama dengan **Tugaskan Armada Lain** (tetap di halaman). Final: sama dengan **Daftar Penugasan** (ke daftar). Diterima user, bukan bug. | Pop-up parsial + Esc → tetap di Tambah Penugasan dengan card sisa; pop-up final + Esc/klik luar → `/penugasan-tracking`. |
+| REQ-088 | FCL: Jadwal Kapal di atas & gating card | Pada FCL, section Jadwal Kapal berada **di atas** card kontainer. Awal: banner "Lengkapi data jadwal kapal terlebih dahulu", card kontainer tersembunyi, Simpan Semua disabled. | **Jenis Jadwal Kapal default = Direct** (sudah terpilih saat form dibuka; Direct/Connecting berupa **button**, bukan radio). Card kontainer muncul **otomatis** begitu semua field wajib jadwal terisi & valid: Pelayaran, Nama Kapal, Voyage, Closing Time (tanggal + jam), Berangkat (ETD), Tiba (ETA) (Jenis Jadwal Kapal sudah terisi default); untuk Connecting juga Pelabuhan Connecting, Kapal Connecting, Voyage, ETD Connecting tiap baris. ETD Connecting > ETA → error inline langsung, card tetap tersembunyi (REQ-049). | Order FCL baru → hanya Jadwal Kapal + banner, Simpan Semua disabled; setelah jadwal lengkap → card "Kontainer 1..N" tampil dan Simpan Semua aktif. |
+| REQ-089 | FCL: card tersembunyi lagi saat jadwal dikosongkan | Mengosongkan kembali field wajib jadwal menyembunyikan card; mengisi kembali memunculkan card dengan isian yang masih ada. | Isian card tidak hilang selama card tersembunyi. Pindah Direct ↔ Connecting tidak menghapus data baris connecting. | Jadwal lengkap → isi No. Kontainer card 1 → kosongkan Voyage → card hilang; isi Voyage lagi → card muncul dengan No. Kontainer tetap terisi. |
+| REQ-090 | FCL: jadwal read-only setelah simpan pertama | Jadwal kapal tersimpan pada simpan pertama (REQ-045) dan setelah itu tampil **read-only** di Tambah Penugasan; kontainer sisa tampil di bawahnya. | Read-only berbentuk accordion: Jenis Jadwal, Pelayaran, Detail Jadwal (Nama Kapal, Voyage, Closing Time, Berangkat (ETD), Tiba (ETA)); bila Connecting ditambah tabel Kapal Connecting. Label ETD/ETA read-only benar (desain no. 3 tertukar → desain dikoreksi, D-24). Tidak ada field jadwal yang dapat diedit dari Tambah Penugasan; perubahan jadwal hanya lewat Edit Penugasan (REQ-091). | Simpan 1 dari 2 kontainer → masuk ulang ke order → jadwal tampil read-only (nilai sama dengan yang disimpan) + card "Kontainer 2"; Simpan Semua langsung aktif. |
+| REQ-091 | Perubahan jadwal via Edit tercermin di read-only | Edit Penugasan (menu Aksi → Edit, `PUT /api/penugasan/{id}`, toast "Penugasan berhasil diperbarui") mengubah jadwal di level order. | Read-only jadwal pada Tambah Penugasan untuk order parsial yang sama ikut menampilkan nilai baru. | Ubah Nama Kapal via Edit → buka Tambah Penugasan untuk order parsial tsb → read-only menampilkan Nama Kapal baru. |
+| REQ-092 | FCL CY to Door / CY to CY pada simpan parsial | Card kontainer metode CY to Door / CY to CY hanya berisi No. Kontainer + No. Segel + info "Metode pengiriman CY TO DOOR: kontainer diantar customer ke CY, jadi armada & sopir muat tidak diperlukan. Tahap stuffing diisi 1x sebagai milestone di halaman tracking." | Simpan per card, Simpan Semua, dialog konfirmasi, dan pop-up berlaku sama seperti Door to Door. Terverifikasi live 2026-12-02 untuk **CY to Door dan CY to CY**: teks info CY to CY = "Metode pengiriman CY TO CY: kontainer diantar customer ke CY, jadi armada & sopir muat tidak diperlukan. Tahap stuffing diisi 1x sebagai milestone di halaman tracking."; simpan parsial (pop-up parsial → Tugaskan Armada Lain → jadwal read-only, sisa Kontainer 2) dan Simpan Semua (pop-up final) berjalan sama. | Order FCL CY to Door / CY to CY 2 kontainer → card tanpa Armada/Sopir Muat + info; Simpan card 1 → pop-up parsial "Penugasan untuk 1 kontainer …". |
+| REQ-093 | Status setelah simpan parsial | Simpan parsial pertama langsung mengubah status order di modul Order menjadi **"Ditugaskan"**, walau masih ada unit belum ditugaskan. | Daftar Penugasan Tracking menampilkan **1 baris per assignment** berstatus **Belum Berangkat** (REQ-020). | Simpan 1 dari 3 armada → Daftar Order: status order "Ditugaskan"; Daftar Penugasan Tracking: 1 baris baru "Belum Berangkat" untuk unit tersebut. |
+| REQ-094 | Mode Penugasan bergantung entitlement — tenant OMS-only | Bila tenant hanya punya produk OMS (`products` berisi "OMS" tanpa "TMS"; `usePenugasanVariant().pengurusOnly`), pilihan Mode Penugasan dan banner PIC **disembunyikan**. | Payload otomatis `usePengurus: true`. Cek entitlement via `GET /api/system/status`. | Tenant OMS-only → card FTL/FCL tidak menampilkan "Mode Penugasan", "Tugaskan ke Sopir", "Tugaskan ke Pengurus", maupun banner PIC; simpan tetap berhasil. |
+| REQ-095 | Mode Penugasan — tenant OMS+TMS | Bila tenant punya produk TMS (per 2026-11-27 staging = `["TMS","OMS"]`), field **Mode Penugasan** (wajib) tampil **per card**, FTL & FCL, untuk Admin maupun Vendor: "Tugaskan ke Sopir" (tampil di aplikasi Driver Hub) / "Tugaskan ke Pengurus" (hanya web). | Default **Tugaskan ke Sopir**. Mode per card independen; card lain yang belum diisi tidak menghalangi Simpan per card; `usePengurus` dikirim per assignment card itu. | Tenant OMS+TMS → tiap card menampilkan Mode Penugasan dengan "Tugaskan ke Sopir" terpilih; card 1 diset Pengurus, card 2 tetap Sopir → Simpan per card card 1 berhasil tanpa mengisi card 2. |
+| REQ-096 | Mode Penugasan — sopir Isi Data Manual | Bila Sopir/Sopir Muat diisi dengan **Isi Data Manual**, opsi "Tugaskan ke Sopir" disabled dan "Tugaskan ke Pengurus" otomatis terpilih. | Tooltip: "Sopir manual harus pakai 'Tugaskan ke Pengurus'". Berlaku tenant OMS+TMS. | Pilih Sopir → Isi Data Manual → "Tugaskan ke Sopir" disabled + tooltip, "Tugaskan ke Pengurus" terpilih. |
+| REQ-097 | Mode Penugasan — FCL CY to Door / CY to CY | Pada FCL CY to Door atau CY to CY (tanpa sopir muat), Mode Penugasan terkunci di "Tugaskan ke Pengurus". | Tooltip: "Asal CY tanpa sopir muat — wajib 'Tugaskan ke Pengurus'". Berlaku tenant OMS+TMS. Terverifikasi 2026-12-02 untuk CY to Door **dan CY to CY** (banner PIC tampil di card FCL). | Order FCL CY to Door / CY to CY → "Tugaskan ke Sopir" disabled + tooltip, "Tugaskan ke Pengurus" terpilih. |
+| REQ-098 | Banner PIC pada card FCL | Banner PIC tampil **hanya di card FCL** (tidak di FTL), tenant OMS+TMS. | Teks yang benar: "PIC dapat mengelola seluruh tahapan tracking. Jika ditugaskan ke sopir, sopir hanya dapat mengelola tahap Berangkat Muat dan Selesai Muat. Penugasan sopir untuk proses bongkar dapat ditambahkan sesuai kebutuhan melalui menu Penugasan Sopir Bongkar." Live kurang spasi ("Muatdan", "menuPenugasan") → **bug-candidate PARSIAL-06**. | Card FCL menampilkan banner dengan teks berspasi benar; card FTL tidak menampilkan banner. |
+| REQ-099 | Validasi duplikasi armada/sopir | Armada/sopir yang sudah dipilih atau sudah ditugaskan pada card lain **dalam order yang sama** tidak boleh dipilih/disimpan lagi. | Dikecualikan dari dropdown atau error inline di card terkait, dan server menolak payload duplikat — berlaku untuk Simpan Semua maupun Simpan per card berurutan. Live: tidak ada validasi → **bug-candidate PARSIAL-02**. **Lintas order** (armada/sopir yang masih punya penugasan aktif ditugaskan ke order lain) **menunggu keputusan PO** — belum ada expected. Catatan 2026-12-02: guard server hanya berbasis **jumlah** (bukan per slot) — bila kapasitas order sudah penuh, POST ditolak HTTP 409 `ORDER_ALREADY_ASSIGNED` "Seluruh armada/kontainer pada order ini sudah ditugaskan" (toast merah, tetap di Tambah Penugasan, tanpa pop-up); bila kapasitas masih tersisa, dua sesi yang menyimpan armada/sopir sama keduanya diterima 201 (cakupan PARSIAL-02). | Pilih armada & sopir yang sama di card 1 dan card 2 order yang sama → penyimpanan ditolak / opsi tidak tersedia; tidak ada 2 assignment dengan armada/sopir sama dalam satu order. |
+| REQ-100 | Label Sopir Muat manual (FCL) | Pada card FCL, Sopir Muat → Isi Data Manual menampilkan kolom nama dan kolom No. WhatsApp yang konsisten dengan card FTL. | Kolom nama: label **Sopir**, placeholder "Masukkan Nama Sopir"; kolom WA: label **"No. WhatsApp (opsional)"**, placeholder "Contoh: 081234567898". Live: kolom WA tanpa label & placeholder nama "Nama Sopir" → **bug-candidate PARSIAL-04**. | Card FCL, Sopir Muat → Isi Data Manual → label "No. WhatsApp (opsional)" tampil di atas kolom WA; placeholder nama "Masukkan Nama Sopir". |
+| REQ-101 | Label tombol pop-up parsial FCL | Pada pop-up parsial order FCL, tombol kedua berlabel **"Tugaskan Kontainer Lain"**; FTL tetap "Tugaskan Armada Lain". | Live: FCL juga "Tugaskan Armada Lain" → **bug-candidate PARSIAL-03**. | Simpan 1 dari 2 kontainer → pop-up menampilkan tombol "Daftar Penugasan" + "Tugaskan Kontainer Lain". |
+
 ---
 
 ## User Flows
@@ -170,35 +198,40 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 - 5a. Tidak ada data yang cocok → tampil state data kosong.
 - 3b. Filter "Tahap Pengiriman" digunakan → sistem menampilkan order yang **pernah** mencapai tahap tersebut, meski status terkini sudah berbeda (REQ-015).
 
-### UF-02 — Tambah Penugasan FTL/LTL (REQ-023 s.d. REQ-038)
+### UF-02 — Tambah Penugasan FTL/LTL (REQ-023 s.d. REQ-038; revisi 2026-11-27)
 **Flow Utama**
 1. User klik "Tambah Penugasan" di halaman Penugasan Tracking.
-2. Sistem membuka halaman Tambah Penugasan.
-3. User mencari order via search bar (by ID/kota) dan memilih 1 order yang belum ditugaskan.
-4. Sistem meng-auto-draft Kota Asal (prefix Kota/Kab.), Kota Tujuan, Jenis Armada, Jumlah Armada sebagai read-only, serta membuat card input sesuai jumlah armada (1 card untuk LTL).
-5. Per card, user memilih metode pengisian No. Polisi dan Sopir: "Pilih Dari Master" atau "Isi Data Manual".
-6. User klik "Simpan" → sistem menampilkan konfirmasi.
-7. User mengonfirmasi → data tersimpan, notifikasi "tersimpan" muncul, status penugasan = Belum Berangkat.
+2. Sistem membuka halaman Tambah Penugasan (`/penugasan-tracking/tambah`).
+3. User mencari order via search bar (placeholder `Cari order...`, by ID/kota) dan memilih 1 order yang penugasannya belum lengkap (order baru atau order parsial, REQ-024).
+4. Sistem meng-auto-draft Kota Asal (prefix Kota/Kab.), Kota Tujuan, Jenis Armada, Jumlah Armada sebagai read-only, serta membuat card input untuk unit yang belum ditugaskan dengan nomor asli (REQ-029; 1 card untuk LTL).
+5. Per card, user memilih metode pengisian Armada (No. Polisi) dan Sopir: "Pilih Dari Master" atau "Isi Data Manual" (tenant OMS+TMS: juga Mode Penugasan, REQ-095).
+6. Order FTL 1 armada / LTL: user klik "Simpan" di footer. (Order FTL ≥ 2 armada → lihat UF-07.)
+7. Sistem menampilkan dialog "Konfirmasi Penugasan"; user klik "Simpan" → data tersimpan. Order 1 unit (footer Simpan, terverifikasi 2026-12-02): toast hijau "Penugasan berhasil dibuat" lalu redirect otomatis ke `/penugasan-tracking` (tanpa pop-up). Order ≥ 2 unit: pop-up "Penugasan Berhasil" (lihat UF-07). Status assignment = Belum Berangkat.
 
 **Alternatif / Percabangan**
-- 5a. Metode master → dropdown hanya menampilkan armada sesuai jenis yang dipesan (REQ-033).
-- 5b. Metode manual pada Sopir → No. WhatsApp opsional (REQ-032).
+- 5a. Metode master → dropdown hanya menampilkan armada sesuai jenis yang dipesan (REQ-033; live bug-candidate PARSIAL-01).
+- 5b. Metode manual pada Sopir → No. WhatsApp opsional (REQ-032). Armada manual → No. Polisi + Jenis Armada wajib (REQ-037; kosong → "Jenis Armada harus diisi").
 - 6a. Field required kosong → helper error tampil + border error, penyimpanan diblokir (REQ-034).
-- 6b. User klik "Batal" → alert konfirmasi tampil; konfirmasi ya → proses dibatalkan.
+- 6b. User klik "Batal" → dialog native "Perubahan akan hilang. Yakin ingin membatalkan?"; OK → ke daftar Penugasan Tracking, Cancel → tetap di form (REQ-035).
+- 7a. User klik "Periksa Kembali" pada dialog konfirmasi → dialog tertutup, tidak ada yang tersimpan (REQ-036).
 
-### UF-03 — Tambah Penugasan FCL/LCL (REQ-039 s.d. REQ-049)
-**Flow Utama**
-1. Langkah 1–4 sama dengan UF-02 (untuk LCL: 1 card).
-2. Per card, user mengisi No. Kontainer dan No. Segel (required).
-3. User mengisi Armada Muat (Nopol) dan Sopir Muat (required) — master atau manual.
-4. User memilih Jadwal Kapal (level penugasan, bukan per kontainer) dan memilih Jenis Jadwal Kapal: Direct atau Connecting.
-5. User klik "Simpan" → konfirmasi → data tersimpan + notifikasi.
+### UF-03 — Tambah Penugasan FCL/LCL (REQ-039 s.d. REQ-049, REQ-088 s.d. REQ-092; revisi 2026-11-27)
+**Flow Utama (FCL)**
+1. Langkah 1–4 sama dengan UF-02.
+2. Sistem menampilkan section **Jadwal Kapal di atas** card kontainer dengan banner "Lengkapi data jadwal kapal terlebih dahulu"; card kontainer tersembunyi dan "Simpan Semua" disabled (REQ-088).
+3. Jenis Jadwal Kapal sudah terpilih **Direct** secara default (user dapat memilih Connecting); user mengisi Pelayaran, Nama Kapal, Voyage, Closing Time (tanggal + jam), Berangkat (ETD) & Tiba (ETA) (tanggal saja).
+4. Begitu jadwal lengkap & valid, card "Kontainer 1..N" muncul otomatis; user mengisi No. Kontainer, No. Segel (required), Armada Muat (Nopol) dan Sopir Muat (required) — master atau manual.
+5. User klik "Simpan Semua" (atau "Simpan" per card, lihat UF-07) → dialog "Konfirmasi Penugasan" → Simpan → data + jadwal tersimpan, pop-up "Penugasan Berhasil". Order FCL 1 kontainer: footer "Simpan" → dialog → toast "Penugasan berhasil dibuat" + redirect ke `/penugasan-tracking` (tanpa pop-up; `orderKapal` tetap terkirim).
+
+**Flow Utama (LCL)** — tidak berubah: 1 card, jadwal kapal di bawah card, satu tombol "Simpan".
 
 **Alternatif / Percabangan**
-- 2a. Metode Pengiriman = CY-Door atau CY-CY → kolom Nopol & Armada tidak ditampilkan; hanya No. Kontainer & No. Segel (REQ-044).
-- 4a. Jenis Jadwal Kapal = Direct → tidak dapat menambahkan baris kapal connecting (REQ-047).
-- 4b. Jenis Jadwal Kapal = Connecting → field "Data Kapal Connecting" muncul, dapat ditambah >1 baris (REQ-048).
-- 4c. ETD Connecting > ETA kapal utama → error validasi, penyimpanan diblokir (REQ-049).
+- 4a. Metode Pengiriman = CY-Door atau CY-CY → kolom Nopol & Armada tidak ditampilkan; hanya No. Kontainer & No. Segel + info CY (REQ-044, REQ-092).
+- 3a. Jenis Jadwal Kapal = Direct → tidak dapat menambahkan baris kapal connecting (REQ-047).
+- 3b. Jenis Jadwal Kapal = Connecting → baris "Data Kapal Connecting" (Pelabuhan Connecting, Kapal Connecting, Voyage, ETD Connecting) muncul, dapat ditambah >1 baris lewat "+ Tambah Kapal Connecting" (REQ-048); card baru muncul setelah baris connecting juga lengkap.
+- 3c. ETD Connecting > ETA kapal utama → error inline langsung "ETD Connecting maksimal Tiba (ETA)", card tetap tersembunyi (REQ-049).
+- 3d. Field jadwal dikosongkan lagi → card tersembunyi; diisi kembali → card muncul dengan isian yang masih ada (REQ-089).
+- 5a. Order FCL parsial (jadwal sudah tersimpan) → jadwal tampil read-only, hanya card kontainer sisa yang tampil, "Simpan Semua" langsung aktif (REQ-090).
 
 ### UF-04 — Isi Data Tracking (Selesai Muat → Selesai Bongkar) (REQ-050 s.d. REQ-067)
 **Flow Utama**
@@ -243,6 +276,29 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 - 3b. FCL/LCL, status sudah lewat Menunggu Proses → No. Kontainer & No. Segel tidak dapat diubah di halaman Edit.
 - 3c. FCL/LCL, status sudah Selesai Muat → nopol/armada dan jadwal kapal tidak dapat diubah.
 - 4a. Field required dikosongkan → helper error + border error, penyimpanan diblokir.
+
+### UF-07 — Simpan Parsial Penugasan FTL/FCL (REQ-081 s.d. REQ-101) — improvement 2026-11
+**Prasyarat:** order FTL/FCL dengan total unit ≥ 2 (REQ-083).
+
+**Flow Utama**
+1. User membuka Tambah Penugasan dan memilih order (order baru atau order parsial — REQ-024).
+2. Sistem menampilkan card untuk unit yang belum ditugaskan (nomor asli, REQ-029); tiap card punya tombol "Simpan"; footer "Batal" / "Simpan Semua". FCL: jadwal kapal diisi dulu (UF-03) atau tampil read-only bila sudah tersimpan (REQ-090).
+3. User melengkapi satu card (mis. "Armada 1") lalu klik "Simpan" di card tersebut (REQ-081).
+4. Sistem menampilkan dialog "Konfirmasi Penugasan"; user klik "Simpan".
+5. Sistem menyimpan hanya card itu (FCL simpan pertama: jadwal ikut tersimpan, REQ-045) dan menampilkan pop-up parsial "Penugasan Berhasil" — teks "Penugasan untuk 1 {jenis} telah ditambahkan ke dalam sistem" — dengan tombol "Daftar Penugasan" + "Tugaskan Armada Lain" (REQ-085, REQ-086; FCL seharusnya "Tugaskan Kontainer Lain", REQ-101).
+6. User klik "Tugaskan Armada Lain" (atau Esc / klik di luar, REQ-087) → tetap di halaman; card tersimpan hilang (REQ-084).
+7. User mengulang langkah 3–6, atau klik "Simpan Semua" untuk menyimpan seluruh card sisa sekaligus (REQ-082).
+8. Saat unit terakhir tersimpan, pop-up final hanya menampilkan "Daftar Penugasan" → user diarahkan ke `/penugasan-tracking`; daftar menampilkan 1 baris per assignment berstatus "Belum Berangkat"; status order di modul Order "Ditugaskan" sejak simpan parsial pertama (REQ-093).
+
+**Alternatif / Percabangan**
+- 3a. Card yang diklik tidak lengkap → error inline hanya di card itu, tidak ada yang tersimpan (REQ-081).
+- 7a. Simpan Semua dengan satu card tidak lengkap → error inline di card itu, tidak ada satu pun yang tersimpan (REQ-082).
+- 4a. "Periksa Kembali" → dialog tertutup tanpa menyimpan.
+- 6a. User klik "Daftar Penugasan" pada pop-up parsial → ke daftar; order tetap tampil di Pilih Order karena belum lengkap (REQ-024).
+- 6b. User klik "Batal" setelah simpan parsial → dialog native; OK → ke daftar, assignment yang sudah tersimpan tetap ada (REQ-035).
+- 3b. Tenant OMS+TMS: tiap card punya Mode Penugasan (default "Tugaskan ke Sopir"); sopir Isi Data Manual atau FCL CY to Door → terkunci "Tugaskan ke Pengurus"; banner PIC hanya di card FCL (REQ-095 s.d. REQ-098). Tenant OMS-only: Mode Penugasan & banner tidak tampil (REQ-094).
+- 3c. Armada/sopir sama dipilih di dua card order yang sama → seharusnya ditolak (REQ-099, bug-candidate PARSIAL-02).
+- 8a. Form basi / sesi lain sudah menuntaskan order (unit penuh) → POST ditolak 409 `ORDER_ALREADY_ASSIGNED`; toast merah "Seluruh armada/kontainer pada order ini sudah ditugaskan", tetap di halaman, tanpa pop-up (REQ-099).
 
 ---
 
@@ -340,7 +396,7 @@ Sama dengan layar 127, dengan dropdown action menu terbuka pada baris ORD7639209
 | Item Riwayat Perubahan | menuitem | enabled | `Riwayat Perubahan` | `getByRole('menuitem', { name: 'Riwayat Perubahan' })` / `data-testid="menu-riwayat-perubahan"` |
 | Header kolom Status (varian) | columnheader (2 baris) | — | `Status` / `Tanggal Mulai Tracking` | `data-testid="th-status"` |
 
-**Catatan perilaku:** menu memuat tepat 4 item sesuai REQ-007. Panel filter tetap terlihat di belakang overlay (menu bersifat popover, bukan modal).
+**Catatan perilaku (desain 128, historis):** menu desain memuat 4 item; perilaku live terbaru lihat REQ-007 (revisi 2026-12-02). Panel filter tetap terlihat di belakang overlay (menu bersifat popover, bukan modal).
 
 ---
 
@@ -436,7 +492,7 @@ Form Tambah Penugasan untuk order FCL dengan 2 kontainer (UF-03). Order terpilih
 
 **Catatan perilaku:**
 - Jumlah card = `Jumlah Kontainer` (2) → mendukung REQ-029.
-- Section jadwal kapal berada di luar card kontainer (1 jadwal untuk semua kontainer) → mendukung REQ-045.
+- Section jadwal kapal berada di luar card kontainer (1 jadwal untuk semua kontainer) → mendukung REQ-045. **Live 2026-11-27:** jadwal kapal dipindah ke **atas** card dan card tersembunyi sampai jadwal lengkap; footer "Batal / Simpan Semua" + Simpan per card — lihat SP-FCL.
 - Saat `Direct` dipilih, section `Data Kapal Connecting` dan tombol `Tambah Kapal Connecting` **tidak dirender** → mendukung REQ-047.
 - Field ETD/ETA hanya `DD/MM/YYYY` (tanpa jam).
 
@@ -610,6 +666,7 @@ Form Tambah Penugasan untuk order FTL multipickup (UF-02). Order terpilih = LKL9
 - Untuk FTL, ringkasan **tidak** menampilkan Pelabuhan Asal/Tujuan maupun Metode Pengiriman → mendukung REQ-069/REQ-075.
 - Label section required adalah `Armada` dan `Sopir` (bukan `No. Polisi` seperti pada REQ-037) — lihat D-11.
 - `Jumlah Armada : 1` → 1 card. Order multipickup ditandai `Multipickup →` pada opsi order.
+- **Live 2026-11-27:** placeholder search `Cari order...`, dropdown master `Pilih No. Polisi/Jenis Armada` / `Pilih Sopir/No. WhatsApp`; order ≥ 2 armada memakai Simpan per card + Simpan Semua — lihat SP-FTL.
 
 ---
 
@@ -835,6 +892,90 @@ Layout alternatif modal: tabel dengan header kolom dan 4 baris riwayat. Bukti vi
 
 ---
 
+### SP-FTL — Tambah Penugasan FTL, simpan parsial (live 2026-11-27)
+
+Sumber: verifikasi live staging (bukan file desain) — ground truth `artifacts/partial-save/GROUND-TRUTH.md`, screenshot `artifacts/screenshots/partial-save/`. Route `/penugasan-tracking/tambah`. Order FTL dengan total unit ≥ 2 (contoh: order 3 armada, sisa 2). Selector berbasis teks/role nyata; `data-testid` tidak diverifikasi.
+
+| Elemen | Tipe | State | Teks/label persis | Selector hint |
+|---|---|---|---|---|
+| Search order | input search | empty | placeholder `Cari order...` | `getByPlaceholder('Cari order...')` |
+| Kartu order (hasil) | kartu klik | — | `<kode> • <vendor>`, badge `FTL`/`FCL`, rute, jenis × jumlah total (mis. `CDE × 3`) | `getByText('<kode order>')` |
+| Ringkasan order | read-only | terisi | Kota Asal, Jenis Armada, Jumlah, Tanggal Permintaan Muat | `getByText('Jumlah Armada')` |
+| Card armada (sisa) | section/card | hanya unit belum ditugaskan, nomor asli | `Armada 2`, `Armada 3` | `getByText('Armada 2', { exact: true })` → scope card |
+| Armada — metode | radio | `Pilih Dari Master` default | `Pilih Dari Master` / `Isi Data Manual` | `getByRole('radio', { name: 'Isi Data Manual' })` (dalam card) |
+| Dropdown armada master | combobox | empty | placeholder `Pilih No. Polisi/Jenis Armada` | `getByText('Pilih No. Polisi/Jenis Armada')` |
+| Dropdown sopir master | combobox | empty | placeholder `Pilih Sopir/No. WhatsApp` | `getByText('Pilih Sopir/No. WhatsApp')` |
+| Armada manual — No. Polisi | input text | empty | placeholder mengandung `No. Polisi` | `getByPlaceholder(/No. Polisi/)` |
+| Armada manual — Jenis Armada (baru 2026-12-02) | dropdown wajib | empty | placeholder `Pilih Jenis Armada`; opsi CDD, CDD Long, CDE, Fuso, Pickup, Trailer 20 Feet, Trailer 40 Feet, Tronton; kosong → error `Jenis Armada harus diisi` | `getByText('Pilih Jenis Armada')` (scope card) |
+| Sopir manual — nama | input text | empty | label `Sopir`, placeholder mengandung `Nama Sopir` | `getByPlaceholder(/Nama Sopir/)` |
+| Sopir manual — WA | input text | empty, opsional | label `No. WhatsApp (opsional)`, placeholder `Contoh: 081234567898` | `getByPlaceholder('Contoh: 081234567898')` |
+| Mode Penugasan (hanya tenant OMS+TMS) | button (wajib; bukan radio) | default `Tugaskan ke Sopir` | `Tugaskan ke Sopir` (tampil di aplikasi Driver Hub) / `Tugaskan ke Pengurus` (hanya web) | `getByRole('button',{name:'Tugaskan ke Sopir'})` / `getByRole('button',{name:'Tugaskan ke Pengurus'})` |
+| Tooltip mode terkunci (sopir manual) | tooltip | hover pada opsi disabled | `Sopir manual harus pakai 'Tugaskan ke Pengurus'` | `getByText("Sopir manual harus pakai 'Tugaskan ke Pengurus'")` |
+| Tombol Simpan per card | button | tampil bila total unit ≥ 2 | `Simpan` (kanan bawah card) | card.`getByRole('button', { name: 'Simpan', exact: true })` |
+| Tombol Batal (footer) | button | enabled | `Batal` | `getByRole('button', { name: 'Batal' })` |
+| Tombol Simpan Semua (footer) | button (primary) | FTL: enabled sejak awal | `Simpan Semua` | `getByRole('button', { name: 'Simpan Semua' })` |
+| Tombol Simpan (footer, order 1 unit / LTL/LCL) | button | enabled | `Simpan` | `getByRole('button', { name: 'Simpan', exact: true })` (tanpa scope card) |
+| Toast order 1 unit (setelah dialog Simpan) | toast hijau | muncul sebelum redirect ke `/penugasan-tracking`; **tanpa** pop-up | `Penugasan berhasil dibuat` | `getByText('Penugasan berhasil dibuat')` |
+| Toast 409 form basi | toast merah | order sudah penuh | `Seluruh armada/kontainer pada order ini sudah ditugaskan` (HTTP 409 `ORDER_ALREADY_ASSIGNED`) | `getByText('Seluruh armada/kontainer pada order ini sudah ditugaskan')` |
+| Tombol Aksi baris daftar | button | DOM punya 2 set tombol | title `Aksi` | `locator('button[title="Aksi"]:visible')` |
+| Konfirmasi Batal | dialog native `confirm()` | — | `Perubahan akan hilang. Yakin ingin membatalkan?` | `page.once('dialog', d => d.accept()/d.dismiss())`, assert `d.message()` |
+
+**Catatan perilaku:** card tersimpan hilang dari form (REQ-084); tidak ada toast setelah simpan (REQ-036); error validasi inline hanya pada card yang divalidasi (REQ-081/082). Banner PIC **tidak** tampil di card FTL (REQ-098).
+
+---
+
+### SP-FCL — Tambah Penugasan FCL, Jadwal Kapal di atas + simpan parsial (live 2026-11-27)
+
+| Elemen | Tipe | State | Teks/label persis | Selector hint |
+|---|---|---|---|---|
+| Section Jadwal Kapal | section | di **atas** card kontainer | `Jadwal Kapal` | `getByText('Jadwal Kapal', { exact: true })` |
+| Banner gating | info banner | tampil selama jadwal belum lengkap | `Lengkapi data jadwal kapal terlebih dahulu` | `getByText('Lengkapi data jadwal kapal terlebih dahulu')` |
+| Jenis Jadwal Kapal | button (bukan radio); **default Direct sudah terpilih** | — | `Direct` / `Connecting` (nama button diawali kata tsb) | `getByRole('button',{name:/^Direct/})` / `getByRole('button',{name:/^Connecting/})` |
+| Pelayaran, Nama Kapal, Voyage | button select / input | wajib; **tidak terhubung ke label** | placeholder `Masukkan Nama Kapal`, `Masukkan Voyage`; button `Pilih Pelayaran` | `getByRole('button',{name:'Pilih Pelayaran'})`, `getByPlaceholder('Masukkan Nama Kapal')`, `getByPlaceholder('Masukkan Voyage')` |
+| Closing Time | trigger picker kalender kustom | wajib, **tanggal + jam** | teks trigger `dd/mm/yyyy hh:mm` | `getByRole('button',{name:'dd/mm/yyyy hh:mm'})` |
+| Berangkat (ETD) / Tiba (ETA) | trigger picker kalender kustom | wajib, **tanggal saja** (picker menutup sendiri setelah tanggal dipilih) | teks trigger `dd/mm/yyyy` | `getByRole('button',{name:'dd/mm/yyyy'})` (urut ETD lalu ETA) |
+| Baris connecting | fieldset | saat Connecting | `Pelabuhan Connecting`, `Kapal Connecting`, `Voyage`, `ETD Connecting` (tanggal; trigger `dd/mm/yyyy`) | trigger tanggal pada baris connecting: `getByRole('button',{name:'dd/mm/yyyy'})` (scope baris) |
+| Tambah baris connecting | button | Connecting | `+ Tambah Kapal Connecting` | `getByRole('button', { name: /Tambah Kapal Connecting/ })` |
+| Error ETD Connecting | helper error inline | ETD Connecting > ETA | `ETD Connecting maksimal Tiba (ETA)` | `getByText('ETD Connecting maksimal Tiba (ETA)')` |
+| Card kontainer | section/card | **tersembunyi** sampai jadwal lengkap; nomor asli | `Kontainer 1`, `Kontainer 2` | `getByText('Kontainer 2', { exact: true })` |
+| No. Kontainer / No. Segel | input text | wajib | placeholder `Masukkan No. Kontainer`, `Masukkan No. Segel` | `getByPlaceholder('Masukkan No. Kontainer')` / `getByPlaceholder('Masukkan No. Segel')` (scope card) |
+| Armada Muat / Sopir Muat | radio + combobox | Door to Door / Door to CY | `Armada Muat`, `Sopir Muat`, `Pilih Dari Master` / `Isi Data Manual` | scope card + `getByRole('radio', { name: 'Isi Data Manual' })` (`.nth(0)` = Armada, `.nth(1)` = Sopir) |
+| Armada Muat manual — Jenis Armada (baru 2026-12-02) | dropdown wajib | Isi Data Manual | placeholder `Pilih Jenis Armada` (opsi sama dengan FTL); kosong → `Jenis Armada harus diisi` | `getByText('Pilih Jenis Armada')` (scope card) |
+| Sopir Muat manual (live) | 2 input | label tunggal `Sopir` | placeholder `Nama Sopir` & `Contoh: 081234567898`, kolom WA **tanpa label** (PARSIAL-04) | `getByPlaceholder('Contoh: 081234567898')` |
+| Info CY to Door / CY to CY | info banner (card) | CY to Door atau CY to CY (teks memuat nama metode: `CY TO DOOR` / `CY TO CY`) | `Metode pengiriman CY TO DOOR: kontainer diantar customer ke CY, jadi armada & sopir muat tidak diperlukan. Tahap stuffing diisi 1x sebagai milestone di halaman tracking.` | `getByText(/Metode pengiriman CY TO (DOOR|CY)/)` |
+| Banner PIC (hanya tenant OMS+TMS, card FCL) | info banner | — | `PIC dapat mengelola seluruh tahapan tracking. …` (live kurang spasi "Muatdan", "menuPenugasan" — PARSIAL-06) | `getByText(/PIC dapat mengelola seluruh tahapan tracking/)` |
+| Tooltip mode CY to Door / CY to CY | tooltip | — | `Asal CY tanpa sopir muat — wajib 'Tugaskan ke Pengurus'` | `getByText(/Asal CY tanpa sopir muat/)` |
+| Tombol Simpan per card | button | tampil bila total kontainer ≥ 2 | `Simpan` | card.`getByRole('button', { name: 'Simpan', exact: true })` |
+| Tombol Simpan Semua | button | **disabled** sampai jadwal valid | `Simpan Semua` | `getByRole('button', { name: 'Simpan Semua' })` → `toBeDisabled()` |
+
+**Jadwal Kapal read-only (order FCL parsial):** accordion berisi `Jenis Jadwal`, `Pelayaran`, `Detail Jadwal` (`Nama Kapal`, `Voyage`, `Closing Time`, `Berangkat (ETD)`, `Tiba (ETA)`), dan tabel `Kapal Connecting` bila Connecting. Tidak ada input yang dapat diedit; selector: `getByText('Detail Jadwal')`. Label ETD/ETA di aplikasi benar (desain no. 3 tertukar, D-24). **Open Stack tidak ada** dan bukan scope (D-21).
+
+---
+
+### SP-KONF — Dialog Konfirmasi Penugasan (sebelum simpan)
+
+| Elemen | Tipe | State | Teks/label persis | Selector hint |
+|---|---|---|---|---|
+| Dialog | dialog (modal) | open setelah klik Simpan per card / Simpan Semua | judul `Konfirmasi Penugasan` | `getByRole('dialog', { name: 'Konfirmasi Penugasan' })` |
+| Teks | text | — | `Pastikan data penugasan sudah benar sebelum melanjutkan` | `getByText('Pastikan data penugasan sudah benar sebelum melanjutkan')` |
+| Tombol Periksa Kembali | button (outline) | enabled | `Periksa Kembali` | dialog.`getByRole('button', { name: 'Periksa Kembali' })` |
+| Tombol Simpan | button (primary) | enabled | `Simpan` | dialog.`getByRole('button', { name: 'Simpan' })` |
+
+---
+
+### SP-OK — Pop-up Penugasan Berhasil (parsial / final)
+
+| Elemen | Tipe | State | Teks/label persis | Selector hint |
+|---|---|---|---|---|
+| Pop-up | dialog | open setelah simpan berhasil | judul `Penugasan Berhasil` (parsial maupun final) | `getByRole('dialog', { name: 'Penugasan Berhasil' })` |
+| Teks jumlah | text | — | `Penugasan untuk {N} {jenis} telah ditambahkan ke dalam sistem` (mis. `Penugasan untuk 1 CDE …`, `Penugasan untuk 1 kontainer 40 ft High Flat Rack …`) | `getByText(/Penugasan untuk \d+ .+ telah ditambahkan ke dalam sistem/)` |
+| Tombol Daftar Penugasan | button (outline) | parsial & final | `Daftar Penugasan` | `getByRole('button', { name: 'Daftar Penugasan' })` |
+| Tombol Tugaskan Armada Lain | button (primary) | **hanya parsial** | `Tugaskan Armada Lain` (FCL seharusnya `Tugaskan Kontainer Lain` — PARSIAL-03) | `getByRole('button', { name: /Tugaskan (Armada|Kontainer) Lain/ })` |
+
+**Catatan perilaku:** Esc / klik di luar: parsial = Tugaskan Armada Lain, final = Daftar Penugasan (REQ-087). Tidak ada toast.
+
+---
+
 ### Pemetaan Layar → REQ
 
 | Layar (file) | REQ yang tercakup | Catatan cakupan |
@@ -861,6 +1002,10 @@ Layout alternatif modal: tabel dengan header kolom dan 4 baris riwayat. Bukti vi
 | `pop-up-1.png` | REQ-070, REQ-072 | Pemicu = button primary |
 | `pop-up-2.png` | REQ-072, REQ-073 | Layout kartu |
 | `pop-up-3.png` | REQ-072, REQ-073, REQ-074, REQ-080 | Layout tabel + strip `-` |
+| `SP-FTL` (live 2026-11-27) | REQ-024, REQ-029, REQ-035, REQ-036, REQ-081, REQ-082, REQ-083, REQ-084, REQ-093, REQ-094, REQ-095, REQ-096, REQ-099 | Bukan file desain; hasil verifikasi live |
+| `SP-FCL` (live 2026-11-27) | REQ-043, REQ-045, REQ-046, REQ-049, REQ-081, REQ-082, REQ-083, REQ-084, REQ-088, REQ-089, REQ-090, REQ-091, REQ-092, REQ-095, REQ-097, REQ-098, REQ-100 | Open Stack (desain) tidak ada & bukan scope (D-21) |
+| `SP-KONF` (live 2026-11-27) | REQ-036, REQ-081, REQ-082 | Dialog sebelum simpan |
+| `SP-OK` (live 2026-11-27) | REQ-085, REQ-086, REQ-087, REQ-101 | Judul ikut aplikasi "Penugasan Berhasil" (D-23) |
 | **Tidak ada desain** | REQ-001, REQ-002, REQ-003, REQ-015, REQ-034, REQ-050 s.d. REQ-063 | Gap desain terbesar: **seluruh halaman Isi Data Tracking** dan state error validasi |
 
 ---
@@ -887,7 +1032,7 @@ Layout alternatif modal: tabel dengan header kolom dan 4 baris riwayat. Bukti vi
 | D-01 | Filter "Tahap Pengiriman" tidak ada di desain | REQ-015 mensyaratkan filter "Tahap Pengiriman", namun tidak satu pun desain daftar (127, 139, 145) menampilkannya. Layar 139 justru menampilkan filter `Tanggal Mulai Tracking`. | Filter Tahap Pengiriman tetap diuji sebagai requirement (spec = sumber kebenaran fungsional), dengan selector usulan `getByLabel('Tahap Pengiriman')` / `data-testid="filter-tahap-pengiriman"`. Filter `Tanggal Mulai Tracking` dicatat sebagai elemen tambahan desain dan diuji terpisah bila diimplementasi. | Spec bersifat kontraktual; ketidakhadiran di mockup lebih mungkin karena mockup belum diperbarui daripada requirement dibatalkan. Ditandai sebagai discrepancy untuk klarifikasi. |
 | D-02 | Nilai badge Status pada desain | Desain 127/145 menampilkan `Menunggu Proses`, `Selesai Muat`, `Selesai Bongkar`, `Dalam Perjalanan`, `Dibatalkan`; desain 139 menampilkan `Belum Berangkat` dan `Dalam Perjalanan`. Campuran dua set penamaan (lih. A-01). | Untuk assertion UI, badge status diuji dengan pola regex yang menerima kedua penamaan pada tahap yang setara: `Belum Berangkat|Menunggu Proses`, `Dalam Perjalanan|Selesai Muat`, `Selesai|Selesai Bongkar`. Warna badge dicatat sebagai atribut sekunder (abu / biru / kuning / hijau / merah). | Menghindari test brittle sebelum penamaan final dikonfirmasi, sambil tetap menegakkan REQ-020 s.d. REQ-022. |
 | D-03 | Tanda required `*` pada label filter (139) | Semua label filter pada layar 139 diberi asterisk merah, padahal REQ-017/REQ-019 menyatakan filter opsional dan default kosong. | Diasumsikan **error styling desain**. Perilaku yang diuji tetap: filter opsional, tombol `Terapkan` dapat diklik tanpa mengisi field apa pun, dan filter kosong diabaikan. | Bertentangan langsung dengan requirement eksplisit; tidak ada pesan validasi required yang digambar pada panel filter. |
-| D-04 | Action menu 6 item pada layar 139 | Desain 139 menambahkan `Isi Kendala` dan `Penugasan Sopir Bongkar` ke action menu, sementara REQ-007 hanya menyebut 4 item (dan 128/129 menampilkan 4 item). | Kedua item tambahan dicatat sebagai elemen UI yang ada di desain namun **belum ber-requirement**. Test coverage utama tetap pada 4 item REQ-007; keberadaan item ekstra diuji sebagai smoke check saja (tidak sebagai assertion "menu berisi tepat 4 item"). | Menghindari test gagal karena elemen sah yang belum terdokumentasi di spec; sekaligus menandai kebutuhan requirement baru. |
+| D-04 | Action menu pada layar 139 / live | Desain 139 menambahkan `Isi Kendala` dan `Penugasan Sopir Bongkar` ke action menu, sementara REQ-007 versi awal hanya menyebut 4 item. **Update 2026-12-02:** live memuat Detail, Bagikan Tracking, Edit, Isi Data Tracking, Isi Kendala, Alihkan Armada (FTL), Penugasan Sopir Bongkar (Door to Door / CY to Door), Riwayat Perubahan, bergantung jenis dan status. | REQ-007 sudah direvisi mengikuti perilaku live; skenario TC-P-008/009/012 dan TC-E-052 menguji matriks per jenis dan status. | Perilaku live diverifikasi pada 20 baris Daftar Penugasan. |
 | D-05 | Konsep "Petugas" / "PIC Penugasan" | Layar 137 memuat komponen `Pilih PIC Penugasan` (multi-select, required, dengan info "PIC akan menerima notifikasi..."), layar 139 memuat kolom `Sopir • Petugas` dengan counter `+N` dan filter `Sopir/Petugas`, dan layar 133a/pop-up memuat `PIC: Minul (...)` pada kartu tahapan. Tidak ada requirement apa pun tentang PIC/Petugas. | Fitur PIC/Petugas didokumentasikan penuh pada UI Inventory namun **tidak diturunkan menjadi REQ**. Diusulkan sebagai kandidat requirement baru untuk klarifikasi ke BA. Test hanya melakukan verifikasi keberadaan elemen, bukan aturan bisnisnya. | Fitur ini punya aturan bisnis (required, notifikasi, hak kelola tracking) yang tidak dapat direka-reka tanpa sumber. |
 | D-06 | Penamaan tahap pada History Tracking | REQ-051 menyatakan OMS hanya meng-update `Selesai Muat` dan `Selesai Bongkar`, tetapi kartu tahapan pada desain menampilkan `Berangkat Muat`. Tab juga berbeda antar jenis shipment (`Per Lokasi` untuk LTL, `Per Tahapan` untuk FCL). | Diasumsikan History Tracking menampilkan **seluruh** tahap perjalanan (termasuk yang berasal dari sumber lain seperti Driver Hub), sedangkan form input OMS tetap terbatas pada 2 tahap sesuai REQ-051. Assertion tahap menggunakan pencocokan parsial, bukan daftar tertutup. | Menampilkan (read) dan mengisi (write) adalah dua kapabilitas berbeda; membatasi tampilan ke 2 tahap akan membuat test gagal pada data nyata. |
 | D-07 | Tidak ada desain untuk state error/validasi | REQ-034 (helper error + border error), REQ-049 (error ETD Connecting), REQ-056/REQ-057 (required tanggal & foto), dan REQ-058 (alert batas foto) tidak memiliki mockup. Tidak ada pula desain empty-state tabel. | Selector untuk pesan error distandarkan secara generik: `getByRole('alert')` untuk alert/toast, dan helper error per field dengan `data-testid="<field-testid>-error"`. Empty-state tabel diasumsikan `data-testid="tabel-penugasan-empty-state"`. Teks pesan **tidak** di-assert secara literal. | Tanpa mockup, teks pesan tidak dapat dipastikan; assertion difokuskan pada keberadaan error dan blokir penyimpanan. |
@@ -904,3 +1049,13 @@ Layout alternatif modal: tabel dengan header kolom dan 4 baris riwayat. Bukti vi
 | D-18 | Menu `Simulasi Muatan` pada sidebar | Menu `Simulasi Muatan` hanya muncul pada 4 file `pop-up*.png`, tidak pada 18 file lainnya. | Diasumsikan menu tersebut milik rilis berbeda / feature flag, dan **tidak** dijadikan bagian dari assertion navigasi modul OMS017. | Di luar cakupan modul Penugasan Tracking. |
 | D-19 | Inkonsistensi data dummy pagination | Info `Menampilkan 1 - 20 data dari 30 data` tidak konsisten dengan kontrol pagination yang menampilkan hingga halaman `12`. | Diperlakukan sebagai data dummy. Test pagination memverifikasi **relasi** (jumlah halaman = ceil(total/page size)) berdasarkan data uji nyata, bukan angka pada mockup. | Angka pada mockup tidak dapat dijadikan expected value. |
 | D-20 | Format tanggal ETD/ETA & Closing Time | REQ-056 menetapkan format `DD/MM/YYYY HH:mm` untuk tanggal tracking. Desain 134/135/136/149/150 memakai placeholder `DD/MM/YYYY` (tanpa jam) untuk Closing Time/ETD/ETA, sedangkan 140 memakai `DD/MM/YYYY hh:mm` untuk Tanggal Permintaan Bongkar. | Diasumsikan dua format berbeda memang disengaja: field **jadwal kapal** = tanggal saja (`DD/MM/YYYY`); field **tanggal tracking / permintaan bongkar** = tanggal + jam (`DD/MM/YYYY HH:mm`). REQ-056 hanya mengikat field tracking. | REQ-056 secara eksplisit hanya membahas "tanggal selesai muat/bongkar", bukan jadwal kapal. |
+| D-21 | Field Open Stack pada desain simpan parsial | Desain improvement Simpan Parsial menampilkan field Open Stack pada Jadwal Kapal FCL, namun aplikasi live tidak memilikinya. | **Keputusan user (2026-11-27): Open Stack tidak termasuk scope** — desain yang dikoreksi, bukan aplikasi. Tidak dibuat REQ maupun skenario Open Stack. | Keputusan eksplisit user. |
+| D-22 | Format ETD/ETA & Closing Time (lanjutan D-20) | Desain improvement menampilkan ETD/ETA dengan jam; live hanya tanggal. D-20 sebelumnya juga menyebut Closing Time "tanggal saja". | ETD/ETA = **tanggal saja** (dikonfirmasi user; tiket PARSIAL-05 dibatalkan) — tetap mengikuti D-20. **Koreksi D-20:** Closing Time live = **tanggal + jam**. ETD Connecting = tanggal saja. | Verifikasi live 2026-11-25..27 + konfirmasi user. |
+| D-23 | Judul pop-up setelah simpan | Spec improvement menyebut pop-up parsial berjudul "Konfirmasi Penugasan"; live judul selalu "Penugasan Berhasil" (parsial & final), sedangkan "Konfirmasi Penugasan" adalah judul dialog **sebelum** simpan. | **Keputusan user: aplikasi benar, spec dikoreksi.** Assertion: dialog pra-simpan = "Konfirmasi Penugasan"; pop-up pasca-simpan = "Penugasan Berhasil". | Keputusan eksplisit user. |
+| D-24 | Label ETA/ETD pada desain read-only jadwal (desain no. 3) | Pada desain no. 3 improvement (jadwal kapal read-only) label Berangkat (ETD) dan Tiba (ETA) tertukar. | Label aplikasi live (Berangkat (ETD) = tanggal berangkat, Tiba (ETA) = tanggal tiba) dianggap benar; desain yang keliru. | Konsisten dengan form input dan REQ-049. |
+| D-25 | Mode Penugasan & banner PIC bergantung entitlement | Spec improvement tidak menyebut Mode Penugasan; live bergantung `products` tenant (`usePenugasanVariant().pengurusOnly`). Per 2026-11-26 tenant staging `["OMS"]`; per 2026-11-27 tenant staging `["TMS","OMS"]` (diubah pihak lain). | Dituangkan sebagai REQ-094 s.d. REQ-098. Skenario Mode Penugasan memakai prasyarat "tenant products berisi TMS (cek `/api/system/status`)"; bila tenant OMS-only → `blocked`, dan skenario OMS-only (TC-N-068) memverifikasi Mode Penugasan **tidak** tampil (blocked bila tenant ber-TMS). **Keputusan user: tenant staging dibiarkan `["TMS","OMS"]`** — jangan mengubah entitlement tenant untuk keperluan test. | Keputusan user + aturan proyek (dilarang mengubah setting tenant). |
+| D-26 | Esc/klik di luar pop-up & order 1 unit | (a) Pop-up "Penugasan Berhasil" bisa ditutup dengan Esc/klik di luar; (b) order FTL/FCL 1 unit tidak memiliki Simpan per card. | **Keputusan user: keduanya diterima, bukan bug.** (a) parsial = Tugaskan Armada Lain, final = Daftar Penugasan (REQ-087); (b) footer Batal / Simpan (REQ-083). | Keputusan eksplisit user. |
+| D-27 | Footer "Simpan" order 1 unit (**dikoreksi 2026-12-02**) | Ground truth 2026-11-27 tidak eksplisit; sebelumnya diasumsikan memakai dialog + pop-up final yang sama. | **Terverifikasi live 2026-12-02:** order 1 unit (FTL 1 armada / FCL 1 kontainer, footer Batal/Simpan): Simpan → dialog "Konfirmasi Penugasan" (Periksa Kembali/Simpan) → toast hijau "Penugasan berhasil dibuat" → redirect otomatis ke `/penugasan-tracking`. **Tidak ada** pop-up "Penugasan Berhasil". Jadwal kapal FCL tetap ikut terkirim (`orderKapal`). Pop-up hanya untuk order ≥ 2 unit. | Verifikasi live (asumsi lama dicabut). |
+| D-28 | Duplikasi armada/sopir lintas order | Live tidak ada validasi duplikasi dalam satu order maupun lintas order (PARSIAL-02). | Dalam satu order: expected = ditolak (REQ-099, TC-N-072/073). **Lintas order: menunggu keputusan PO** — TC-E-051 hanya mendokumentasikan perilaku (verdict `skipped`/observasi sampai PO memutuskan). | Tiket PARSIAL-02 kasus B secara eksplisit meminta keputusan PO. **Update 2026-12-02:** guard server hanya berbasis jumlah — form basi/dua sesi pada order yang unitnya sudah penuh ditolak 409 `ORDER_ALREADY_ASSIGNED` (toast merah "Seluruh armada/kontainer pada order ini sudah ditugaskan", tetap di halaman, tanpa pop-up; TC-N-059); bila kapasitas masih tersisa, dua sesi yang menyimpan armada/sopir sama keduanya diterima 201 → bug-candidate PARSIAL-02 (TC-E-053). Race murni (dua sesi persis bersamaan) tidak terverifikasi. |
+| D-29 | Field Jenis Armada pada isian manual Armada | Verifikasi 2026-11-27 tidak mencatat field ini; verifikasi 2026-12-02: Armada manual (FTL & FCL Armada Muat) punya dropdown wajib "Jenis Armada" (CDD, CDD Long, CDE, Fuso, Pickup, Trailer 20 Feet, Trailer 40 Feet, Tronton), error inline "Jenis Armada harus diisi". | Dianggap perilaku benar (kemungkinan deploy baru), dicatat pada REQ-032/037/041; semua skenario Armada manual wajib memilih Jenis Armada; TC-N-075/076 menguji error. Teks pop-up memakai jenis sesuai ground truth §3 (manual = jenis yang dipilih/jenis order). | Verifikasi live 2026-12-02. |
+| D-30 | Jenis Jadwal Kapal FCL default & tipe kontrol; selector jadwal | Sebelumnya diasumsikan radio tanpa default dan label terhubung. | Live: **default Direct** sudah terpilih; Direct/Connecting adalah **button**; field jadwal tidak terhubung label (pakai placeholder/teks trigger tanggal); Mode Penugasan = button; radio Pilih Dari Master/Isi Data Manual pada card adalah role radio. TC-N-030 diubah menjadi memastikan default Direct + Simpan Semua disabled sampai field wajib terisi. | Verifikasi live 2026-12-02. |
