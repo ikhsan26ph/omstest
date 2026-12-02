@@ -52,11 +52,11 @@ Sumber: `oms-master-barang.analysis.md` (22 REQ, 6 layar MB-01..MB-06), `.featur
 
 ## Coverage Gap
 
-- Isi Riwayat (REQ-021) dan Import Data (REQ-022): hanya smoke eksplorasi.
-- Filter selain Kode SKU, perilaku Reset, pengurutan, state data kosong: tidak diverifikasi.
-- Validasi Edit selain Nilai Barang kosong; selector/toast Edit.
-- Role selain Admin Utama (hak akses).
+- Riwayat (REQ-021) dan Import Data (REQ-022) sudah diverifikasi 2026-12-02 (cakupan tambahan): Riwayat mencatat perubahan Nilai Barang (100000→200000) dan Status; Import = file .xlsx langsung ke form, template berkolom "Nilai Barang (Rp)", nilai tidak valid (huruf/minus) dikosongkan + toast, 12.5→125. Belum dijadikan skenario terpisah.
+- Filter Nama/Kode SKU/Kemasan/Berat/Status dan Reset sudah diverifikasi 2026-12-02 (Kubikasi: "0,06" cocok, "0.06" tidak). Pengurutan dan state data kosong tidak diverifikasi.
+- Validasi Edit sudah diverifikasi 2026-12-02 (SKU kosong, SKU duplikat, nilai kosong→isi, 0, sangat besar, edit nama saja); selector/toast Edit belum terdokumentasi.
+- Role: Vendor tidak melihat menu Master Barang dan URL langsung dialihkan ke /vendor-portal/order (2026-12-02); role lain (mis. Staff Operasional) tidak ada kredensial.
 - Batas Tambah Baris Input, hapus baris input, validasi panjang/range field.
-- Tampilan daftar untuk Nilai Barang 0.
+- Tampilan daftar untuk Nilai Barang 0: master 0 diterima. Di Buat Order tampil teks "Rp 0"; dengan asuransi dicentang Selanjutnya tertahan dengan toast sesaat "Lengkapi field harus berikut" — DIPUTUSKAN user 2026-12-02: dibiarkan seperti itu (sesuai).
 - Nilai Barang di Buat Order untuk FCL/LTL/LCL (Step 2/3) dan "Order Kembali" (nilai master terbaru) sudah diverifikasi regression 2026-12-02 (artifacts/nilai-barang-regression).
 - Banyak REQ berstatus Partial (tanpa pasangan negative) karena bersifat tampilan/eksplorasi.

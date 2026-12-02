@@ -830,3 +830,5 @@ Skrip & bukti: `artifacts/partial-save/rb-*.js` (runner), `rb-result-*.json`, sc
 
 Lanjutan regression 2026-12-02: LTL & LCL — Lanjutkan Pengisian, Edit Order, snapshot Detail, Order Kembali (nilai master terbaru) lolos semua. Total regression 93 PASS / 0 FAIL / 8 NOTE. Order uji dibatalkan, master uji Tidak Aktif.
 FCL ditambahkan 2026-12-02: Lanjutkan Pengisian, Edit Order, snapshot, Order Kembali lolos semua. Cakupan regression Nilai Barang kini lengkap FTL/FCL/LTL/LCL.
+
+Cakupan tambahan Nilai Barang 2026-12-02 (145 PASS / 0 FAIL / 27 NOTE): Master Barang Import Data/Riwayat/Filter/Edit, kolom manual Buat Order (sanitasi), FCL 2 kontainer (asuransi & rekap per kontainer), Vendor tanpa akses Master Barang. **Keputusan user 2026-12-02 — master Nilai Barang = 0:** di Buat Order tampil teks "Rp 0"; dengan asuransi dicentang Selanjutnya tertahan + toast sesaat "Lengkapi field harus berikut / Nilai Barang (SKU, Armada n)" → DIBIARKAN (sesuai, bukan bug). Observasi: filter Kubikasi "0.06" tidak cocok ("0,06" cocok); koma di Nilai Barang dibaca desimal. Master uji AUTOTEST diaktifkan kembali atas permintaan user.
