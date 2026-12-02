@@ -2,8 +2,8 @@
 
 > **Tahap pipeline:** 3/4 — QA Reviewer
 > **Input diperiksa:**
-> - `oms012-order-ftl-auto-stuffing.feature` (2.665 baris, 287 scenario — dibaca penuh end-to-end)
-> - `oms012-order-ftl-auto-stuffing.scenarios.json` (6.993 baris, 287 scenario + blok `coverage` — dibaca penuh termasuk `requirementMatrix`/`screenCoverage`/`defectCandidates`/`openRisks`)
+> - `oms012-order-ftl-auto-stuffing.feature` (287 scenario pada review awal; **298 scenario setelah addendum 2026-12-02**)
+> - `oms012-order-ftl-auto-stuffing.scenarios.json` (287 scenario pada review awal; 298 setelah addendum 2026-12-02; + blok `coverage` — dibaca penuh termasuk `requirementMatrix`/`screenCoverage`/`defectCandidates`/`openRisks`)
 > - `oms012-order-ftl-auto-stuffing.analysis.md` (REQ-001 s.d. REQ-078, UI-00 s.d. UI-19, ASM-001 s.d. ASM-045 — dibaca penuh)
 > **Metode verifikasi:** cross-check baris-per-baris antara tag `@REQ-*`/`@screen-*`/`@priority-*`/kategori pada `.feature` terhadap `coverage.requirementMatrix` & `coverage.screenCoverage` pada `.scenarios.json`; sampling terarah (>40% scenario diverifikasi individual, mencakup seluruh REQ dengan kardinalitas tinggi) plus pembacaan penuh seluruh 287 judul/steps untuk deteksi duplikat semantik.
 
@@ -13,13 +13,13 @@
 
 | Kategori | Jumlah | % | high | medium | low |
 |---|--:|--:|--:|--:|--:|
-| positive | 109 | 38.0% | 81 | 25 | 3 |
-| negative | 88 | 30.7% | 67 | 21 | 0 |
-| edge | 60 | 20.9% | 17 | 36 | 7 |
-| stress | 30 | 10.5% | 4 | 19 | 7 |
-| **Total** | **287** | 100% | **169** | **101** | **17** |
+| positive | 115 | 38.6% | 86 | 26 | 3 |
+| negative | 91 | 30.5% | 68 | 23 | 0 |
+| edge | 62 | 20.8% | 17 | 36 | 9 |
+| stress | 30 | 10.1% | 4 | 19 | 7 |
+| **Total** | **298** | 100% | **175** | **104** | **19** |
 
-ID range: `OMS012-POS-001..109`, `OMS012-NEG-001..088`, `OMS012-EDG-001..060`, `OMS012-STR-001..030`. Diverifikasi **sequential lengkap tanpa gap/lompatan nomor** pada keempat kategori (dibaca end-to-end).
+ID range (diperbarui 2026-12-02): `OMS012-POS-001..115`, `OMS012-NEG-001..091`, `OMS012-EDG-001..062`, `OMS012-STR-001..030`. Diverifikasi **sequential lengkap tanpa gap/lompatan nomor** pada keempat kategori (dibaca end-to-end).
 
 **Verdict distribusi:** memadai. Proporsi edge (20.9%) dan stress (10.5%) berada di atas rasio umum industri (biasanya edge+stress 15-20% gabungan; di sini 31.4%), sesuai karakter modul yang eksplisit disebut analysis.md sebagai "algoritmik" (distribusi Auto Stuffing) dan "kondisional/state-driven". Edge mencakup boundary numerik bermakna (Jumlah Armada 1/99/50, No. WhatsApp 10/15/9 digit, PPN 0%/100%/101%, kapasitas tepat batas vs 1 unit di atas batas, dsb) — bukan sekadar filler. Stress mencakup volume (10.000 order, 10.000 item master, 100 baris barang, 50 armada), konkurensi (20 sesi simpan paralel, edit paralel 2 sesi, klik ganda), dan resiliency (timeout API, jaringan lambat) — kombinasi yang tepat untuk modul dengan komponen kalkulasi & drawer real-time.
 
@@ -54,8 +54,8 @@ Sumber Scenario IDs = `coverage.requirementMatrix` pada `.scenarios.json`, diver
 | REQ-021 | Button Batal/Simpan modal | POS-029, POS-030 | NEG-023 | – | – |
 | REQ-022 | Field read-only dari Master Barang | POS-031 | NEG-024 | – | – |
 | REQ-023 | Field Jumlah wajib per baris | POS-032 | NEG-025 | EDG-018..021 (4) | STR-001 |
-| REQ-024 | Nilai Barang wajib saat asuransi aktif | POS-033 | NEG-026 | EDG-023, EDG-024, EDG-025 | – |
-| REQ-025 | Checkbox Tambahkan Asuransi per armada | POS-034 | NEG-027 | – | – |
+| REQ-024 (revisi 2026-12-02) | Kolom Nilai Barang hanya saat asuransi aktif (teks master / textbox manual) | POS-033 | NEG-089 | – | – |
+| REQ-025 (revisi 2026-12-02) | Checkbox Tambahkan Asuransi per armada | POS-034 | NEG-027 | – | – |
 | REQ-026 | Nomor DO (opsional, chip, koma) | POS-035, POS-036, POS-106 | NEG-028 | EDG-026, EDG-027, EDG-028 | STR-008 |
 | REQ-027 | Icon hapus per baris | POS-037 | NEG-029 | EDG-029 | – |
 | REQ-028 | Alert kapasitas non-blocking | POS-038 | NEG-030 | EDG-033 | – |
@@ -82,7 +82,12 @@ Sumber Scenario IDs = `coverage.requirementMatrix` pada `.scenarios.json`, diver
 | REQ-049 | Waktu Perjalanan: 2 kondisi (textfield/read-only) | POS-066, POS-067 | NEG-052, NEG-053 | EDG-049 | – |
 | REQ-050 | Ringkasan alamat: label + text link (tipe multi) | POS-068, POS-069 | NEG-054 | – | – |
 | REQ-051 | Komponen harga opsional | POS-070 | NEG-055 | EDG-050, EDG-051 | – |
-| REQ-052 | Komponen Asuransi = % × Total Nilai Barang | POS-071 | NEG-056 | EDG-052, EDG-053 | – |
+| REQ-052 (revisi 2026-12-02) | Tidak ada komponen Asuransi 0,2% di Harga | POS-071 | NEG-056 | EDG-052, EDG-053 | – |
+| REQ-079 (baru) | Nilai master teks = master x Jumlah | POS-110 | – | EDG-061 (observasi) | – |
+| REQ-080 (baru) | Master kosong: manual wajib, kumulatif, 0 ditolak | POS-111 | NEG-026 | EDG-023, EDG-024, EDG-062 (eksplorasi) | – |
+| REQ-081 (baru) | Toggle asuransi: master dihitung ulang, manual dipertahankan | – | NEG-091 | EDG-025 | – |
+| REQ-082 (baru) | Rekap Total Nilai Barang; tanpa Asuransi 0,2% | POS-112, POS-113 | – | – | – |
+| REQ-083 (baru) | Edit Order & Lanjutkan Pengisian hitung ulang; Edit tanpa checkbox asuransi | POS-114, POS-115 | NEG-090 | – | – |
 | REQ-053 | Validasi & button Step 3 | POS-072 | NEG-057 | – | – |
 | REQ-054 | Step 4 read-only ringkasan Step 1-3 | POS-073 | NEG-058 | EDG-009 | – |
 | REQ-055 | Data Barang Step 4 ikuti struktur Step 2 | POS-074 | NEG-059 | – | – |
@@ -240,3 +245,25 @@ Open risks tertinggi yang relevan untuk regresi lanjutan: **ASM-010** (waktu eks
 | Catatan non-blocking | 4 temuan (§4.2) + 3 rekomendasi penguatan (§6) |
 
 **Rekomendasi keseluruhan: scenario set LAYAK LANJUT ke tahap berikutnya (test-generator).** Perbaikan pada §4.2/§6 bersifat opsional/penguatan kualitas, dapat dikerjakan sebagai backlog perbaikan tanpa memblokir progres pipeline.
+
+---
+
+## Addendum — 2026-12-02 (Nilai Barang)
+
+Improvement "Nilai Barang" (Master Barang per koli → Buat Order). Sumber kebenaran: `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md` (verifikasi live **FTL** 2026-12-02). Modul baru terkait: `scenario/oms-master-barang`.
+
+**Ringkasan angka:** 287 → **298** skenario (+11): positive 109→115, negative 88→91, edge 60→62, stress 30. Cakupan REQ 78 → 83 (REQ-079..083). Catatan: tidak semua REQ baru memiliki positive dan negative sendiri — REQ-079 tanpa negative (ditutup NEG-089 pada REQ-024 + observasi EDG-061), REQ-081 tanpa positive (EDG-025 + NEG-091), REQ-082 tanpa negative (ditutup NEG-056 pada REQ-052).
+
+**REQ direvisi:** REQ-024, REQ-025, REQ-030, REQ-052 (dibalik: tidak ada komponen Asuransi 0,2%), REQ-055, REQ-064; ASM-012 (tidak berlaku), ASM-032.
+**REQ baru:** REQ-079 (teks master x Jumlah), REQ-080 (manual wajib/kumulatif/0 ditolak), REQ-081 (toggle), REQ-082 (rekap Total Nilai Barang), REQ-083 (Edit Order & Lanjutkan Pengisian).
+
+**Skenario diubah (isi, ID tetap) — 10:** POS-033, POS-034, POS-071 (dibalik), NEG-026, EDG-023 (dibalik: 0 ditolak), EDG-024, EDG-025 (dibalik: nilai manual dipertahankan), EDG-052 (dibalik), EDG-053 (dibalik). Ditinjau tanpa perubahan isi (catatan notes): NEG-027, NEG-056, NEG-059. Tag REQ diubah: NEG-026/EDG-023/EDG-024 → REQ-080, EDG-025 → REQ-081.
+**Skenario baru — 11:** POS-110..115, NEG-089..091, EDG-061..062. (EDG-061 = observasi "Jumlah kosong menampilkan nilai per koli", bukan bug/failed; EDG-062 = eksplorasi sanitasi angka di Buat Order, low.)
+
+**Gap / tidak diverifikasi:**
+- Order Kembali (harus mengambil nilai master terbaru) tidak diverifikasi ulang — tanpa skenario pasti.
+- Sanitasi angka (`abc`, `-500`, `12.5`) hanya terverifikasi di Master Barang; di Buat Order hanya skenario eksplorasi EDG-062.
+- Simpan di Edit Order tidak dieksekusi pada verifikasi 2026-12-02; POS-113 (Detail Order) butuh order uji yang dibuat run (izin pembuat run).
+- Perilaku "Jumlah kosong" (EDG-061) belum diputuskan user.
+- Selector teks nilai master (`text-nilai-barang-{sku}`) adalah usulan; belum diharvest.
+- Verifikasi hanya FTL; jenis lain (FCL/LTL/LCL) di oms013–oms015 berdasar pengamatan 2026-11-20/23.

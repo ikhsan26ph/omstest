@@ -10,18 +10,18 @@
 
 | Kategori | Jumlah |
 |---|---|
-| Positive | 35 (termasuk 2 Scenario Outline: POS-019 [4 examples], POS-034 [6 examples]) |
-| Negative | 15 (termasuk 1 Scenario Outline: NEG-015 [2 examples]) |
-| Edge | 16 |
+| Positive | 42 (revisi 2026-12-02: +7; termasuk 2 Scenario Outline: POS-019 [4 examples], POS-034 [6 examples]) |
+| Negative | 17 (revisi 2026-12-02: +2; termasuk 1 Scenario Outline: NEG-015 [2 examples]) |
+| Edge | 18 (revisi 2026-12-02: +2) |
 | Stress | 9 |
-| **Total scenario definitions** | **75** |
-| Total baris eksekusi efektif (outline diperluas) | 75 − 3 + 4 + 6 + 2 = **84** |
+| **Total scenario definitions** | **86** (sebelumnya 75; +11 pada 2026-12-02) |
+| Total baris eksekusi efektif (outline diperluas) | 86 − 3 + 4 + 6 + 2 = **95** |
 
 Jumlah ini konsisten antara header komentar `.feature`, blok `# POSITIVE/NEGATIVE/EDGE/STRESS`, dan field `counts` pada `.scenarios.json` (35/15/16/9/75). Dihitung ulang manual dengan menghitung tiap `Scenario:`/`Scenario Outline:` pada `.feature` — cocok, tidak ada selisih.
 
-**Cakupan Requirement**: seluruh **50/50 REQ (REQ-001–REQ-050)** memiliki minimal satu scenario terkait (via tag `@REQ-*` pada `.feature` dan/atau field `requirements[]` pada `.scenarios.json`). Rincian status per REQ ada di RTM (§6) — 40 REQ berstatus **Covered** penuh, 10 REQ berstatus **Partial** (gap dijelaskan di §3 dan §5/§7).
+**Cakupan Requirement** (diperbarui 2026-12-02: kini 57 REQ, REQ-051–REQ-057 baru dan tercakup — lihat Addendum): seluruh **50/50 REQ (REQ-001–REQ-050)** memiliki minimal satu scenario terkait (via tag `@REQ-*` pada `.feature` dan/atau field `requirements[]` pada `.scenarios.json`). Rincian status per REQ ada di RTM (§6) — 40 REQ berstatus **Covered** penuh, 10 REQ berstatus **Partial** (gap dijelaskan di §3 dan §5/§7).
 
-**Konsistensi `.feature` ↔ `.scenarios.json`**: 75 ID pada `.feature` (OMS013-POS-001..035, NEG-001..015, EDG-001..016, STR-001..009) sama persis dengan 75 objek `scenarios[]` pada JSON (diverifikasi ID, judul, kategori, dan urutan — 1:1 cocok). Tidak ditemukan ID yang hilang atau berlebih di salah satu file.
+**Konsistensi `.feature` ↔ `.scenarios.json`** (2026-12-02: 86 ID di kedua file, lihat Addendum; angka historis review awal): 75 ID pada `.feature` (OMS013-POS-001..035, NEG-001..015, EDG-001..016, STR-001..009) sama persis dengan 75 objek `scenarios[]` pada JSON (diverifikasi ID, judul, kategori, dan urutan — 1:1 cocok). Tidak ditemukan ID yang hilang atau berlebih di salah satu file.
 
 ---
 
@@ -149,19 +149,19 @@ Kolom **Kategori** menunjukkan kategori scenario pendukung yang tersedia (P=posi
 | REQ-014 | Modal button Batal & Simpan | POS-005 | P | **Partial** — hanya "Simpan" diuji; button "Batal" pada modal Pilih Barang tidak ada scenario dedicated |
 | REQ-015 | Field ter-draft read-only dari Master Barang | POS-006 | P | Covered |
 | REQ-016 | Field Jumlah wajib per baris | POS-009, NEG-002, STR-001 | P, N, S | Covered |
-| REQ-017 | Nilai Barang wajib saat asuransi aktif | POS-010, NEG-003, EDG-006 | P, N, E | Covered |
-| REQ-018 | Checkbox Tambahkan Asuransi per armada/kontainer | POS-010, NEG-009 | P, N | Covered |
+| REQ-017 | Nilai Barang: teks master × Jumlah / manual wajib untuk tanpa master (revisi 2026-12-02) | POS-010, NEG-003, EDG-006 | P, N, E | Covered |
+| REQ-018 | Checkbox Tambahkan Asuransi per armada/kontainer (revisi 2026-12-02) | POS-010, NEG-009, POS-038 | P, N | Covered |
 | REQ-019 | Nomor DO multi-nilai koma → chip | POS-011, EDG-004, STR-002 | P, E, S | Covered |
 | REQ-020 | Hapus baris barang | POS-012, EDG-005 | P, E | Covered |
 | REQ-021 | Alert kapasitas non-blocking | EDG-001, EDG-002, EDG-003, STR-007 | E, S | Covered |
-| REQ-022 | Helper error + border error saat field wajib kosong | NEG-002, NEG-003 | N | Covered |
+| REQ-022 | Helper error + border error saat field wajib kosong (revisi 2026-12-02: Nilai Barang hanya tanpa master; 0 ditolak) | NEG-002, NEG-003, EDG-006 | N, E | Covered |
 | REQ-023 | Fungsi button Step 2 (Batal/Draf/Sebelumnya/Selanjutnya) | POS-009 | P | **Partial** — hanya "Selanjutnya" diuji eksplisit untuk Step 2; "Sebelumnya"/"Batal" khusus Step 2 belum ada scenario dedicated |
 | REQ-024 | Step 3 identik TMS (Vendor, Tanggal, Harga, ringkasan alamat) | POS-013, POS-014, POS-032 | P | Covered |
 | REQ-025 | FCL tanpa input Waktu Perjalanan; tampil saat Ditugaskan | EDG-011 | E | Covered (formula ETA−ETD+4hari tidak diverifikasi numerik — minor) |
-| REQ-026 | Komponen Asuransi ikut Total Harga | POS-015, EDG-009, STR-006 | P, E, S | Covered |
+| REQ-026 | Tidak ada komponen Asuransi (0,2%) pada Harga (revisi 2026-12-02, dibalik) | POS-015, EDG-009, STR-006, POS-040 | P, E, S | Covered |
 | REQ-027 | Validasi field wajib & button Step 3 | NEG-004 | N | Covered (positive implisit via POS-013/014) |
 | REQ-028 | Step 4 read-only ringkasan Step 1–3 | POS-016 | P | Covered |
-| REQ-029 | Data Barang Step 4 struktur Step 2 OMS + label Diasuransikan | POS-016, EDG-009 | P, E | Covered |
+| REQ-029 | Data Barang Step 4 struktur Step 2 OMS + label Diasuransikan (revisi 2026-12-02) | POS-016, EDG-009 | P, E | Covered |
 | REQ-030 | Button visualisasi auto stuffing di Step 4 | POS-017, EDG-010, STR-009 | P, E, S | Covered |
 | REQ-031 | Button Step 4 (Batal/Draf/Sebelumnya/Simpan); Simpan → Menunggu Penugasan | POS-001, POS-018, STR-008 | P, S | **Partial** — "Sebelumnya"/"Batal" khusus Step 4 belum ada scenario dedicated |
 | REQ-032 | 9 status order FCL | POS-001, POS-018, EDG-014 | P, E | Covered |
@@ -183,6 +183,13 @@ Kolom **Kategori** menunjukkan kategori scenario pendukung yang tersedia (P=posi
 | REQ-048 | Pop up Data No. Perjalanan: nomor, nopol/no. kontainer, jenis | POS-024 | P | Covered |
 | REQ-049 | Icon copy No. Perjalanan | POS-025 | P | Covered |
 | REQ-050 | No. Perjalanan juga di Detail Order | POS-026 | P | Covered |
+| REQ-051 | Nilai master teks = master × Jumlah; Jumlah kosong → per koli (baru 2026-12-02) | POS-036, EDG-017, POS-010 | P, E | Covered (FTL terverifikasi; FCL pengamatan lama) |
+| REQ-052 | Tanpa master: input manual wajib, kumulatif, 0 ditolak (baru) | POS-037, NEG-003, EDG-006 | P, N, E | Covered |
+| REQ-053 | Toggle asuransi: manual dipertahankan, master dihitung ulang (baru) | POS-038, NEG-009 | P, N | Covered |
+| REQ-054 | Total Nilai Barang rekap = Σ baris (baru) | POS-039, STR-006 | P, S | Covered (Detail Order FCL belum diamati langsung) |
+| REQ-055 | Tanpa komponen Asuransi 0,2% di Step 3/4/Detail (baru) | POS-040, POS-015, EDG-009 | P, E | Covered |
+| REQ-056 | Edit Order & Lanjutkan Pengisian hitung ulang; Edit Order tanpa checkbox asuransi (baru) | POS-041, POS-042, NEG-016, EDG-016 | P, N, E | Covered; Order Kembali tidak diverifikasi (gap) |
+| REQ-057 | Sanitasi input Nilai Barang angka bulat (baru) | NEG-017, EDG-018 | N, E | Partial — terverifikasi di Master Barang, Buat Order diasumsikan (ASM-25) |
 
 **Ringkasan status RTM**: 40 REQ Covered penuh, 10 REQ Partial (REQ-001, REQ-005, REQ-008, REQ-014, REQ-023, REQ-025†, REQ-031, REQ-038, REQ-044, REQ-046). †REQ-025 ditandai Partial ringan (catatan minor, bukan gap struktural).
 
@@ -207,3 +214,20 @@ Kolom **Kategori** menunjukkan kategori scenario pendukung yang tersedia (P=posi
 
 ### 7.4 Kesimpulan keseluruhan
 Set 75 scenario (35P/15N/16E/9S) untuk modul `oms013-order-fcl-auto-stuffing` **layak dilanjutkan ke tahap berikutnya (step generator / eksekusi otomasi)** setelah 1 perbaikan sintaks minor pada baris direktif bahasa. Cakupan REQ 50/50 dengan mayoritas (40/50) berstatus Covered penuh; 10 REQ Partial seluruhnya sudah teridentifikasi dan terdokumentasi dengan alasan jelas (out-of-scope by design, spec-conflict yang menunggu keputusan PO, atau gap regresi minor). Tidak ada duplikasi yang perlu dibuang. Distribusi edge/stress memadai dan menyasar kondisi nyata (boundary, state-transition, volume, nominal ekstrem, idempotensi), bukan sekadar variasi kosmetik dari scenario positive.
+
+---
+
+## Addendum — 2026-12-02 (Nilai Barang)
+
+Improvement Nilai Barang (Master Barang per koli → Buat Order). Sumber kebenaran: `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`. **Diverifikasi FTL 2026-12-02; FCL (modul ini) berdasar pengamatan 2026-11-20/23** — skenario FCL memakai perilaku yang sama dan menyatakannya di notes.
+
+**REQ direvisi:** REQ-017 (Nilai Barang teks master / manual wajib untuk tanpa master), REQ-018 (toggle asuransi), REQ-022 (error/0 ditolak), REQ-026 (dibalik: tanpa komponen Asuransi), REQ-029 (nilai Review); VAL-04, VAL-08; AC-03/06/07.
+**REQ baru:** REQ-051 (master × Jumlah), REQ-052 (manual wajib kumulatif, 0 ditolak), REQ-053 (toggle: manual dipertahankan), REQ-054 (Total Nilai Barang rekap), REQ-055 (tanpa Asuransi 0,2%), REQ-056 (Edit Order/Lanjutkan Pengisian hitung ulang; Edit tanpa checkbox), REQ-057 (sanitasi angka). AC-15..AC-17; ASM-23..ASM-26.
+
+**Skenario diubah (10):** OMS013-POS-010, POS-015, POS-016, NEG-003, NEG-009, EDG-006, EDG-009, EDG-016, STR-006 (isi/judul direvisi) + POS-013 (hanya catatan).
+**Skenario baru (11):** POS-036, POS-037, POS-038, POS-039, POS-040, POS-041, POS-042 (7 positive); NEG-016, NEG-017 (2 negative); EDG-017, EDG-018 (2 edge).
+**Total:** 75 → **86** (Positive 35→42, Negative 15→17, Edge 16→18, Stress 9). Konsistensi `.feature` ↔ `.scenarios.json`: 86/86 ID cocok, tidak ada ID ganda.
+
+**Catatan observasi (bukan bug/failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS013-EDG-017; belum diputuskan user).
+
+**Gap tersisa:** (1) aksi Order Kembali (nilai master terbaru) tidak diverifikasi — tanpa skenario pasti; (2) perilaku FCL berdasar pengamatan 2026-11-20/23, belum diverifikasi ulang 2026-12-02; (3) sanitasi input di Buat Order diasumsikan sama dengan Master Barang (ASM-25); (4) angka Total Nilai Barang di Detail Order FCL belum diamati langsung.

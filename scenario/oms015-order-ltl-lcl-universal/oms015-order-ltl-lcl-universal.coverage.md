@@ -3,8 +3,8 @@
 > **Tahap pipeline:** 4/4 — QA reviewer (verifikatif)
 > **Sumber yang direview:**
 > - `oms015-order-ltl-lcl-universal.analysis.md` (REQ-001…058 + REQ-059–060 baru pasca revisi 2026-09-19 — total tetap 58 ID unik karena 2 ID lama dihapus, lihat catatan revisi di atas; UI-096…105 + UI-D01…D08, ASM-001…040)
-> - `oms015-order-ltl-lcl-universal.feature` (309 skenario, 3.281 baris)
-> - `oms015-order-ltl-lcl-universal.scenarios.json` (309 entri, 9.062 baris, termasuk metadata `summary`/`requirementCoverage`/`screenCoverage` bawaan generator)
+> - `oms015-order-ltl-lcl-universal.feature` (321 skenario; 309 sebelum addendum 2026-12-02)
+> - `oms015-order-ltl-lcl-universal.scenarios.json` (321 entri; 309 sebelum addendum 2026-12-02, termasuk metadata `summary`/`requirementCoverage`/`screenCoverage` bawaan generator)
 
 > **REVISI 2026-09-19 (ground truth live staging):** dua requirement rute LTL lama (klaim field kota asal/tujuan untuk LTL; klaim independensi field kota tersebut terhadap Drop Point/Pelabuhan) TERBUKTI SALAH — field kota tersebut tidak pernah ada di wizard Buat Order, hanya `Jumlah Armada` disabled terkunci `1`. Kedua ID lama **dihapus total, tidak dipakai ulang**, dan digantikan ID baru **REQ-059** (LTL tanpa field kota) dan **REQ-060** (LCL — independensi Drop Point terhadap Pelabuhan) di `analysis.md`, `.feature`, dan `.scenarios.json`. Skenario terdampak & direvisi: `POS-015, POS-016, POS-017, POS-056, NEG-017, EDG-001, EDG-004, EDG-005, EDG-050, POS-001` (hapus interaksi Kota Asal/Tujuan yang tidak valid, retag ke REQ-059) dan `NEG-016` (hapus 2 baris pesan validasi kota). `NEG-091` dipindah ke konteks LCL/Pelabuhan dan ditag REQ-060 (pasangan negative untuk `POS-018` yang tidak berubah). Judul section wizard Buat Order direvisi dari `Jenis Pengiriman dan Rute` menjadi `Jenis Pengiriman` (REQ-006) pada scenario terkait (`POS-004, POS-012, POS-056, NEG-001, NEG-002, NEG-016, NEG-017, NEG-018, NEG-019, NEG-084, EDG-009, EDG-010`); Step 4 Review (`POS-072`) tetap memakai judul lengkap. Total skenario tetap 309 — tidak ada penambahan/penghapusan ID skenario, hanya revisi isi + retag requirement. Metrik di §1–§3 di bawah **belum di-generate ulang otomatis** setelah revisi ini tapi tervalidasi manual konsisten (lihat `summary.requirementCoverage.perRequirement["REQ-059"/"REQ-060"]` dan `summary.screenCoverage` yang sudah disesuaikan; `totalRequirements` tetap 58 karena 2 ID lama dihapus dan 2 ID baru ditambahkan).
 >
@@ -18,9 +18,9 @@
 
 | Aspek | Hasil |
 |---|---|
-| Jumlah skenario total | 309 (feature = JSON, cocok) |
-| Distribusi kategori | positive 114, negative 94, edge 71, stress 30 — feature & JSON identik |
-| Coverage REQ-001…058 | 58/58 REQ tersentuh ≥1 skenario; 55/58 memenuhi ≥1 positive + ≥1 negative secara langsung; 3 REQ (025/041/049) adalah *requirement pelarangan* dengan kontrol positif tidak langsung — **wajar, dapat diterima** |
+| Jumlah skenario total | 321 (feature = JSON, cocok; 309 + 12 baru addendum 2026-12-02) |
+| Distribusi kategori | positive 122, negative 96, edge 73, stress 30 — feature & JSON identik |
+| Coverage REQ-001…058 (+ REQ-059/060, REQ-061…065 baru 2026-12-02) | 58/58 REQ tersentuh ≥1 skenario; 55/58 memenuhi ≥1 positive + ≥1 negative secara langsung; 3 REQ (025/041/049) adalah *requirement pelarangan* dengan kontrol positif tidak langsung — **wajar, dapat diterima** |
 | Coverage layar UI-096…105, UI-D01…D08 | 18/18 layar tersentuh ≥1 skenario (termasuk seluruh layar hipotesis UI-D0x) |
 | Duplikat/near-duplicate | 1 pasangan overlap signifikan (NEG-061 ~ NEG-076), 2 pasangan overlap ringan (dapat diterima, tidak perlu dihapus) |
 | Validasi sintaks Gherkin | Tidak ditemukan pelanggaran struktural (semua Scenario punya Given–When/Then, tag kategori+prioritas+REQ+screen lengkap) |
@@ -34,11 +34,11 @@ Tidak ditemukan gap yang menghalangi rilis (blocking). Catatan yang ada bersifat
 
 | Kategori | Jumlah | % dari total | Rentang ID |
 |---|---:|---:|---|
-| `@positive` | 114 | 36,9% | OMS015-POS-001 .. 114 |
-| `@negative` | 94 | 30,4% | OMS015-NEG-001 .. 090, 091 .. 094 (Bagian 5) |
-| `@edge` | 71 | 23,0% | OMS015-EDG-001 .. 071 |
-| `@stress` | 30 | 9,7% | OMS015-STR-001 .. 030 |
-| **Total** | **309** | 100% | — |
+| `@positive` | 122 | 38,0% | OMS015-POS-001 .. 122 |
+| `@negative` | 96 | 29,9% | OMS015-NEG-001 .. 090, 091 .. 096 (Bagian 5 + addendum) |
+| `@edge` | 73 | 22,7% | OMS015-EDG-001 .. 073 |
+| `@stress` | 30 | 9,3% | OMS015-STR-001 .. 030 |
+| **Total** | **321** | 100% | — |
 
 Distribusi prioritas (dari metadata JSON, `summary.byPriority`): **high 152**, **medium 107**, **low 50** — proporsi wajar untuk modul dengan banyak rule turunan TMS (medium) dan pembeda inti Step 2 (high).
 
@@ -70,29 +70,29 @@ Kolom Positive/Negative/Edge/Stress diambil dari tag `@REQ-xxx` pada `.feature` 
 | REQ-018 | Button Batal & Simpan pada modal | POS-036,037 | NEG-024 | — | — | UI-D01 |
 | REQ-019 | 6 field identitas barang read-only dari master | POS-038 | NEG-025 | EDG-031 | — | UI-098 |
 | REQ-020 | Jumlah wajib per baris barang | POS-039,040 | NEG-026,027,028 | EDG-021,022 | STR-008 | UI-098 |
-| REQ-021 | Nilai Barang wajib saat asuransi aktif | POS-041,042 | NEG-029,030,031 | EDG-023,024 | STR-012 | UI-098 |
-| REQ-022 | Asuransi per barang + Asuransikan Semua | POS-043,044,045,046 | NEG-032 | EDG-025 | — | UI-098 |
+| REQ-021 | **(revisi 2026-12-02)** Kolom Nilai Barang saat asuransi aktif: teks master atau textbox manual wajib | POS-041,042,115,117,118 | NEG-029,030,031 | EDG-023,024 | STR-012 | UI-098 |
+| REQ-022 | Asuransi per barang + Asuransikan Semua **(AC-022.4/022.5 revisi 2026-12-02)** | POS-043,044,045,046 | NEG-032 | EDG-025 | — | UI-098 |
 | REQ-023 | Nomor DO — 1 field, opsional, multi via koma, chip | POS-047,048,049 | NEG-033 | EDG-026,027,028 | STR-009 | UI-098 |
 | REQ-024 | 1 unit muatan — tanpa pengelompokan armada/kontainer | POS-050,051,052 | NEG-034,035 | — | — | UI-098 |
 | REQ-025 | Tanpa alert/ringkasan kapasitas berat/kubikasi | — *(lihat §4.1)* | NEG-036,037,038 | EDG-029 | — | UI-098 |
 | REQ-026 | Hapus baris barang via ikon | POS-053 | NEG-039 | EDG-030 | STR-013 | UI-098 |
-| REQ-027 | Helper error + border error field wajib kosong | POS-054 | NEG-040 | — | — | UI-098 |
+| REQ-027 | **(revisi 2026-12-02)** Helper error + border error field wajib kosong | POS-054 | NEG-040 | — | — | UI-098 |
 | REQ-028 | Fungsi button Step 2 identik TMS | POS-055,056,057 | NEG-041 | — | — | UI-098 |
 | REQ-029 | Step 3 — Vendor, Tanggal Muat, Harga, komponen harga opsional | POS-058,059,060,061 | NEG-042…047 | EDG-033…036,039 | STR-014,016 | UI-099 |
 | REQ-030 | LTL — Waktu Perjalanan textfield/text-only | POS-062,063,064 | NEG-048,049 | EDG-037,038 | — | UI-099,100,101 |
 | REQ-031 | LCL — tanpa Waktu Perjalanan; ETA−ETD+4 hari saat Ditugaskan | POS-065,066 | NEG-050,051 | EDG-042 | — | UI-099,101 |
-| REQ-032 | Komponen Asuransi mengikuti Step 2 → Total Harga | POS-067,068,069 | NEG-052 | EDG-040,041 | STR-015 | UI-099,100 |
+| REQ-032 | **(revisi 2026-12-02)** TIDAK ada komponen Asuransi; Total Harga tanpa Asuransi | POS-067,068,069,119,120 | NEG-052 | EDG-040,041 | STR-015 | UI-099,100 |
 | REQ-033 | Validasi & button Step 3 identik TMS | POS-070,071 | NEG-053 | EDG-043 | — | UI-099,098 |
 | REQ-034 | Step 4 ringkasan read-only seluruh data | POS-072,073,074 | NEG-054 | EDG-044 | STR-017 | UI-100 |
-| REQ-035 | Data Barang Review mengikuti struktur Step 2 OMS | POS-075,076 | NEG-055 | EDG-045 | — | UI-100 |
-| REQ-036 | Penanda status asuransi pada Review | POS-077,078 | NEG-093 | EDG-046 | — | UI-100,101 |
+| REQ-035 | **(revisi 2026-12-02)** Data Barang Review mengikuti struktur Step 2 OMS | POS-075,076 | NEG-055 | EDG-045 | — | UI-100 |
+| REQ-036 | Penanda status asuransi pada Review **(AC-036.3 revisi 2026-12-02)** | POS-077,078 | NEG-093 | EDG-046 | — | UI-100,101 |
 | REQ-037 | Button Step 4; Simpan → status Menunggu Penugasan | POS-079,080,081 | NEG-056,057 | EDG-047 | STR-018 | UI-100,096 |
 | REQ-038 | 9 status order | POS-082,083,084 | NEG-058 | EDG-048,051 | — | UI-096,103 |
-| REQ-039 | Status 1-4 = draft, tersimpan via Simpan ke Draf | POS-085,086,087 | NEG-059,060 | EDG-049,050 | STR-019 | UI-103,098,UI-D03 |
+| REQ-039 | **(revisi 2026-12-02)** Status 1-4 = draft, tersimpan via Simpan ke Draf | POS-085,086,087,122 | NEG-059,060 | EDG-049,050 | STR-019 | UI-103,098,UI-D03 |
 | REQ-040 | Shipper dapat edit selama draft s.d. Menunggu Penugasan | POS-088,089 | NEG-068 | EDG-055 | — | UI-101,103 |
 | REQ-041 | Tidak dapat edit setelah Ditugaskan | — *(lihat §4.1)* | NEG-061,062,063,064 | — | — | UI-103,UI-D07 |
 | REQ-042 | Jenis Pengiriman & Tipe Pengiriman locked pada Edit Order | POS-090 | NEG-065 | EDG-054 | — | UI-D07 |
-| REQ-043 | Field lain tetap dapat diubah pada Edit Order | POS-091,092,093 | NEG-066 | EDG-052,053,056 | STR-021 | UI-D07,UI-D01 |
+| REQ-043 | **(revisi 2026-12-02)** Field lain tetap dapat diubah pada Edit Order | POS-091,092,093,121 | NEG-066 | EDG-052,053,056 | STR-021 | UI-D07,UI-D01 |
 | REQ-044 | Button Batal/Simpan Edit Order + pop up konfirmasi | POS-094,095 | NEG-067 | — | STR-020 | UI-D07,UI-D03,UI-D02 |
 | REQ-045 | Order dapat dibatalkan draft s.d. Ditugaskan | POS-096,097,098 | NEG-069,070,071,072 | EDG-059 | STR-023 | UI-103,UI-D04 |
 | REQ-046 | Pembatalan oleh admin shipper, bukan vendor | POS-099 | NEG-073 | — | — | UI-103 |
@@ -110,6 +110,12 @@ Kolom Positive/Negative/Edge/Stress diambil dari tag `@REQ-xxx` pada `.feature` 
 | REQ-058 | No. Resi juga tampil di Detail Order | POS-114 | NEG-090 | — | — | UI-101 |
 | REQ-059 | **[BARU 2026-09-19, direvisi 2026-09-21]** LTL — TIDAK ada Kota Asal/Tujuan; TIDAK ada Jumlah/Jenis Armada sama sekali (section rute kosong total) | POS-015,016,017 | NEG-010,011 | EDG-001,004,005 | — | UI-097 |
 | REQ-060 | **[BARU 2026-09-19, menggantikan ID lama yang dihapus]** LCL — Pelabuhan tidak dibatasi Drop Point (independensi Drop Point↔Pelabuhan; bagian lama soal kota LTL tidak berlaku lagi, field-nya tidak ada) | POS-018 | NEG-091 | — | — | UI-102 |
+
+| REQ-061 | **[BARU 2026-12-02]** Nilai master per koli → teks = master × Jumlah; Jumlah kosong = nilai per koli (observasi) | POS-115,116 | NEG-096 | EDG-073 | — | UI-098 |
+| REQ-062 | **[BARU 2026-12-02]** Nilai manual wajib & kumulatif (master kosong); 0 ditolak; sanitasi angka | POS-117 | NEG-095 | EDG-072 | — | UI-098 |
+| REQ-063 | **[BARU 2026-12-02]** Toggle asuransi: manual dipertahankan, master dihitung ulang | POS-118 | — | — | — | UI-098 |
+| REQ-064 | **[BARU 2026-12-02]** Rekap Total Nilai Barang Step 3/Detail; tanpa komponen Asuransi 0,2% | POS-119,120 | — | — | — | UI-099,101 |
+| REQ-065 | **[BARU 2026-12-02]** Edit Order & Lanjutkan Pengisian menghitung ulang nilai master | POS-121,122 | — | — | — | UI-D07,103,098 |
 
 **Cakupan layar (UI-096…105, UI-D01…D08):** seluruh 18 layar tersentuh ≥1 skenario (divalidasi terhadap `scenarios.json → summary.screenCoverage`, tidak ada entri kosong). Layar dengan cakupan paling tipis: **UI-105** (hanya POS-109) dan **UI-D02** (POS-026, POS-095, NEG-056) — lihat rekomendasi §7.
 
@@ -255,3 +261,26 @@ Penelusuran judul dan langkah pada seluruh 309 skenario (khususnya klaster temat
 - `/home/icun/Project/tms-scenario-generator/output/oms015-order-ltl-lcl-universal/oms015-order-ltl-lcl-universal.analysis.md`
 - `/home/icun/Project/tms-scenario-generator/output/oms015-order-ltl-lcl-universal/oms015-order-ltl-lcl-universal.feature`
 - `/home/icun/Project/tms-scenario-generator/output/oms015-order-ltl-lcl-universal/oms015-order-ltl-lcl-universal.scenarios.json`
+
+---
+
+## Addendum — 2026-12-02 (Nilai Barang)
+
+**Sumber:** aturan bisnis user (2026-11-20) + verifikasi live 2026-12-02 (`artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`). Cakupan verifikasi: diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23. Order Kembali **tidak diverifikasi**.
+
+**Total skenario:** 309 → **321** (+12). Per kategori: positive 114→122, negative 94→96, edge 71→73, stress 30→30.
+
+**REQ direvisi (isi diubah, ID tetap):** REQ-021 (kolom Nilai Barang: teks master / textbox manual wajib), REQ-022 (AC-022.4/022.5), REQ-027 (helper error hanya untuk textbox manual), REQ-032 (komponen Asuransi dicabut; Total Harga tanpa Asuransi), REQ-035, REQ-036 (AC-036.3), REQ-039 (AC-039.4), REQ-043 (AC-043.2/043.4).
+**REQ baru:** REQ-061 (nilai master × Jumlah), REQ-062 (manual wajib kumulatif, 0 ditolak, sanitasi), REQ-063 (toggle asuransi), REQ-064 (rekap Total Nilai Barang; tanpa Asuransi 0,2%), REQ-065 (Edit Order & Lanjutkan Pengisian hitung ulang). **ASM baru:** ASM-041 s.d. ASM-044.
+
+**Skenario diubah (25):** POS-041, 042, 043, 045, 046, 054, 067, 068, 069, 077, 078, 086; NEG-029, 030, 031, 052; EDG-023, 024, 040, 041, 043, 046, 053; STR-012, STR-015.
+- Dibalik (komponen Asuransi 0,2% tidak ada): POS-046, 067, 068 (Total Harga 10.900.000), 069, 078, EDG-040, 041, 043, 046, 053, STR-012, STR-015.
+- Prasyarat "barang tanpa nilai master" ditambahkan: POS-041, 042, 043, 045, 054, 086, NEG-029, 030, EDG-024 (dan skenario di atas).
+- NEG-031 menjadi sanitasi (minus dibuang) alih-alih "negatif ditolak"; EDG-023 menjadi format/rekap manual kumulatif.
+- NEG-052, POS-077: hanya catatan "tetap valid".
+
+**Skenario baru (12):** POS-115 (master teks × Jumlah), POS-116 (hitung ulang & kosong = per koli), POS-117 (manual kumulatif), POS-118 (toggle), POS-119 (rekap Total Nilai Barang 800.000), POS-120 (Detail Order), POS-121 (Edit Order), POS-122 (Lanjutkan Pengisian), NEG-095 (huruf ditolak), NEG-096 (tanpa textbox pada barang bernilai master), EDG-072 (sanitasi 12.5/-500), EDG-073 (observasi Jumlah kosong).
+
+**Observasi (bukan bug, bukan failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (EDG-073, POS-116; ASM-044) — belum diputuskan user.
+
+**Gap tersisa:** (1) perilaku LTL/LCL belum diverifikasi live langsung (hanya FTL 2026-12-02); (2) Order Kembali (nilai master terbaru) tidak diverifikasi; (3) pemisah ribuan pada tampilan textbox tidak diverifikasi (assertion toleran); (4) Edit Order LTL/LCL memakai `Asuransikan Semua` (MATRIKS) — kombinasi dengan nilai master teks di Edit Order LTL/LCL belum diuji; (5) tidak ada skenario untuk master bernilai 0 di Buat Order (0 hanya terverifikasi diterima di Master Barang).

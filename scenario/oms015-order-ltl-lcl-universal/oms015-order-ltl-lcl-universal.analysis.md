@@ -9,6 +9,10 @@
 >
 > **REVISI 2026-09-21 (drift lanjutan, ground truth live staging — coordinator):** UI berubah LAGI sejak 2026-09-19. Verifikasi live coordinator hari ini (login Admin Utama, wizard Buat Order → kartu LTL) membuktikan bahwa premis "Jumlah Armada disabled/terkunci `1`" pada revisi 2026-09-19 di atas **SUDAH TIDAK BENAR LAGI**: section rute Step 1 untuk **LTL sekarang KOSONG TOTAL** — field `Jumlah Armada` maupun `Jenis Armada` **TIDAK DIRENDER SAMA SEKALI** (bukan lagi "dirender tapi disabled/read-only bernilai `1`"). Konsisten dengan ini, paragraf auto-derive "Tipe Pengiriman: ... — mengikuti jumlah baris" dan tombol "Tambah Lokasi Muat"/"Tambah Lokasi Bongkar" juga tetap tidak muncul untuk LTL (tidak berubah dari 2026-09-19). Step 3 (Vendor dan Harga) tidak memuat referensi Jumlah/Jenis Armada apa pun untuk LTL; rute ditampilkan sebagai teks read-only `Kota X → Kota Y`. Step 4 (Review) dan `Detail Order` juga **TIDAK ADA** field Jumlah/Jenis Armada untuk LTL — heading `Jenis Pengiriman dan Rute` hanya memuat `Jenis Pengiriman`, `Kota Asal`, `Kota Tujuan` (read-only, auto-derived dari Drop Point terpilih — bukan input Step 1), `Tipe Pengiriman : Normal`, `Waktu Perjalanan`. **Bukti end-to-end**: order LTL `ORD9976193880` (rute Kota Balikpapan → Kabupaten Sumenep, vendor PT. Intan Emas Permata (IK), harga Rp1.500.000/DPP, total Rp1.485.000 setelah PPN 1%/PPh 2%, barang "Sepatu Running Pria" jumlah 10) berhasil dibuat & tersimpan sampai Detail Order tanpa field armada apa pun muncul di step manapun. **LCL TIDAK TERDAMPAK** oleh drift ini — `Jumlah Kontainer`, `Pelabuhan Asal/Tujuan`, `Metode Pengiriman` LCL tetap seperti dokumentasi 2026-09-19 (REQ-007 tidak berubah). Seluruh referensi "Jumlah Armada disabled/terkunci `1`" **untuk LTL** pada dokumen ini (REQ-059/AC-059.x, V1, EX-04, UI-097, UI-100/UI-101 catatan LTL, ASM-004, ASM-015, dan skenario terkait di `.feature`/`.scenarios.json`) direvisi menjadi "TIDAK DIRENDER/TIDAK ADA sama sekali". Referensi `Jumlah Armada`/`Jenis Armada` untuk **FTL/FCL** dan referensi `Jumlah Kontainer` untuk **LCL** TIDAK diubah oleh revisi ini.
 
+> **REVISI 2026-12-02 (improvement "Nilai Barang", ground truth live staging `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`):** Nilai Barang di Master Barang kini **opsional dan per koli**. Di Buat Order Step 2 (asuransi aktif), nilai master tampil sebagai **teks** = nilai master × `Jumlah`; barang tanpa nilai master memakai textbox `Nilai Barang` **wajib** (kumulatif, tidak dikali `Jumlah`, tidak disimpan ke master). Komponen **`Asuransi (0,2%)`** pada ringkasan harga Step 3/Step 4/Detail Order **tidak ada lagi** (Nilai Barang = informasi nilai barang untuk vendor, bukan premi asuransi). REQ-021/022/027/032/035/036/039/043 direvisi; REQ-061 s.d. REQ-065 baru; ASM-041 s.d. ASM-044 baru. **Cakupan verifikasi:** hanya FTL yang diverifikasi live pada 2026-12-02; perilaku untuk LTL/LCL ditulis sama berdasar pengamatan 2026-11-20/23. Order Kembali (harus mengambil nilai master terbaru) **belum diverifikasi** (gap).
+>
+> **Catatan observasi (bukan bug, bukan failed):** saat `Jumlah` kosong, barang bernilai master menampilkan **nilai per koli** (mis. `Rp 100.000`) dan barang tanpa nilai master menampilkan kolom `Rp` kosong — belum diputuskan user (ASM-044).
+
 ## Ringkasan Modul
 
 Modul **OMS-015** mencakup proses **pembuatan, pengeditan, dan pembatalan order** untuk **Jenis Order LTL (Less Than Truck Load)** dan **LCL (Less Than Container Load)** pada Order Management System (OMS).
@@ -142,13 +146,13 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | **REQ-018** | Modal `Pilih Barang` menyediakan button **`Batal`** dan **`Simpan`**. | L20 | high |
 | **REQ-019** | Field berikut **ter-draft otomatis dari Master Barang dan bersifat read-only**: `Kode SKU`, `Nama Barang`, `Kemasan`, `Kubikasi`, `Dimensi`, `Berat`. | L21 | high |
 | **REQ-020** | Field **`Jumlah`** diinput user per baris barang dan **wajib diisi**. | L23 | high |
-| **REQ-021** | Field **`Nilai Barang`** **hanya muncul** dan **menjadi wajib** saat asuransi diaktifkan untuk barang tersebut. | L24 | high |
+| **REQ-021** (revisi 2026-12-02) | Kolom **`Nilai Barang`** **hanya muncul** saat asuransi diaktifkan untuk barang tersebut. Isinya bergantung nilai Master Barang: **bernilai master** → **teks** = nilai master × `Jumlah` (REQ-061); **tanpa nilai master** → textbox **wajib** diisi manual (REQ-062). Lihat REQ-061..063. | L24 | high |
 | **REQ-022** | Checkbox asuransi tersedia pada **level barang** (per baris SKU) dan disertai kontrol **`Asuransikan Semua`** yang berlaku untuk seluruh barang pada order tersebut. | L25, L33 | high |
 | **REQ-023** | **`Nomor DO`** — **hanya satu field** untuk keseluruhan order, **tidak wajib**, dapat diisi lebih dari satu nomor **dipisahkan koma**, dan **tampil sebagai chip**. | L26, L33 | high |
 | **REQ-024** | **LTL & LCL hanya memiliki 1 unit muatan** — tidak ada pengelompokan per armada/kontainer, `Jumlah Kontainer` LCL selalu `1`, dan **seluruh barang berada pada satu grup**. | L27 | high |
 | **REQ-025** | **Tidak ada pengecekan maupun alert kelebihan berat/kubikasi** pada Step 2. | L28 | high |
 | **REQ-026** | Setiap baris barang dapat **dihapus** melalui **icon hapus** pada baris tersebut. | L29 | high |
-| **REQ-027** | Field wajib yang kosong (`Jumlah`, atau `Nilai Barang` saat asuransi aktif) menampilkan **helper error** dan **border field berubah warna error**. | L30 | high |
+| **REQ-027** (revisi 2026-12-02) | Field wajib yang kosong (`Jumlah`, atau textbox `Nilai Barang` manual pada barang tanpa nilai master saat asuransi aktif) menampilkan **helper error** dan **border field berubah warna error**. | L30 | high |
 | **REQ-028** | Fungsi button Step 2 (`Batal` / `Simpan ke Draf` / `Sebelumnya` / `Selanjutnya`) berlaku **identik dengan Step 2 TMS**. | L31 | medium |
 
 **Acceptance Criteria**
@@ -193,15 +197,16 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
   - AC-020.4: Nilai `Jumlah` tersimpan persis seperti diinput dan ter-carry ke Step 3, Step 4, dan Detail Order.
 - **REQ-021**
   - AC-021.1: Saat asuransi baris **tidak** aktif, sel `Nilai Barang` **tidak menampilkan input** (menampilkan teks `Tanpa Asuransi`).
-  - AC-021.2: Saat asuransi baris diaktifkan, input `Nilai Barang` (prefix `Rp`) muncul pada baris tersebut.
-  - AC-021.3: `Nilai Barang` kosong/`0` saat asuransi aktif → pesan `Nilai Barang harus diisi` dan navigasi ditahan.
+  - AC-021.2 (revisi 2026-12-02): Saat asuransi baris diaktifkan, kolom `Nilai Barang` muncul pada baris tersebut: **textbox** (prefix `Rp`) bila barang tanpa nilai master, **teks** bila bernilai master.
+  - AC-021.3 (revisi 2026-12-02): Pada barang **tanpa nilai master**, `Nilai Barang` kosong/`0` saat asuransi aktif → pesan `Nilai Barang harus diisi` dan navigasi ditahan (0 ditolak; 0 hanya diterima di Master Barang).
   - AC-021.4: Menonaktifkan kembali asuransi menghilangkan kewajiban `Nilai Barang` dan navigasi kembali diizinkan.
+  - AC-021.5 (revisi 2026-12-02): Pada barang **bernilai master**, sel `Nilai Barang` berupa **teks** (mis. `Rp 300.000`), bukan textbox; tidak ada kewajiban isi (lihat AC-061.x).
 - **REQ-022**
   - AC-022.1: Kolom `Asuransi` berisi checkbox pada setiap baris barang.
   - AC-022.2: Kontrol `Asuransikan Semua` mencentang seluruh baris barang sekaligus.
   - AC-022.3: Membatalkan `Asuransikan Semua` melepas centang seluruh baris.
-  - AC-022.4: Mencentang sebagian baris saja diperbolehkan — baris tercentang menampilkan input `Nilai Barang`, baris lain menampilkan `Tanpa Asuransi`.
-  - AC-022.5: Status asuransi per barang ter-carry ke Step 3 (komponen `Asuransi`), Step 4, dan Detail Order.
+  - AC-022.4 (revisi 2026-12-02): Mencentang sebagian baris saja diperbolehkan — baris tercentang menampilkan `Nilai Barang` (textbox manual atau teks master), baris lain menampilkan `Tanpa Asuransi`.
+  - AC-022.5 (revisi 2026-12-02): Status asuransi per barang ter-carry ke Step 3 (rekap `Total Nilai Barang`; **tanpa** baris komponen `Asuransi`), Step 4, dan Detail Order.
   - AC-022.6: Bila seluruh baris dicentang manual satu per satu, kontrol `Asuransikan Semua` ikut berubah menjadi tercentang (lihat ASM-002).
 - **REQ-023**
   - AC-023.1: Section `Data Barang` menampilkan **tepat satu** field `Nomor DO` untuk keseluruhan order.
@@ -247,7 +252,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | **REQ-029** | Step 3 **sama dengan Step 3 Order LTL & LCL di TMS** — field `Vendor`, `Tanggal Permintaan Muat`, `Harga`, serta komponen harga opsional via checkbox **`Gunakan komponen harga`**. | L36 | high |
 | **REQ-030** | **LTL** — `Waktu Perjalanan` berupa **textfield** (bila rute belum ada di Master Waktu Perjalanan, disertai info bahwa nilainya akan tersimpan sebagai data master baru) atau **text-only** (bila rute sudah ada di master). | L37 | high |
 | **REQ-031** | **LCL** — **tidak memiliki input `Waktu Perjalanan`**; nilainya dihitung sistem sebagai **ETA − ETD + 4 hari** dan **baru tampil pada Detail Order saat status `Ditugaskan`**. | L37 | high |
-| **REQ-032** | Komponen **`Asuransi`** mengikuti data Step 2 — saat ada barang diasuransikan, nilai Asuransi (**persentase × Total Nilai Barang**) turut dihitung ke **`Total Harga`**, di samping `PPN` dan `PPh`. | L38 | high |
+| **REQ-032** (revisi 2026-12-02) | **Tidak ada** komponen **`Asuransi (n%)`** pada ringkasan harga Step 3/Step 4/Detail Order (baik dengan maupun tanpa barang diasuransikan); `Total Harga` = `Harga DPP + PPN − PPh`. `Nilai Barang` hanya menjadi rekap **`Total Nilai Barang`** (REQ-064), bukan basis premi. *(Aturan lama "Asuransi = persentase × Total Nilai Barang masuk Total Harga" dicabut.)* | L38 | high |
 | **REQ-033** | **Validasi field wajib** dan **fungsi button** Step 3 (`Batal` / `Simpan ke Draf` / `Sebelumnya` / `Selanjutnya`) **identik dengan TMS**. | L39 | medium |
 
 **Acceptance Criteria**
@@ -257,7 +262,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
   - AC-029.2: Step 3 menampilkan ringkasan read-only rute (`Drop Point Asal`, `Drop Point Tujuan`) hasil Step 1.
   - AC-029.3: Checkbox `Gunakan komponen harga` **tidak dicentang secara default**; komponen `PPN`/`PPh` tersembunyi.
   - AC-029.4: Mencentang `Gunakan komponen harga` menampilkan input `PPN (%)` dan `PPh (%)` beserta rincian `Harga DPP`, `PPN (n%)`, `PPh (n%)`, `Total Harga`.
-  - AC-029.5: `Total Harga` = `Harga DPP + PPN − PPh (+ Asuransi bila ada)`; `PPh` bersifat pengurang dan ditampilkan dengan tanda `-`.
+  - AC-029.5 (revisi 2026-12-02): `Total Harga` = `Harga DPP + PPN − PPh` (tanpa komponen Asuransi); `PPh` bersifat pengurang dan ditampilkan dengan tanda `-`.
   - AC-029.6: Tanpa `Gunakan komponen harga`, `Total Harga` sama dengan `Harga`.
 - **REQ-030**
   - AC-030.1: Pada order **LTL**, field `Waktu Perjalanan`\* tampil dengan satuan `Jam`.
@@ -271,12 +276,12 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
   - AC-031.4: `Waktu Perjalanan` **tidak tampil** pada Detail Order LCL saat status `Menunggu Penugasan`.
   - AC-031.5: Setelah status berubah menjadi `Ditugaskan`, `Waktu Perjalanan` tampil pada Detail Order LCL dengan nilai `ETA − ETD + 4 hari`.
 - **REQ-032**
-  - AC-032.1: Bila **tidak ada** barang diasuransikan, baris komponen `Asuransi` **tidak** muncul pada ringkasan harga, dan rekap `Total Nilai Barang` menampilkan `Tanpa Asuransi`.
-  - AC-032.2: Bila **ada** barang diasuransikan, baris `Asuransi (n%)` muncul pada ringkasan harga.
-  - AC-032.3: Nilai Asuransi = `persentase × Total Nilai Barang`, dengan `Total Nilai Barang` = Σ `Nilai Barang` seluruh barang yang diasuransikan pada Step 2.
-  - AC-032.4: Dasar perhitungan ditampilkan sebagai catatan `(Total Nilai Barang = Rp<nominal>)`.
-  - AC-032.5: `Total Harga` = `Harga DPP + PPN − PPh + Asuransi`.
-  - AC-032.6: Mengubah `Nilai Barang` di Step 2 lalu kembali ke Step 3 memperbarui nilai Asuransi dan `Total Harga`.
+  - AC-032.1: Bila **tidak ada** barang diasuransikan, baris komponen `Asuransi` **tidak** muncul pada ringkasan harga, dan rekap `Total Nilai Barang` menampilkan `Tanpa Asuransi`. *(tetap berlaku)*
+  - AC-032.2 (revisi 2026-12-02): Bila **ada** barang diasuransikan, baris `Asuransi (n%)` **tetap tidak muncul** pada ringkasan harga Step 3/Step 4/Detail Order (aturan lama "baris muncul" dicabut; bug tiket 2026-11-23 tidak reproduce 2026-12-02).
+  - AC-032.3 (revisi 2026-12-02): `Total Nilai Barang` (rekap) = Σ `Nilai Barang` seluruh barang yang diasuransikan pada Step 2 (nilai master × `Jumlah` atau nilai manual); tidak ada perhitungan Asuransi dari nilai ini.
+  - AC-032.4 (revisi 2026-12-02): Catatan `(Total Nilai Barang = Rp<nominal>)` milik baris Asuransi **tidak ada lagi**; nominal ditampilkan pada kolom `Total Nilai Barang` rekap.
+  - AC-032.5 (revisi 2026-12-02): `Total Harga` = `Harga DPP + PPN − PPh` (tanpa Asuransi).
+  - AC-032.6 (revisi 2026-12-02): Mengubah `Nilai Barang`/`Jumlah` di Step 2 lalu kembali ke Step 3 memperbarui rekap `Total Nilai Barang`; `Total Harga` tidak berubah karena Nilai Barang.
 - **REQ-033**
   - AC-033.1: Klik `Selanjutnya` dengan `Vendor` / `Tanggal Permintaan Muat` / `Harga` kosong menahan navigasi dan menampilkan validasi inline.
   - AC-033.2: Pada LTL, `Waktu Perjalanan` kosong (saat berupa textfield) juga menahan navigasi.
@@ -291,7 +296,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | ID | Requirement | Sumber | Prioritas |
 |---|---|---|---|
 | **REQ-034** | Step 4 menampilkan **ringkasan seluruh data Step 1–3 secara read-only**, sama dengan TMS. | L42 | high |
-| **REQ-035** | Section **Data Barang pada Review mengikuti struktur Step 2 OMS** — menampilkan `Kode SKU`, `Nama Barang`, `Kemasan`, `Kubikasi`/`Dimensi`, `Berat`, `Jumlah`, dan `Nilai Barang`. | L43 | high |
+| **REQ-035** | Section **Data Barang pada Review mengikuti struktur Step 2 OMS** — menampilkan `Kode SKU`, `Nama Barang`, `Kemasan`, `Kubikasi`/`Dimensi`, `Berat`, `Jumlah`, dan `Nilai Barang` (nilai per baris = master × `Jumlah` atau nilai manual kumulatif, REQ-061/062; revisi 2026-12-02). | L43 | high |
 | **REQ-036** | Review menampilkan **penanda status asuransi** untuk barang yang diasuransikan. | L43 | medium |
 | **REQ-037** | Fungsi button Step 4 (`Batal` / `Simpan ke Draf` / `Sebelumnya` / `Simpan`) identik dengan TMS; **`Simpan` mengubah status order menjadi `Menunggu Penugasan`**. | L44 | high |
 
@@ -311,7 +316,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 - **REQ-036**
   - AC-036.1: Barang yang diasuransikan menampilkan nominal `Nilai Barang` pada kolom terkait.
   - AC-036.2: Barang yang tidak diasuransikan menampilkan `Tanpa Asuransi` pada kolom `Nilai Barang`.
-  - AC-036.3: Ringkasan harga menampilkan baris `Asuransi (n%)` beserta catatan `(Total Nilai Barang = Rp<nominal>)` bila ada barang diasuransikan.
+  - AC-036.3 (revisi 2026-12-02): Ringkasan harga **tidak** menampilkan baris `Asuransi (n%)` maupun catatan `(Total Nilai Barang = Rp<nominal>)` (REQ-032).
   - AC-036.4: Penanda asuransi konsisten antara Step 4 dan Detail Order.
 - **REQ-037**
   - AC-037.1: Step 4 menampilkan tombol `Batal`, `Sebelumnya`, `Simpan ke Draf`, dan `Simpan`.
@@ -356,7 +361,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
   - AC-039.1: `Simpan ke Draf` tersedia pada Step 1, 2, 3, dan 4.
   - AC-039.2: `Simpan ke Draf` dari Step 1 → status `Isi Data Pengiriman`; Step 2 → `Isi Data Muatan`; Step 3 → `Isi Data Vendor`; Step 4 → `Review Order`.
   - AC-039.3: Order draft muncul pada `Daftar Order` dengan badge status yang sesuai.
-  - AC-039.4: Aksi `Lanjutkan Pengisian` membuka wizard pada step yang sesuai dengan seluruh data sebelumnya ter-restore (termasuk barang, chip Nomor DO, dan status asuransi per barang).
+  - AC-039.4: Aksi `Lanjutkan Pengisian` membuka wizard pada step yang sesuai dengan seluruh data sebelumnya ter-restore (termasuk barang, chip Nomor DO, dan status asuransi per barang). **(revisi 2026-12-02)** Nilai master tampil teks dan dihitung ulang saat `Jumlah` berubah; nilai manual dipertahankan (REQ-065).
   - AC-039.5: Aksi `Simpan ke Draf` menampilkan pop up konfirmasi sebelum menyimpan (lihat ASM-014).
 
 ---
@@ -391,7 +396,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
   - AC-043.1: Section `Data Pengirim` dan `Data Penerima` dapat diubah (drop point, PIC, No. WhatsApp, catatan).
   - AC-043.2: Section `Data Barang` dapat diubah — menambah barang via `Pilih Barang`, mengubah `Jumlah`, mengubah status asuransi & `Nilai Barang`, menghapus baris, mengubah `Nomor DO`.
   - AC-043.3: Section `Vendor dan Harga` dapat diubah (`Vendor`, `Tanggal Permintaan Muat`, `Harga`, komponen harga).
-  - AC-043.4: Perubahan `Nilai Barang`/asuransi memperbarui perhitungan `Asuransi` dan `Total Harga` (REQ-032).
+  - AC-043.4 (revisi 2026-12-02): Perubahan `Jumlah`/`Nilai Barang`/asuransi memperbarui nilai master (teks) dan rekap `Total Nilai Barang`; `Total Harga` tidak memuat Asuransi (REQ-032, REQ-065). Per MATRIKS Edit Order (dikonfirmasi PO) `Asuransikan Semua` LTL/LCL tetap ada di semua status Edit Order; hanya FTL/FCL yang tanpa checkbox asuransi di Edit Order.
   - AC-043.5: Validasi field wajib tetap berlaku pada `Edit Order` — `Simpan` ditahan bila ada field wajib kosong.
   - AC-043.6: **[REVISI 2026-09-21]** Untuk **LTL**, `Jenis Armada`/`Jumlah Armada` **tidak dirender** pada `Edit Order` (tidak ada field untuk diedit maupun dibatasi) — konsisten dengan Step 1 (REQ-059). Untuk **LCL**, `Jumlah Kontainer` tetap mengikuti batasan 1 unit, dirender read-only/terkunci (lihat ASM-015).
 - **REQ-044**
@@ -554,6 +559,41 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 
 ---
 
+### R12. Nilai Barang — Master Barang per koli → Buat Order *(ditambahkan 2026-12-02)*
+
+> Sumber: aturan bisnis user (2026-11-20) + verifikasi live 2026-12-02 (`artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`). diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23. Nilai Barang = nilai barang yang dikirim (informasi untuk vendor), **bukan premi asuransi**. Spesifikasi modul Master Barang: `scenario/oms-master-barang/`.
+
+| ID | Requirement | Sumber | Prioritas |
+|---|---|---|---|
+| **REQ-061** | Nilai Barang di Master Barang bersifat **opsional dan per koli**. Pada Step 2 dengan asuransi aktif, barang **bernilai master** menampilkan nilai sebagai **teks** (read-only) = nilai master × `Jumlah`, dihitung ulang otomatis tiap `Jumlah` berubah. `Jumlah` kosong → teks menampilkan nilai per koli. | Ground truth §B | high |
+| **REQ-062** | Barang **tanpa nilai master**: textbox `Nilai Barang` **wajib** (kosong atau `0` → `Nilai Barang harus diisi`, tetap di Step 2). Nilai manual **kumulatif** (tidak dikali `Jumlah`) dan tidak disimpan ke Master Barang. Input hanya angka bulat (huruf diabaikan; `-500`→`500`; `12.5`→`125`). | Ground truth §B | high |
+| **REQ-063** | Toggle asuransi: melepas centang menyembunyikan kolom `Nilai Barang` dan validasi wajibnya; mencentang kembali menghitung ulang nilai master dan **mempertahankan** nilai manual yang sudah diisi. | Ground truth §B | high |
+| **REQ-064** | Step 3 (dan Detail Order) menampilkan rekap **`Total Nilai Barang`** = jumlah seluruh baris berasuransi (mis. 300.000 + 500.000 = `Rp800.000`). **Tidak ada** baris komponen `Asuransi (0,2%)` pada Harga Step 3/Step 4/Detail Order. | Ground truth §B | high |
+| **REQ-065** | **Edit Order** dan **Lanjutkan Pengisian** menampilkan nilai master sebagai teks, menghitung ulang saat `Jumlah` berubah (mis. 3→6: `Rp 300.000`→`Rp 600.000`; rekap 800.000→1.100.000) dan mempertahankan nilai manual. *Order Kembali (nilai master terbaru) belum diverifikasi — gap.* | Ground truth §C | high |
+
+**Acceptance Criteria**
+
+- **REQ-061**
+  - AC-061.1: `Jumlah` = 3, master `Rp100.000` → teks `Rp 300.000`.
+  - AC-061.2: Mengubah `Jumlah` (3→6) memperbarui teks (`Rp 600.000`) tanpa aksi lain.
+  - AC-061.3: `Jumlah` dikosongkan → teks kembali `Rp 100.000` (nilai per koli); barang tanpa nilai master menampilkan textbox dengan kolom `Rp` kosong. **Catatan observasi, bukan bug** (ASM-044).
+  - AC-061.4: Barang bernilai master tidak memiliki textbox `Nilai Barang` (tidak dapat ditimpa dari Buat Order).
+- **REQ-062**
+  - AC-062.1: Isi `500000` → `Selanjutnya` lolos ke Step 3.
+  - AC-062.2: Ubah `Jumlah` 2→5 → nilai tetap `500.000`.
+  - AC-062.3: Ketik `12.5` → `125`; `-500` → `500` (sanitasi, bukan penolakan).
+  - AC-062.4: Ketik `abc` → field kosong → `Selanjutnya` menahan navigasi dengan `Nilai Barang harus diisi`.
+- **REQ-063**
+  - AC-063.1: Lepas centang → kolom `Nilai Barang` hilang, validasi wajib hilang, `Selanjutnya` diizinkan.
+  - AC-063.2: Centang kembali → nilai master dihitung ulang; nilai manual masih terisi (tidak perlu isi ulang).
+- **REQ-064**
+  - AC-064.1: Rekap Step 3 per order menampilkan `Total Nilai Barang` = Σ baris berasuransi.
+  - AC-064.2: Detail Order konsisten dengan Step 3 dan tidak memuat baris `Asuransi (0,2%)`.
+- **REQ-065**
+  - AC-065.1: Edit Order: nilai master teks, dihitung ulang saat `Jumlah` berubah; rekap ikut berubah.
+  - AC-065.2: Nilai manual dipertahankan di Edit Order.
+  - AC-065.3: Lanjutkan Pengisian (`/order/buat?id={uuid}`): perilaku sama dengan AC-065.1/065.2.
+
 ### Ringkasan Traceability
 
 | Baris spec | REQ terkait |
@@ -593,6 +633,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | L76–L78 (aksi per status) | REQ-048, REQ-049 |
 | L79 (riwayat) | REQ-050, REQ-051 |
 | L82–L88 (No. Resi) | REQ-052 s.d. REQ-058 |
+| Improvement Nilai Barang 2026-12-02 (non-spec) | REQ-061 s.d. REQ-065 (revisi: REQ-021, 022, 027, 032, 035, 036, 039, 043) |
 
 ---
 
@@ -640,7 +681,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | Baris barang (via `Pilih Barang`) | Ya (minimal 1 per order) | Modal Master Barang | Barang hanya dari master; tidak ada input SKU bebas. Duplikat SKU dicegah (`Sudah Ditambahkan`). |
 | `Kode SKU`, `Nama Barang`, `Kemasan`, `Kubikasi`, `Dimensi`, `Berat` | — | Read-only (auto-draft) | Dari Master Barang; tidak dapat diedit (REQ-019). |
 | `Jumlah` (per baris) | **Ya** | Integer > 0 | Kosong/`0` → helper error + border error. Hanya angka bulat positif (ASM-023). |
-| `Nilai Barang` (per baris) | **Ya bila baris diasuransikan** | Currency (`Rp`) | Kosong/`0` saat asuransi aktif → `Nilai Barang harus diisi`. Tidak boleh negatif. Baris tanpa asuransi menampilkan teks `Tanpa Asuransi`. |
+| `Nilai Barang` (per baris) **(revisi 2026-12-02)** | **Ya bila baris diasuransikan DAN barang tanpa nilai master** | Teks (master × `Jumlah`) atau textbox angka bulat (`Rp`) | Bernilai master → teks read-only (`Jumlah` kosong → nilai per koli). Tanpa nilai master → textbox: kosong/`0` → `Nilai Barang harus diisi`; nilai kumulatif; input disanitasi (huruf diabaikan, `-`/`.` dibuang). Baris tanpa asuransi menampilkan teks `Tanpa Asuransi`. |
 | Hapus baris | — | Ikon trash | Menghapus satu baris barang tanpa mempengaruhi baris lain (REQ-026). |
 | Alert kapasitas | — | **Tidak ada** | Tidak ada pengecekan/alert berat maupun kubikasi (REQ-025). |
 | Ringkasan `Total Kubikasi` / `Total Berat` per unit | — | **Tidak ada** | Konsekuensi REQ-025 (ASM-007). |
@@ -667,8 +708,8 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | `Gunakan komponen harga` | Tidak | Checkbox | Default tidak tercentang. Bila dicentang → menampilkan input `PPN (%)` dan `PPh (%)`. |
 | `PPN` | Ya bila komponen harga aktif | Persen (desimal) | Range wajar `0`–`100`. Contoh `1,1`. |
 | `PPh` | Ya bila komponen harga aktif | Persen (desimal) | Range wajar `0`–`100`. Contoh `2`. Bersifat pengurang (`- Rp`). |
-| `Asuransi` | Kondisional (otomatis) | Persen (desimal) | Muncul hanya bila ada barang diasuransikan. Nilai = `persentase × Total Nilai Barang`. Contoh `0,2%`. |
-| `Total Harga` | — | Kalkulasi | `Harga DPP + PPN − PPh + Asuransi`. |
+| ~~`Asuransi`~~ **(revisi 2026-12-02)** | — | **Tidak ada** | Komponen `Asuransi (n%)` tidak dirender lagi (REQ-032). |
+| `Total Harga` | — | Kalkulasi | `Harga DPP + PPN − PPh` **(revisi 2026-12-02)**. |
 | Rekap muatan | — | Read-only | Menampilkan `Total Berat`, `Total Kubikasi`, `Total Nilai Barang`; `Tanpa Asuransi` bila tidak ada barang diasuransikan. Satu baris unit (ASM-008). |
 
 ### V6. Pembatalan Order
@@ -685,7 +726,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | Navigasi step | `Selanjutnya` menahan navigasi selama masih ada field wajib kosong pada step aktif (REQ-012, REQ-027, REQ-033). |
 | Kardinalitas unit | Selalu **1 unit muatan**; tidak ada blok berulang armada/kontainer di step manapun (REQ-024). |
 | Kardinalitas alamat | Selalu **1 pengirim & 1 penerima**; tidak ada `Tambah Baris Input` (REQ-010). |
-| Propagasi asuransi | Status asuransi per barang (Step 2) → komponen `Asuransi` (Step 3) → penanda & nominal (Step 4, Detail Order) (REQ-022, REQ-032, REQ-036). |
+| Propagasi asuransi **(revisi 2026-12-02)** | Status asuransi per barang (Step 2) → rekap `Total Nilai Barang` (Step 3; **tanpa** komponen `Asuransi`) → penanda & nominal (Step 4, Detail Order) (REQ-022, REQ-032, REQ-036, REQ-064). |
 | Konsistensi data | Data pada Step 4 dan Detail Order harus identik dengan input Step 1–3 tanpa transformasi (REQ-034, REQ-035). |
 | Draft otomatis | `Simpan ke Draf` tersedia di seluruh step dan menetapkan status draft sesuai step (REQ-039). |
 | Ketersediaan No. Resi | Tersedia sejak status `Menunggu Penugasan`, eksklusif LTL/LCL (REQ-054, REQ-055). |
@@ -703,7 +744,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | `Sudah Ditambahkan` | Badge state | Modal `Pilih Barang` |
 | `<n> barang terpilih` | Counter | Modal `Pilih Barang` |
 | `Rute belum ada di Master Waktu Perjalanan. Isi waktu perjalanan, nilainya akan otomatis tersimpan sebagai data master baru.` | Info | Step 3 (LTL) |
-| `(Total Nilai Barang = Rp<nominal>)` | Catatan kalkulasi | Step 3 / Step 4 — baris `Asuransi` |
+| ~~`(Total Nilai Barang = Rp<nominal>)`~~ | Catatan kalkulasi | **Dicabut (revisi 2026-12-02)** — baris `Asuransi` tidak ada lagi (REQ-032) |
 | `Data No. Resi` | Judul dialog | Pop up No. Resi |
 | `ID Order: <id>` | Chip | Pop up `Data No. Resi` |
 | `Nama PIC Pengirim` / `Nama PIC Penerima` | Helper | Step 1 |
@@ -772,7 +813,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 13. User mencari barang via kode/nama, mencentang beberapa SKU (multi-select), memperhatikan counter terpilih, lalu klik `Simpan`.
 14. Barang masuk ke tabel dengan `Kode SKU`, `Nama Barang`, `Kemasan`, `Kubikasi`, `Dimensi`, `Berat` **read-only** hasil draft master (REQ-019).
 15. User mengisi **`Jumlah`** pada setiap baris barang (wajib).
-16. (Opsional) User mencentang `Asuransi` pada baris tertentu, atau `Asuransikan Semua` untuk seluruh barang → kolom `Nilai Barang` muncul dan wajib diisi pada baris terkait (REQ-021, REQ-022).
+16. (Opsional) User mencentang `Asuransi` pada baris tertentu, atau `Asuransikan Semua` untuk seluruh barang → kolom `Nilai Barang` muncul: barang bernilai master → teks (master × `Jumlah`), barang tanpa nilai master → textbox wajib diisi manual (REQ-021, REQ-022, REQ-061, REQ-062) **(revisi 2026-12-02)**.
 17. Sistem **tidak** menampilkan alert/ringkasan kapasitas berat maupun kubikasi (REQ-025).
 18. (Opsional) User menghapus baris barang melalui ikon hapus.
 19. User klik `Selanjutnya`.
@@ -782,7 +823,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 21. User memilih `Vendor` dan mengisi `Tanggal Permintaan Muat`.
 22. User mengisi **`Waktu Perjalanan`** — editable bila rute belum ada di Master Waktu Perjalanan (muncul info nilai akan tersimpan sebagai master baru); text-only bila rute sudah ada (REQ-030).
 23. User mengisi `Harga`.
-24. (Opsional) User centang `Gunakan komponen harga` → isi `PPN` dan `PPh`. Bila ada barang diasuransikan, komponen `Asuransi (n%)` otomatis ikut dihitung ke `Total Harga` (REQ-032).
+24. (Opsional) User centang `Gunakan komponen harga` → isi `PPN` dan `PPh`. Komponen `Asuransi (n%)` **tidak ada** pada ringkasan harga; `Total Harga` = `Harga DPP + PPN − PPh` (REQ-032 **revisi 2026-12-02**).
 25. User klik `Selanjutnya`.
 
 **Step 4 — Review**
@@ -835,7 +876,7 @@ Perbedaan terhadap F1:
 |---|---|---|
 | **EX-01** | Field wajib Step 1 kosong lalu klik `Selanjutnya` | Navigasi ditahan; validasi inline muncul (REQ-012). |
 | **EX-02** | Baris barang ada tetapi `Jumlah` kosong | Helper error + border error pada field `Jumlah`; navigasi ditahan (REQ-020, REQ-027). |
-| **EX-03** | Asuransi baris dicentang tetapi `Nilai Barang` kosong | Pesan `Nilai Barang harus diisi` + border error; navigasi ditahan (REQ-021, REQ-027). |
+| **EX-03** | Asuransi baris dicentang pada barang **tanpa nilai master** tetapi `Nilai Barang` kosong/`0` | Pesan `Nilai Barang harus diisi` + border error; navigasi ditahan (REQ-021, REQ-027, REQ-062) **(revisi 2026-12-02)**. |
 | **EX-04** | User mengisi `Jumlah` sangat besar (melebihi kapasitas armada/kontainer) | **Tidak ada** alert kubikasi/berat; `Selanjutnya` tetap aktif dan order dapat disimpan (REQ-025). |
 | **EX-05** | User mencari kode/nama barang yang tidak ada di master | Modal menampilkan empty state, bukan error. |
 | **EX-06** | User memilih barang yang sudah ada lalu `Simpan` | Tidak ada baris duplikat; barang tetap satu baris (REQ-016). |
@@ -1127,6 +1168,8 @@ Selector: `getByRole('button', { name: 'Sebelumnya' })` → `wizard-prev`.
 **Temuan penting**
 
 1. **Carry-over FTL TERKONFIRMASI:** rekap muatan berisi **2 baris** (`Armada 1`, `Armada 2`) dan terdapat baris read-only `Jenis Armada : Tronton Wing Box`. Untuk LTL/LCL, rekap harus **1 baris** (ASM-008) dan `Jenis Armada` tidak relevan.
+> **(revisi 2026-12-02)** Catatan desain tentang baris `Asuransi (n%)` / `(Total Nilai Barang = …)` di bagian UI Inventory ini **usang**: aplikasi live tidak menampilkannya (REQ-032).
+
 2. Baris komponen **`Asuransi` tidak muncul** pada ringkasan harga di layar ini karena rekap menunjukkan `Tanpa Asuransi` → konsisten dengan **AC-032.1**.
 3. Field `Waktu Perjalanan` + alert master rute tergambar untuk kasus **LTL rute baru** (AC-030.2). Varian *text-only* (rute sudah ada di master, AC-030.3) **tidak tergambar** → asumsi.
 4. Untuk **LCL** (REQ-031) tidak ada aset Step 3 → assertion `getByLabel(/Waktu Perjalanan/)` `toHaveCount(0)` dan `getByText(/Rute belum ada di Master Waktu Perjalanan/)` `toHaveCount(0)`.
@@ -1473,3 +1516,7 @@ Kontainer menu: `getByRole('menu')` → `row-actions-menu`.
 | **ASM-038** | Waktu munculnya error inline | Pada `098.png`, baris 3 memiliki `Jumlah` **kosong tanpa** helper error, sedangkan baris 1 dengan `Nilai Barang` kosong **menampilkan** error `Nilai Barang harus diisi`. | Diasumsikan validasi bersifat **on-submit / on-blur per field**, bukan on-render. Skenario negatif wajib menekan `Selanjutnya` (atau blur field) terlebih dahulu sebelum meng-assert helper error/border error. | **Sedang.** Salah urutan langkah akan membuat skenario EX-02/EX-03 gagal palsu. |
 | **ASM-039** | Tombol pada Step 1 | `097.png` dan `102.png` hanya menampilkan `Batal`, `Simpan ke Draf`, dan `Selanjutnya` — **tanpa** `Sebelumnya`. | Ditetapkan: `Sebelumnya` **tidak dirender** pada Step 1; kehadiran `Sebelumnya` hanya diuji pada Step 2–4 (AC-028.1, AC-033.4, AC-037.1). | Rendah. |
 | **ASM-040** | Konsistensi angka data dummy | Nominal antar-aset tidak konsisten: (a) `100.png` — Σ `Nilai Barang` per baris = Rp1.445.000 vs catatan `(Total Nilai Barang = Rp1.006.750.000)`; (b) `Total Kubikasi` rekap berbeda antar aset untuk order yang sama (`56,10`/`53,90` di 099, `56,10`/`51,74` di 100, `58,5`/`58,5` di 101); (c) `096.png`/`103.png` — `Menampilkan 1 - 20 data dari 30 data` tetapi paginasi menampilkan 12 halaman; (d) format currency campur (`Rp. 12.000.000` vs `Rp2.013.500`). | Seluruh **nominal pada desain diperlakukan sebagai data dummy**. Skenario menghitung ekspektasi dari input test-nya sendiri (mis. `Total = Σ input`) dan memakai matcher currency toleran `/Rp\.?\s?/`, bukan menyalin angka desain. | **Sedang.** Mencegah kegagalan palsu akibat angka mock. |
+| **ASM-041** | Nilai master × Jumlah (revisi 2026-12-02) | Aturan bisnis user: Nilai Barang master per koli; di Buat Order tampil teks = master × `Jumlah`. | Dipakai apa adanya (REQ-061). Diverifikasi live FTL 2026-12-02; LTL/LCL berdasar pengamatan 2026-11-20/23. | Rendah-Sedang: perilaku LTL/LCL (asuransi per baris) belum diuji live langsung pada 2026-12-02. |
+| **ASM-042** | Komponen Asuransi 0,2% (revisi 2026-12-02) | Bug lama tiket user 2026-11-23: komponen `Asuransi (0,2%)` dihitung dari Total Nilai Barang di Step 3/4/Detail. Pada 2026-12-02 (FTL) komponen **tidak terlihat lagi**. | REQ-032 dibalik: tidak ada baris `Asuransi`; skenario komponen Asuransi (POS-067/068/069, EDG-040/041/053, STR-015 dll.) mengekspektasikan ketiadaannya. Berlaku juga LTL/LCL (asumsi). | Sedang: bila LTL/LCL ternyata masih menampilkan komponen, skenario terkait menjadi bug-candidate. |
+| **ASM-043** | Order Kembali (revisi 2026-12-02) | Order Kembali seharusnya mengambil nilai master terbaru; **tidak diverifikasi ulang** pada 2026-12-02. | Gap: tidak ada skenario pasti. | Sedang. |
+| **ASM-044** | Observasi `Jumlah` kosong (revisi 2026-12-02) | `Jumlah` kosong → barang bernilai master menampilkan nilai per koli (`Rp 100.000`) dan barang tanpa nilai master menampilkan kolom `Rp` kosong (bug nomor 3 tiket lama; **belum diputuskan user**). | Dicatat sebagai **observasi** (EDG-073, POS-116): bukan bug, bukan failed. | Rendah. |

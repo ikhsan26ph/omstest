@@ -1,0 +1,2100 @@
+[
+  {
+    "id": "TC-P-001",
+    "category": "positive",
+    "priority": "high",
+    "title": "Halaman Master Barang menampilkan judul dan tombol utama",
+    "requirements": [
+      "REQ-001"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      }
+    ],
+    "expected": [
+      "Judul \"Master Barang\" tampil",
+      "Tombol/link \"Tambah Barang\", \"Filter\", dan \"Riwayat\" tampil"
+    ],
+    "testData": {},
+    "notes": "Diverifikasi live 2026-12-02 (Admin Utama)."
+  },
+  {
+    "id": "TC-P-002",
+    "category": "positive",
+    "priority": "high",
+    "title": "Tabel Master Barang memuat 10 kolom yang benar",
+    "requirements": [
+      "REQ-002"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "expect",
+        "target": "Header kolom tabel",
+        "selectorHint": "role=columnheader"
+      }
+    ],
+    "expected": [
+      "Kolom tampil berurutan: No., Kode SKU, Nama Barang, Nilai Barang, Kubikasi, Dimensi, Berat, Kemasan, Status, Aksi"
+    ],
+    "testData": {},
+    "notes": "Diverifikasi live 2026-12-02."
+  },
+  {
+    "id": "TC-P-003",
+    "category": "positive",
+    "priority": "high",
+    "title": "Barang bernilai master menampilkan Nilai Barang berformat \"Rp. 100.000\" beserta kubikasi dan dimensi",
+    "requirements": [
+      "REQ-002",
+      "REQ-003"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBA (nilai 100000, 50x40x30 cm, 10 kg, Kardus) sudah ada (dibuat TC-P-010)"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "fill",
+        "target": "Filter Kode SKU",
+        "selectorHint": "Filter > \"Masukkan Kode SKU\" = AUTOTEST-20261202-NBA"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      }
+    ],
+    "expected": [
+      "Baris memuat: Nilai Barang \"Rp. 100.000\", Kubikasi \"0,06 m³\", Dimensi \"50 × 40 × 30 cm\", Berat \"10 kg\", Kemasan \"Kardus\", Status \"Aktif\""
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBA"
+    },
+    "notes": "Contoh baris dari ground truth 2026-12-02."
+  },
+  {
+    "id": "TC-P-004",
+    "category": "positive",
+    "priority": "high",
+    "title": "Barang tanpa nilai master menampilkan \"-\" pada kolom Nilai Barang",
+    "requirements": [
+      "REQ-003"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB (tanpa nilai) sudah ada (dibuat TC-P-011)"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "fill",
+        "target": "Filter Kode SKU",
+        "selectorHint": "Filter > \"Masukkan Kode SKU\" = AUTOTEST-20261202-NBB"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      }
+    ],
+    "expected": [
+      "Kolom Nilai Barang baris tersebut menampilkan \"-\""
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBB"
+    },
+    "notes": ""
+  },
+  {
+    "id": "TC-P-005",
+    "category": "positive",
+    "priority": "medium",
+    "title": "Selector \"Tampilkan N data\" menyediakan opsi 10/20/50/100",
+    "requirements": [
+      "REQ-004"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Selector Tampilkan data",
+        "selectorHint": "teks \"Tampilkan 20 data\" / combobox jumlah data"
+      },
+      {
+        "action": "expect",
+        "target": "Opsi",
+        "selectorHint": "teks \"Tampilkan 10 data\", \"20\", \"50\", \"100\""
+      }
+    ],
+    "expected": [
+      "Opsi 10, 20, 50, dan 100 data tersedia",
+      "Memilih opsi mengubah jumlah baris maksimum per halaman"
+    ],
+    "testData": {},
+    "notes": "Default (20) dan perilaku tiap opsi mengikuti pengamatan 2026-12-02; hanya keberadaan opsi yang tercatat rinci."
+  },
+  {
+    "id": "TC-P-006",
+    "category": "positive",
+    "priority": "medium",
+    "title": "Paginasi menampilkan ringkasan \"Menampilkan x-y data dari N data\" dan berpindah halaman",
+    "requirements": [
+      "REQ-004"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Jumlah data > ukuran halaman (staging 28 data per 2026-12-02)"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "expect",
+        "target": "Ringkasan paginasi",
+        "selectorHint": "teks /Menampilkan \\d+.\\d+ data dari \\d+ data/"
+      },
+      {
+        "action": "click",
+        "target": "Halaman berikutnya",
+        "selectorHint": "kontrol paginasi halaman 2"
+      }
+    ],
+    "expected": [
+      "Ringkasan paginasi tampil (contoh \"Menampilkan 1–20 data dari 28 data\")",
+      "Halaman 2 menampilkan data lanjutan dan ringkasan ter-update"
+    ],
+    "testData": {},
+    "notes": "Angka total bergantung data staging saat run."
+  },
+  {
+    "id": "TC-P-007",
+    "category": "positive",
+    "priority": "medium",
+    "title": "Panel Filter menampilkan seluruh field dan tombol Reset/Terapkan",
+    "requirements": [
+      "REQ-005"
+    ],
+    "screens": [
+      "MB-02"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Filter",
+        "selectorHint": "role=button name=\"Filter\" (atau link)"
+      }
+    ],
+    "expected": [
+      "Tampil input \"Masukkan Kode SKU\", \"Masukkan Nama Barang\", dropdown \"Pilih Kemasan\", input \"Masukkan Kubikasi\", \"Masukkan Berat\", dropdown \"Pilih Status\", tombol \"Reset\" dan \"Terapkan\""
+    ],
+    "testData": {},
+    "notes": "Hanya keberadaan field yang terverifikasi."
+  },
+  {
+    "id": "TC-P-008",
+    "category": "positive",
+    "priority": "high",
+    "title": "Filter Kode SKU + Terapkan mempersempit daftar",
+    "requirements": [
+      "REQ-006"
+    ],
+    "screens": [
+      "MB-01",
+      "MB-02"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBA ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Filter",
+        "selectorHint": "role=button name=\"Filter\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU",
+        "selectorHint": "placeholder \"Masukkan Kode SKU\" = AUTOTEST-20261202-NBA"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      }
+    ],
+    "expected": [
+      "Daftar hanya memuat barang dengan Kode SKU yang cocok (AUTOTEST-20261202-NBA)"
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBA"
+    },
+    "notes": "Hanya filter Kode SKU yang terverifikasi."
+  },
+  {
+    "id": "TC-P-009",
+    "category": "positive",
+    "priority": "high",
+    "title": "Tambah satu barang dengan Nilai Barang berhasil disimpan",
+    "requirements": [
+      "REQ-008",
+      "REQ-010",
+      "REQ-014"
+    ],
+    "screens": [
+      "MB-03",
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Kode SKU AUTOTEST-20261202-NBA belum ada",
+      "Master Kemasan memiliki opsi \"Kardus\""
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU baris 1",
+        "selectorHint": "#kodeSku-N (N=indeks baris) | value=AUTOTEST-20261202-NBA"
+      },
+      {
+        "action": "fill",
+        "target": "Nama Barang baris 1",
+        "selectorHint": "#name-N | value=AUTOTEST-20261202-20261202 Barang Nilai Master"
+      },
+      {
+        "action": "select",
+        "target": "Kemasan baris 1",
+        "selectorHint": "dropdown \"Pilih Kemasan\" -> opsi \"Kardus\" | value=Kardus"
+      },
+      {
+        "action": "fill",
+        "target": "Berat (Kg) baris 1",
+        "selectorHint": "#beratKg-N | value=10"
+      },
+      {
+        "action": "fill",
+        "target": "Panjang (cm)",
+        "selectorHint": "#panjangCm-N | value=50"
+      },
+      {
+        "action": "fill",
+        "target": "Lebar (cm)",
+        "selectorHint": "#lebarCm-N | value=40"
+      },
+      {
+        "action": "fill",
+        "target": "Tinggi (cm)",
+        "selectorHint": "#tinggiCm-N | value=30"
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp) baris 1",
+        "selectorHint": "#nilaiBarang-N | value=100000"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "POST /api/barangs 201 dengan payload items[0] berisi nilaiBarang 100000 (kodeSku, name, kemasanId, beratKg, panjangCm, lebarCm, tinggiCm)",
+      "Toast \"Data berhasil disimpan\" + \"1 barang baru telah ditambahkan\" (pola \"N barang baru telah ditambahkan\")",
+      "Redirect ke /master/barang; barang tampil di daftar dengan \"Rp. 100.000\""
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBA",
+      "nilaiBarang": 100000
+    },
+    "notes": "Verifikasi 2026-12-02 dilakukan dengan 2 baris sekaligus (lihat TC-P-010); teks toast untuk 1 barang diturunkan dari pola. Cleanup: hapus semua barang AUTOTEST-<tanggal>-* yang dibuat skenario ini lewat Hapus data (jangan hapus data lain)."
+  },
+  {
+    "id": "TC-P-010",
+    "category": "positive",
+    "priority": "high",
+    "title": "Tambah dua barang sekaligus (satu bernilai, satu tanpa nilai) via Tambah Baris Input",
+    "requirements": [
+      "REQ-008",
+      "REQ-010",
+      "REQ-014"
+    ],
+    "screens": [
+      "MB-03",
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Kode SKU AUTOTEST-20261202-NBA dan AUTOTEST-20261202-NBB belum ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU baris 1",
+        "selectorHint": "#kodeSku-N (N=indeks baris) | value=AUTOTEST-20261202-NBA"
+      },
+      {
+        "action": "fill",
+        "target": "Nama Barang baris 1",
+        "selectorHint": "#name-N | value=AUTOTEST-20261202-20261202 Barang Nilai Master"
+      },
+      {
+        "action": "select",
+        "target": "Kemasan baris 1",
+        "selectorHint": "dropdown \"Pilih Kemasan\" -> opsi \"Kardus\" | value=Kardus"
+      },
+      {
+        "action": "fill",
+        "target": "Berat (Kg) baris 1",
+        "selectorHint": "#beratKg-N | value=10"
+      },
+      {
+        "action": "fill",
+        "target": "Panjang (cm)",
+        "selectorHint": "#panjangCm-N | value=50"
+      },
+      {
+        "action": "fill",
+        "target": "Lebar (cm)",
+        "selectorHint": "#lebarCm-N | value=40"
+      },
+      {
+        "action": "fill",
+        "target": "Tinggi (cm)",
+        "selectorHint": "#tinggiCm-N | value=30"
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp) baris 1",
+        "selectorHint": "#nilaiBarang-N | value=100000"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Baris Input",
+        "selectorHint": "role=button name=\"Tambah Baris Input\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU baris 2",
+        "selectorHint": "#kodeSku-N (N=indeks baris) | value=AUTOTEST-20261202-NBB"
+      },
+      {
+        "action": "fill",
+        "target": "Nama Barang baris 2",
+        "selectorHint": "#name-N | value=AUTOTEST-20261202-20261202 Barang Tanpa Nilai"
+      },
+      {
+        "action": "select",
+        "target": "Kemasan baris 2",
+        "selectorHint": "dropdown \"Pilih Kemasan\" -> opsi \"Kardus\" | value=Kardus"
+      },
+      {
+        "action": "fill",
+        "target": "Berat (Kg) baris 2",
+        "selectorHint": "#beratKg-N | value=10"
+      },
+      {
+        "action": "fill",
+        "target": "Panjang (cm)",
+        "selectorHint": "#panjangCm-N | value=50"
+      },
+      {
+        "action": "fill",
+        "target": "Lebar (cm)",
+        "selectorHint": "#lebarCm-N | value=40"
+      },
+      {
+        "action": "fill",
+        "target": "Tinggi (cm)",
+        "selectorHint": "#tinggiCm-N | value=30"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "POST /api/barangs 201; payload items 2 elemen: NBA nilaiBarang 100000 dan NBB nilaiBarang null",
+      "Toast \"Data berhasil disimpan\" + \"2 barang baru telah ditambahkan\"",
+      "Redirect ke /master/barang; NBA \"Rp. 100.000\", NBB \"-\""
+    ],
+    "testData": {
+      "items": [
+        {
+          "kodeSku": "AUTOTEST-20261202-NBA",
+          "nilaiBarang": 100000
+        },
+        {
+          "kodeSku": "AUTOTEST-20261202-NBB",
+          "nilaiBarang": null
+        }
+      ]
+    },
+    "notes": "Diverifikasi live 2026-12-02. Data ini dipakai TC-P-003/004/012/013/014/015 dan skenario Buat Order. Cleanup: hapus semua barang AUTOTEST-<tanggal>-* yang dibuat skenario ini lewat Hapus data (jangan hapus data lain)."
+  },
+  {
+    "id": "TC-P-011",
+    "category": "positive",
+    "priority": "high",
+    "title": "Nilai Barang opsional: barang tanpa nilai tersimpan dan payload nilaiBarang null",
+    "requirements": [
+      "REQ-010",
+      "REQ-014"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Kode SKU AUTOTEST-20261202-NBB belum ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU baris 1",
+        "selectorHint": "#kodeSku-N (N=indeks baris) | value=AUTOTEST-20261202-NBB"
+      },
+      {
+        "action": "fill",
+        "target": "Nama Barang baris 1",
+        "selectorHint": "#name-N | value=AUTOTEST-20261202-20261202 Barang Tanpa Nilai"
+      },
+      {
+        "action": "select",
+        "target": "Kemasan baris 1",
+        "selectorHint": "dropdown \"Pilih Kemasan\" -> opsi \"Kardus\" | value=Kardus"
+      },
+      {
+        "action": "fill",
+        "target": "Berat (Kg) baris 1",
+        "selectorHint": "#beratKg-N | value=10"
+      },
+      {
+        "action": "fill",
+        "target": "Panjang (cm)",
+        "selectorHint": "#panjangCm-N | value=50"
+      },
+      {
+        "action": "fill",
+        "target": "Lebar (cm)",
+        "selectorHint": "#lebarCm-N | value=40"
+      },
+      {
+        "action": "fill",
+        "target": "Tinggi (cm)",
+        "selectorHint": "#tinggiCm-N | value=30"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Tidak ada pesan error pada Nilai Barang",
+      "POST /api/barangs 201 dengan nilaiBarang null",
+      "Daftar menampilkan \"-\" pada Nilai Barang"
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBB"
+    },
+    "notes": "Cleanup: hapus semua barang AUTOTEST-<tanggal>-* yang dibuat skenario ini lewat Hapus data (jangan hapus data lain)."
+  },
+  {
+    "id": "TC-P-012",
+    "category": "positive",
+    "priority": "medium",
+    "title": "Tombol Tambah Baris Input menambah satu baris input",
+    "requirements": [
+      "REQ-008"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "click",
+        "target": "Tambah Baris Input",
+        "selectorHint": "role=button name=\"Tambah Baris Input\""
+      }
+    ],
+    "expected": [
+      "Muncul baris input kedua dengan field Kode SKU, Nama Barang, Kemasan, Berat, Panjang, Lebar, Tinggi, Kubikasi, Nilai Barang (Rp)"
+    ],
+    "testData": {},
+    "notes": "Tidak menyimpan data. Jumlah baris maksimum dan tombol hapus baris tidak diverifikasi."
+  },
+  {
+    "id": "TC-P-013",
+    "category": "positive",
+    "priority": "high",
+    "title": "Kubikasi terhitung otomatis dari Panjang x Lebar x Tinggi",
+    "requirements": [
+      "REQ-012"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Panjang",
+        "selectorHint": "#panjangCm-N = 50"
+      },
+      {
+        "action": "fill",
+        "target": "Lebar",
+        "selectorHint": "#lebarCm-N = 40"
+      },
+      {
+        "action": "fill",
+        "target": "Tinggi",
+        "selectorHint": "#tinggiCm-N = 30"
+      }
+    ],
+    "expected": [
+      "Field Kubikasi (m³) menampilkan 0,06",
+      "Field Kubikasi read-only"
+    ],
+    "testData": {
+      "panjang": 50,
+      "lebar": 40,
+      "tinggi": 30
+    },
+    "notes": "Tidak menyimpan data."
+  },
+  {
+    "id": "TC-P-014",
+    "category": "positive",
+    "priority": "medium",
+    "title": "Halaman Tambah Barang memiliki tombol Import Data, Batal, Simpan",
+    "requirements": [
+      "REQ-008"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      }
+    ],
+    "expected": [
+      "Tombol \"Import Data\", \"Batal\", dan \"Simpan\" tampil"
+    ],
+    "testData": {},
+    "notes": "Isi/format Import Data tidak diverifikasi (lihat TC-E-011)."
+  },
+  {
+    "id": "TC-P-015",
+    "category": "positive",
+    "priority": "medium",
+    "title": "Batal pada form Tambah Barang tidak menyimpan data",
+    "requirements": [
+      "REQ-015"
+    ],
+    "screens": [
+      "MB-03",
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU",
+        "selectorHint": "#kodeSku-N = AUTOTEST-20261202-BATAL"
+      },
+      {
+        "action": "click",
+        "target": "Batal",
+        "selectorHint": "role=button name=\"Batal\""
+      }
+    ],
+    "expected": [
+      "Kembali ke daftar Master Barang (diasumsikan /master/barang)",
+      "Barang AUTOTEST-20261202-BATAL tidak ada di daftar (tidak ada POST /api/barangs)"
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-BATAL"
+    },
+    "notes": "Tujuan redirect Batal tidak dirinci di ground truth (asumsi A-05); yang dipastikan hanya data tidak tersimpan."
+  },
+  {
+    "id": "TC-P-016",
+    "category": "positive",
+    "priority": "high",
+    "title": "Hapus data menampilkan dialog konfirmasi",
+    "requirements": [
+      "REQ-016"
+    ],
+    "screens": [
+      "MB-01",
+      "MB-04"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "fill",
+        "target": "Filter Kode SKU",
+        "selectorHint": "Filter > \"Masukkan Kode SKU\" = AUTOTEST-20261202-NBB"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      },
+      {
+        "action": "click",
+        "target": "Hapus data",
+        "selectorHint": "button \"Hapus data\" pada baris"
+      }
+    ],
+    "expected": [
+      "Dialog \"Hapus data?\" dengan teks \"Data yang telah dihapus tidak dapat dikembalikan\"",
+      "Tombol \"Batal\" dan \"Hapus\" tampil"
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBB"
+    },
+    "notes": ""
+  },
+  {
+    "id": "TC-P-017",
+    "category": "positive",
+    "priority": "high",
+    "title": "Hapus barang menghapus permanen dari daftar",
+    "requirements": [
+      "REQ-016",
+      "REQ-017"
+    ],
+    "screens": [
+      "MB-01",
+      "MB-04"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB ada (data buatan run ini)"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "fill",
+        "target": "Filter Kode SKU",
+        "selectorHint": "Filter > \"Masukkan Kode SKU\" = AUTOTEST-20261202-NBB"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      },
+      {
+        "action": "click",
+        "target": "Hapus data",
+        "selectorHint": "button \"Hapus data\""
+      },
+      {
+        "action": "click",
+        "target": "Hapus",
+        "selectorHint": "dialog > role=button name=\"Hapus\""
+      }
+    ],
+    "expected": [
+      "DELETE /api/barangs/{id} 204",
+      "Toast \"Data berhasil dihapus\" + \"Data telah berhasil dihapus dari sistem\"",
+      "Barang hilang permanen dari daftar (bukan sekadar Tidak Aktif)"
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBB"
+    },
+    "notes": "Hanya hapus data AUTOTEST buatan run. Diverifikasi 2026-12-02."
+  },
+  {
+    "id": "TC-P-018",
+    "category": "positive",
+    "priority": "high",
+    "title": "Edit data: isi Nilai Barang pada barang yang semula kosong",
+    "requirements": [
+      "REQ-018"
+    ],
+    "screens": [
+      "MB-05",
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB (tanpa nilai) ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "fill",
+        "target": "Filter Kode SKU",
+        "selectorHint": "Filter > Kode SKU = AUTOTEST-20261202-NBB"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      },
+      {
+        "action": "click",
+        "target": "Edit data",
+        "selectorHint": "button \"Edit data\" pada baris"
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp)",
+        "selectorHint": "#nilaiBarang-N = 250000"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Perubahan tersimpan; daftar menampilkan \"Rp. 250.000\""
+    ],
+    "testData": {
+      "nilaiBarang": 250000
+    },
+    "notes": "Form edit memuat Nilai Barang: diverifikasi 2026-11-20 tanpa detail; selector Simpan di Edit, toast, dan tampilan angka tidak dirinci ground truth (A-06). Cleanup: hapus semua barang AUTOTEST-<tanggal>-* yang dibuat skenario ini lewat Hapus data (jangan hapus data lain)."
+  },
+  {
+    "id": "TC-P-019",
+    "category": "positive",
+    "priority": "high",
+    "title": "Edit data: mengosongkan Nilai Barang mengirim nilaiBarang null",
+    "requirements": [
+      "REQ-018"
+    ],
+    "screens": [
+      "MB-05",
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBA (nilai 100000) ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "fill",
+        "target": "Filter Kode SKU",
+        "selectorHint": "Filter > Kode SKU = AUTOTEST-20261202-NBA"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      },
+      {
+        "action": "click",
+        "target": "Edit data",
+        "selectorHint": "button \"Edit data\""
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp)",
+        "selectorHint": "#nilaiBarang-N = (kosong)"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "PATCH /api/barangs/{id} dengan nilaiBarang null berhasil",
+      "Kolom Nilai Barang barang tersebut menjadi \"-\""
+    ],
+    "testData": {},
+    "notes": "Perilaku PATCH nilaiBarang null diverifikasi 2026-11-20 (tidak diulang 2026-12-02)."
+  },
+  {
+    "id": "TC-P-020",
+    "category": "positive",
+    "priority": "high",
+    "title": "Dampak Buat Order: nilai master tampil teks = master x Jumlah (FTL)",
+    "requirements": [
+      "REQ-019"
+    ],
+    "screens": [
+      "MB-06"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBA (nilai master 100000) ada",
+      "Wizard Buat Order FTL di Step 2, barang NBA dipilih via Pilih Barang, \"Tambahkan Asuransi\" dicentang"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Buat Order",
+        "selectorHint": "/order/buat"
+      },
+      {
+        "action": "fill",
+        "target": "Jumlah NBA",
+        "selectorHint": "kolom Jumlah baris NBA = 3"
+      }
+    ],
+    "expected": [
+      "Nilai Barang NBA tampil sebagai teks \"Rp 300.000\" (100.000 x 3), bukan input",
+      "Mengosongkan Jumlah mengembalikan teks \"Rp 100.000\" (nilai per koli)"
+    ],
+    "testData": {
+      "jumlah": 3
+    },
+    "notes": "Diverifikasi FTL 2026-12-02; FCL/LTL/LCL berdasar pengamatan 2026-11-20/23. Detail lengkap di dokumen oms012-015. Order uji harus dibatalkan setelahnya (butuh izin eksplisit, agent-guide)."
+  },
+  {
+    "id": "TC-P-021",
+    "category": "positive",
+    "priority": "high",
+    "title": "Dampak Buat Order: barang tanpa nilai master wajib input manual kumulatif",
+    "requirements": [
+      "REQ-020"
+    ],
+    "screens": [
+      "MB-06"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB (tanpa nilai master) ada",
+      "Wizard Buat Order FTL Step 2, NBB dipilih, \"Tambahkan Asuransi\" dicentang"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Buat Order",
+        "selectorHint": "/order/buat"
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang NBB",
+        "selectorHint": "textbox \"Nilai Barang <SKU>\" = 500000"
+      },
+      {
+        "action": "fill",
+        "target": "Jumlah NBB",
+        "selectorHint": "kolom Jumlah = 2 lalu 5"
+      }
+    ],
+    "expected": [
+      "Textbox \"Nilai Barang <SKU>\" tampil kosong saat asuransi dicentang",
+      "Nilai manual kumulatif: mengubah Jumlah 2 ke 5 tidak mengubah 500.000",
+      "Nilai manual tidak disimpan ke Master Barang (kolom Nilai Barang master tetap \"-\")"
+    ],
+    "testData": {
+      "nilaiManual": 500000
+    },
+    "notes": "Diverifikasi FTL 2026-12-02. Tidak tersimpan ke master: aturan bisnis user; periksa daftar Master Barang setelahnya."
+  },
+  {
+    "id": "TC-N-001",
+    "category": "negative",
+    "priority": "high",
+    "title": "Simpan form kosong menampilkan 7 pesan required",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan inline: \"Kode SKU harus diisi\", \"Nama Barang harus diisi\", \"Kemasan harus dipilih\", \"Berat harus diisi\", \"Panjang harus diisi\", \"Lebar harus diisi\", \"Tinggi harus diisi\"",
+      "Tidak ada pesan untuk Nilai Barang",
+      "Tidak ada POST /api/barangs; tetap di halaman"
+    ],
+    "testData": {},
+    "notes": "Diverifikasi 2026-12-02."
+  },
+  {
+    "id": "TC-N-002",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Hanya field Kode SKU dikosongkan: muncul pesan \"Kode SKU harus diisi\"",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Seluruh field wajib kecuali Kode SKU",
+        "selectorHint": "#kodeSku-N, #name-N, Pilih Kemasan, #beratKg-N, #panjangCm-N, #lebarCm-N, #tinggiCm-N"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan \"Kode SKU harus diisi\" tampil pada field Kode SKU",
+      "Tidak ada POST /api/barangs"
+    ],
+    "testData": {
+      "fieldKosong": "Kode SKU"
+    },
+    "notes": "Pesan per field dari ground truth (pengamatan Simpan kosong semua field); isolasi satu field belum diamati terpisah, expected diturunkan (A-04)."
+  },
+  {
+    "id": "TC-N-003",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Hanya field Nama Barang dikosongkan: muncul pesan \"Nama Barang harus diisi\"",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Seluruh field wajib kecuali Nama Barang",
+        "selectorHint": "#kodeSku-N, #name-N, Pilih Kemasan, #beratKg-N, #panjangCm-N, #lebarCm-N, #tinggiCm-N"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan \"Nama Barang harus diisi\" tampil pada field Nama Barang",
+      "Tidak ada POST /api/barangs"
+    ],
+    "testData": {
+      "fieldKosong": "Nama Barang"
+    },
+    "notes": "Pesan per field dari ground truth (pengamatan Simpan kosong semua field); isolasi satu field belum diamati terpisah, expected diturunkan (A-04)."
+  },
+  {
+    "id": "TC-N-004",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Hanya field Kemasan dikosongkan: muncul pesan \"Kemasan harus dipilih\"",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Seluruh field wajib kecuali Kemasan",
+        "selectorHint": "#kodeSku-N, #name-N, Pilih Kemasan, #beratKg-N, #panjangCm-N, #lebarCm-N, #tinggiCm-N"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan \"Kemasan harus dipilih\" tampil pada field Kemasan",
+      "Tidak ada POST /api/barangs"
+    ],
+    "testData": {
+      "fieldKosong": "Kemasan"
+    },
+    "notes": "Pesan per field dari ground truth (pengamatan Simpan kosong semua field); isolasi satu field belum diamati terpisah, expected diturunkan (A-04)."
+  },
+  {
+    "id": "TC-N-005",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Hanya field Berat dikosongkan: muncul pesan \"Berat harus diisi\"",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Seluruh field wajib kecuali Berat",
+        "selectorHint": "#kodeSku-N, #name-N, Pilih Kemasan, #beratKg-N, #panjangCm-N, #lebarCm-N, #tinggiCm-N"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan \"Berat harus diisi\" tampil pada field Berat",
+      "Tidak ada POST /api/barangs"
+    ],
+    "testData": {
+      "fieldKosong": "Berat"
+    },
+    "notes": "Pesan per field dari ground truth (pengamatan Simpan kosong semua field); isolasi satu field belum diamati terpisah, expected diturunkan (A-04)."
+  },
+  {
+    "id": "TC-N-006",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Hanya field Panjang dikosongkan: muncul pesan \"Panjang harus diisi\"",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Seluruh field wajib kecuali Panjang",
+        "selectorHint": "#kodeSku-N, #name-N, Pilih Kemasan, #beratKg-N, #panjangCm-N, #lebarCm-N, #tinggiCm-N"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan \"Panjang harus diisi\" tampil pada field Panjang",
+      "Tidak ada POST /api/barangs"
+    ],
+    "testData": {
+      "fieldKosong": "Panjang"
+    },
+    "notes": "Pesan per field dari ground truth (pengamatan Simpan kosong semua field); isolasi satu field belum diamati terpisah, expected diturunkan (A-04)."
+  },
+  {
+    "id": "TC-N-007",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Hanya field Lebar dikosongkan: muncul pesan \"Lebar harus diisi\"",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Seluruh field wajib kecuali Lebar",
+        "selectorHint": "#kodeSku-N, #name-N, Pilih Kemasan, #beratKg-N, #panjangCm-N, #lebarCm-N, #tinggiCm-N"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan \"Lebar harus diisi\" tampil pada field Lebar",
+      "Tidak ada POST /api/barangs"
+    ],
+    "testData": {
+      "fieldKosong": "Lebar"
+    },
+    "notes": "Pesan per field dari ground truth (pengamatan Simpan kosong semua field); isolasi satu field belum diamati terpisah, expected diturunkan (A-04)."
+  },
+  {
+    "id": "TC-N-008",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Hanya field Tinggi dikosongkan: muncul pesan \"Tinggi harus diisi\"",
+    "requirements": [
+      "REQ-009"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Seluruh field wajib kecuali Tinggi",
+        "selectorHint": "#kodeSku-N, #name-N, Pilih Kemasan, #beratKg-N, #panjangCm-N, #lebarCm-N, #tinggiCm-N"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Pesan \"Tinggi harus diisi\" tampil pada field Tinggi",
+      "Tidak ada POST /api/barangs"
+    ],
+    "testData": {
+      "fieldKosong": "Tinggi"
+    },
+    "notes": "Pesan per field dari ground truth (pengamatan Simpan kosong semua field); isolasi satu field belum diamati terpisah, expected diturunkan (A-04)."
+  },
+  {
+    "id": "TC-N-009",
+    "category": "negative",
+    "priority": "high",
+    "title": "Kode SKU duplikat ditolak dengan pesan \"Kode SKU sudah ada\"",
+    "requirements": [
+      "REQ-013"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBA sudah ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU baris 1",
+        "selectorHint": "#kodeSku-N (N=indeks baris) | value=AUTOTEST-20261202-NBA"
+      },
+      {
+        "action": "fill",
+        "target": "Nama Barang baris 1",
+        "selectorHint": "#name-N | value=AUTOTEST-20261202-20261202 Duplikat"
+      },
+      {
+        "action": "select",
+        "target": "Kemasan baris 1",
+        "selectorHint": "dropdown \"Pilih Kemasan\" -> opsi \"Kardus\" | value=Kardus"
+      },
+      {
+        "action": "fill",
+        "target": "Berat (Kg) baris 1",
+        "selectorHint": "#beratKg-N | value=10"
+      },
+      {
+        "action": "fill",
+        "target": "Panjang (cm)",
+        "selectorHint": "#panjangCm-N | value=50"
+      },
+      {
+        "action": "fill",
+        "target": "Lebar (cm)",
+        "selectorHint": "#lebarCm-N | value=40"
+      },
+      {
+        "action": "fill",
+        "target": "Tinggi (cm)",
+        "selectorHint": "#tinggiCm-N | value=30"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "POST /api/barangs 409",
+      "Pesan inline \"Kode SKU sudah ada\" pada field Kode SKU",
+      "Tetap di halaman Tambah Barang (tanpa redirect)"
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBA"
+    },
+    "notes": "Diverifikasi 2026-12-02."
+  },
+  {
+    "id": "TC-N-010",
+    "category": "negative",
+    "priority": "medium",
+    "title": "Batal pada dialog Hapus tidak menghapus barang",
+    "requirements": [
+      "REQ-016"
+    ],
+    "screens": [
+      "MB-04",
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "fill",
+        "target": "Filter Kode SKU",
+        "selectorHint": "Filter > Kode SKU = AUTOTEST-20261202-NBB"
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      },
+      {
+        "action": "click",
+        "target": "Hapus data",
+        "selectorHint": "button \"Hapus data\""
+      },
+      {
+        "action": "click",
+        "target": "Batal",
+        "selectorHint": "dialog > role=button name=\"Batal\""
+      }
+    ],
+    "expected": [
+      "Dialog tertutup",
+      "Tidak ada DELETE /api/barangs; barang tetap ada di daftar"
+    ],
+    "testData": {
+      "kodeSku": "AUTOTEST-20261202-NBB"
+    },
+    "notes": ""
+  },
+  {
+    "id": "TC-N-011",
+    "category": "negative",
+    "priority": "high",
+    "title": "Dampak Buat Order: Nilai Barang manual kosong menahan Selanjutnya",
+    "requirements": [
+      "REQ-020"
+    ],
+    "screens": [
+      "MB-06"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB (tanpa nilai master) dipilih di Step 2 FTL, asuransi dicentang"
+    ],
+    "steps": [
+      {
+        "action": "click",
+        "target": "Selanjutnya",
+        "selectorHint": "role=button name=\"Selanjutnya\""
+      }
+    ],
+    "expected": [
+      "Tetap di Step 2",
+      "Error inline \"Nilai Barang harus diisi\""
+    ],
+    "testData": {},
+    "notes": "Diverifikasi FTL 2026-12-02."
+  },
+  {
+    "id": "TC-N-012",
+    "category": "negative",
+    "priority": "high",
+    "title": "Dampak Buat Order: Nilai Barang manual 0 ditolak",
+    "requirements": [
+      "REQ-020"
+    ],
+    "screens": [
+      "MB-06"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Barang AUTOTEST-20261202-NBB dipilih di Step 2 FTL, asuransi dicentang"
+    ],
+    "steps": [
+      {
+        "action": "fill",
+        "target": "Nilai Barang NBB",
+        "selectorHint": "textbox \"Nilai Barang <SKU>\" = 0"
+      },
+      {
+        "action": "click",
+        "target": "Selanjutnya",
+        "selectorHint": "role=button name=\"Selanjutnya\""
+      }
+    ],
+    "expected": [
+      "Tetap di Step 2 dengan error \"Nilai Barang harus diisi\" (0 ditolak di Buat Order, walau 0 diterima di Master)"
+    ],
+    "testData": {},
+    "notes": "Diverifikasi FTL 2026-12-02."
+  },
+  {
+    "id": "TC-E-001",
+    "category": "edge",
+    "priority": "medium",
+    "title": "Sanitasi Nilai Barang: ketikan \"abc\" menjadi (kosong)",
+    "requirements": [
+      "REQ-011"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp)",
+        "selectorHint": "#nilaiBarang-N = abc"
+      }
+    ],
+    "expected": [
+      "Isi field Nilai Barang menjadi (kosong) (hanya digit bulat; tanda minus dan titik dibuang)"
+    ],
+    "testData": {
+      "input": "abc",
+      "hasil": "(kosong)"
+    },
+    "notes": "Diverifikasi 2026-12-02. Tidak menyimpan data."
+  },
+  {
+    "id": "TC-E-002",
+    "category": "edge",
+    "priority": "medium",
+    "title": "Sanitasi Nilai Barang: ketikan \"-500\" menjadi 500",
+    "requirements": [
+      "REQ-011"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp)",
+        "selectorHint": "#nilaiBarang-N = -500"
+      }
+    ],
+    "expected": [
+      "Isi field Nilai Barang menjadi 500 (hanya digit bulat; tanda minus dan titik dibuang)"
+    ],
+    "testData": {
+      "input": "-500",
+      "hasil": "500"
+    },
+    "notes": "Diverifikasi 2026-12-02. Tidak menyimpan data."
+  },
+  {
+    "id": "TC-E-003",
+    "category": "edge",
+    "priority": "medium",
+    "title": "Sanitasi Nilai Barang: ketikan \"12.5\" menjadi 125",
+    "requirements": [
+      "REQ-011"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp)",
+        "selectorHint": "#nilaiBarang-N = 12.5"
+      }
+    ],
+    "expected": [
+      "Isi field Nilai Barang menjadi 125 (hanya digit bulat; tanda minus dan titik dibuang)"
+    ],
+    "testData": {
+      "input": "12.5",
+      "hasil": "125"
+    },
+    "notes": "Diverifikasi 2026-12-02. Tidak menyimpan data."
+  },
+  {
+    "id": "TC-E-004",
+    "category": "edge",
+    "priority": "medium",
+    "title": "Nilai Barang 0 diterima pada Master Barang",
+    "requirements": [
+      "REQ-010",
+      "REQ-011"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Kode SKU AUTOTEST-20261202-ZERO belum ada"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Kode SKU baris 1",
+        "selectorHint": "#kodeSku-N (N=indeks baris) | value=AUTOTEST-20261202-ZERO"
+      },
+      {
+        "action": "fill",
+        "target": "Nama Barang baris 1",
+        "selectorHint": "#name-N | value=AUTOTEST-20261202-20261202 Barang Nol"
+      },
+      {
+        "action": "select",
+        "target": "Kemasan baris 1",
+        "selectorHint": "dropdown \"Pilih Kemasan\" -> opsi \"Kardus\" | value=Kardus"
+      },
+      {
+        "action": "fill",
+        "target": "Berat (Kg) baris 1",
+        "selectorHint": "#beratKg-N | value=10"
+      },
+      {
+        "action": "fill",
+        "target": "Panjang (cm)",
+        "selectorHint": "#panjangCm-N | value=50"
+      },
+      {
+        "action": "fill",
+        "target": "Lebar (cm)",
+        "selectorHint": "#lebarCm-N | value=40"
+      },
+      {
+        "action": "fill",
+        "target": "Tinggi (cm)",
+        "selectorHint": "#tinggiCm-N | value=30"
+      },
+      {
+        "action": "fill",
+        "target": "Nilai Barang (Rp) baris 1",
+        "selectorHint": "#nilaiBarang-N | value=0"
+      },
+      {
+        "action": "click",
+        "target": "Simpan",
+        "selectorHint": "role=button name=\"Simpan\""
+      }
+    ],
+    "expected": [
+      "Nilai \"0\" diterima tanpa error validasi (tidak ada pesan pada Nilai Barang)",
+      "Tampilan kolom Nilai Barang untuk 0 (mis. \"Rp. 0\" atau \"-\") tidak diverifikasi: catat apa adanya"
+    ],
+    "testData": {
+      "nilaiBarang": 0
+    },
+    "notes": "\"0 diterima di master\" dari ground truth; payload dan tampilan daftar belum diamati (A-07). Cleanup: hapus semua barang AUTOTEST-<tanggal>-* yang dibuat skenario ini lewat Hapus data (jangan hapus data lain)."
+  },
+  {
+    "id": "TC-E-005",
+    "category": "edge",
+    "priority": "medium",
+    "title": "Field Kubikasi bersifat read-only",
+    "requirements": [
+      "REQ-012"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "fill",
+        "target": "Kubikasi",
+        "selectorHint": "field Kubikasi (m³) = 9 (coba ketik)"
+      }
+    ],
+    "expected": [
+      "Field Kubikasi tidak dapat diubah manual (read-only)"
+    ],
+    "testData": {},
+    "notes": "Sifat read-only dari ground truth; cara assert (readonly/disabled) menyesuaikan DOM."
+  },
+  {
+    "id": "TC-E-006",
+    "category": "edge",
+    "priority": "medium",
+    "title": "Observasi: Jumlah kosong menampilkan nilai per koli di Buat Order",
+    "requirements": [
+      "REQ-019",
+      "REQ-020"
+    ],
+    "screens": [
+      "MB-06"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Asuransi dicentang di Step 2 FTL; barang NBA (master 100000) dan NBB (tanpa nilai) dipilih; Jumlah kosong"
+    ],
+    "steps": [
+      {
+        "action": "expect",
+        "target": "Nilai Barang NBA",
+        "selectorHint": "teks \"Rp 100.000\""
+      },
+      {
+        "action": "expect",
+        "target": "Nilai Barang NBB",
+        "selectorHint": "textbox \"Nilai Barang <SKU>\" dengan kolom \"Rp\" kosong"
+      }
+    ],
+    "expected": [
+      "Catatan observasi (bukan bug, bukan failed): saat Jumlah kosong, barang bernilai master menampilkan nilai per koli \"Rp 100.000\" dan barang tanpa nilai menampilkan kolom Rp kosong"
+    ],
+    "testData": {},
+    "notes": "Bug nomor 3 pada tiket lama; belum diputuskan user. Skenario dicatat sebagai observasi, jangan ditandai failed."
+  },
+  {
+    "id": "TC-E-007",
+    "category": "edge",
+    "priority": "high",
+    "title": "Dampak Buat Order: nilai manual dipertahankan dan nilai master dihitung ulang saat toggle asuransi",
+    "requirements": [
+      "REQ-019",
+      "REQ-020"
+    ],
+    "screens": [
+      "MB-06"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Step 2 FTL: NBA Jumlah 3 (Rp 300.000), NBB nilai manual 500000"
+    ],
+    "steps": [
+      {
+        "action": "uncheck",
+        "target": "Tambahkan Asuransi",
+        "selectorHint": "role=checkbox name=\"Tambahkan Asuransi\""
+      },
+      {
+        "action": "expect",
+        "target": "Kolom Nilai Barang",
+        "selectorHint": "tidak tampil"
+      },
+      {
+        "action": "check",
+        "target": "Tambahkan Asuransi",
+        "selectorHint": "role=checkbox name=\"Tambahkan Asuransi\""
+      }
+    ],
+    "expected": [
+      "Setelah uncheck kolom Nilai Barang hilang dan validasi wajib hilang",
+      "Setelah check ulang: NBA \"Rp 300.000\" (dihitung ulang) dan NBB tetap 500.000"
+    ],
+    "testData": {},
+    "notes": "Diverifikasi FTL 2026-12-02."
+  },
+  {
+    "id": "TC-E-008",
+    "category": "edge",
+    "priority": "low",
+    "title": "Eksplorasi: tombol Reset pada Panel Filter",
+    "requirements": [
+      "REQ-007"
+    ],
+    "screens": [
+      "MB-02"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging",
+      "Filter Kode SKU sudah diterapkan"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Filter",
+        "selectorHint": "role=button name=\"Filter\""
+      },
+      {
+        "action": "click",
+        "target": "Reset",
+        "selectorHint": "role=button name=\"Reset\""
+      }
+    ],
+    "expected": [
+      "Tidak error; catat apakah field filter dikosongkan dan daftar kembali ke default"
+    ],
+    "testData": {},
+    "notes": "Perilaku Reset TIDAK diverifikasi (hanya keberadaan tombol). Skenario eksplorasi, expected longgar."
+  },
+  {
+    "id": "TC-E-009",
+    "category": "edge",
+    "priority": "low",
+    "title": "Eksplorasi: filter Nama Barang, Kemasan, Kubikasi, Berat, Status",
+    "requirements": [
+      "REQ-005"
+    ],
+    "screens": [
+      "MB-02"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Filter",
+        "selectorHint": "role=button name=\"Filter\""
+      },
+      {
+        "action": "fill",
+        "target": "Nama Barang",
+        "selectorHint": "placeholder \"Masukkan Nama Barang\""
+      },
+      {
+        "action": "click",
+        "target": "Terapkan",
+        "selectorHint": "role=button name=\"Terapkan\""
+      }
+    ],
+    "expected": [
+      "Tidak error; catat hasil filter per field (pencocokan penuh/sebagian tidak diketahui)"
+    ],
+    "testData": {},
+    "notes": "Hanya filter Kode SKU yang terverifikasi; sisanya eksplorasi."
+  },
+  {
+    "id": "TC-E-010",
+    "category": "edge",
+    "priority": "low",
+    "title": "Eksplorasi: tombol Riwayat",
+    "requirements": [
+      "REQ-021"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Riwayat",
+        "selectorHint": "teks/link \"Riwayat\""
+      }
+    ],
+    "expected": [
+      "Navigasi/panel Riwayat terbuka tanpa error; catat isinya"
+    ],
+    "testData": {},
+    "notes": "Isi Riwayat tidak dieksplorasi (gap). Expected longgar."
+  },
+  {
+    "id": "TC-E-011",
+    "category": "edge",
+    "priority": "low",
+    "title": "Eksplorasi: tombol Import Data",
+    "requirements": [
+      "REQ-022"
+    ],
+    "screens": [
+      "MB-03"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Tambah Barang",
+        "selectorHint": "teks \"Tambah Barang\""
+      },
+      {
+        "action": "click",
+        "target": "Import Data",
+        "selectorHint": "role=button name=\"Import Data\""
+      }
+    ],
+    "expected": [
+      "Modal/aksi impor terbuka tanpa error; catat format yang diminta. Jangan unggah data apa pun"
+    ],
+    "testData": {},
+    "notes": "Isi modal/format impor tidak diverifikasi (gap). Expected longgar; tutup modal setelah observasi."
+  },
+  {
+    "id": "TC-S-001",
+    "category": "stress",
+    "priority": "low",
+    "title": "Daftar dengan ukuran halaman 100 data dirender tanpa error",
+    "requirements": [
+      "REQ-004"
+    ],
+    "screens": [
+      "MB-01"
+    ],
+    "preconditions": [
+      "Login sebagai Admin Utama (akun env.md #1) di staging"
+    ],
+    "steps": [
+      {
+        "action": "navigate",
+        "target": "Master Barang",
+        "selectorHint": "/master/barang"
+      },
+      {
+        "action": "click",
+        "target": "Selector Tampilkan data",
+        "selectorHint": "teks \"Tampilkan 20 data\""
+      },
+      {
+        "action": "click",
+        "target": "Opsi 100",
+        "selectorHint": "teks \"Tampilkan 100 data\""
+      }
+    ],
+    "expected": [
+      "Tabel dirender dengan hingga 100 baris, ringkasan paginasi sesuai, tanpa error"
+    ],
+    "testData": {},
+    "notes": "Smoke beban ringan; read-only."
+  }
+]

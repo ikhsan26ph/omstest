@@ -93,13 +93,15 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     And saya klik button "Selanjutnya"
     Then stepper menampilkan langkah aktif "Vendor dan Harga"
 
-  @positive @REQ-017 @REQ-018 @step2
-  Scenario: OMS013-POS-010 — Step 2: centang Tambahkan Asuransi memunculkan kolom Nilai Barang per kontainer
-    Given saya berada di Step 2 dengan barang pada Kontainer 1 dan Kontainer 2
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-017 @REQ-018 @REQ-051 @REQ-052 @step2
+  Scenario: OMS013-POS-010 — Step 2: centang Tambahkan Asuransi memunculkan kolom Nilai Barang per kontainer (nilai master teks, master kosong input wajib)
+    Given saya berada di Step 2 dengan Kontainer 1 berisi barang bernilai master dan barang tanpa nilai master, serta barang pada Kontainer 2
     When saya mencentang checkbox "Tambahkan Asuransi" pada Kontainer 1
-    Then kolom "Nilai Barang" tampil pada seluruh baris barang Kontainer 1
+    Then kolom "Nilai Barang" tampil pada Kontainer 1
     And kolom "Nilai Barang" tidak tampil pada Kontainer 2
-    When saya mengisi Nilai Barang untuk seluruh baris Kontainer 1
+    And nilai barang bernilai master tampil sebagai teks "Rp 100.000"
+    When saya mengisi textbox Nilai Barang barang tanpa nilai master dengan "365000"
     And saya klik button "Selanjutnya"
     Then stepper menampilkan langkah aktif "Vendor dan Harga"
 
@@ -117,6 +119,7 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then baris "SKU-BKU-001" hilang dari tabel Kontainer 1
     And total kubikasi dan total berat Kontainer 1 terhitung ulang
 
+  # revisi 2026-12-02 (catatan saja, langkah tidak berubah): lihat OMS013-POS-039
   @positive @REQ-024 @step3
   Scenario: OMS013-POS-013 — Step 3: mengisi Vendor, Tanggal Permintaan Muat, dan Harga
     Given saya berada di Step 3 "Vendor dan Harga"
@@ -134,20 +137,24 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     And panel kalkulasi menampilkan "Harga DPP", "PPN (1,1%)", "PPh (2%)", dan "Total Harga"
     And Total Harga terhitung "Rp. 29.730.000"
 
-  @positive @REQ-026 @step3
-  Scenario: OMS013-POS-015 — Step 3: komponen Asuransi ikut terhitung saat ada kontainer diasuransikan
-    Given order memiliki Kontainer 2 yang diasuransikan dengan Total Nilai Barang "Rp1.006.750.000"
-    When saya berada di Step 3 dan mencentang "Gunakan komponen harga"
-    Then baris "Asuransi (0,2%)" tampil pada kalkulasi harga dengan catatan Total Nilai Barang
-    And nilai Asuransi = persentase × Total Nilai Barang ikut dijumlahkan ke Total Harga bersama PPN dan PPh
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-026 @REQ-055 @step3
+  Scenario: OMS013-POS-015 — Step 3: tidak ada baris komponen Asuransi (0,2%) meski ada kontainer diasuransikan
+    Given Kontainer 2 diasuransikan dan saya berada di Step 3
+    When saya mencentang checkbox "Gunakan komponen harga"
+    Then ringkasan harga menampilkan Harga DPP, PPN, PPh, dan Total Harga
+    And ringkasan harga tidak menampilkan baris "Asuransi (0,2%)"
+    And Total Harga sama dengan Harga DPP ditambah PPN dikurangi PPh
 
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
   @positive @REQ-028 @REQ-029 @step4
   Scenario: OMS013-POS-016 — Step 4: review read-only dengan struktur Data Barang OMS dan label Diasuransikan
     Given saya berada di Step 4 "Review" dengan Kontainer 2 diasuransikan
     Then seluruh section Review bersifat read-only
     And section Data Barang menampilkan Kode SKU, Nama Barang, Kemasan, Kubikasi/Dimensi, Berat, dan Jumlah
-    And kolom "Nilai Barang" hanya tampil pada Kontainer 2
+    And kolom "Nilai Barang" hanya tampil pada Kontainer 2 dengan nilai sama seperti Step 2
     And judul Kontainer 2 menampilkan label "Diasuransikan"
+    And ringkasan Vendor dan Harga tidak menampilkan baris "Asuransi (0,2%)"
 
   @positive @REQ-003 @REQ-030 @step4 @visualisasi
   Scenario: OMS013-POS-017 — Step 4: membuka pop up Visualisasi Muatan dari card Data Barang
@@ -304,6 +311,70 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     When saya klik button "Reset"
     Then seluruh filter kembali kosong
 
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-051 @step2
+  Scenario: OMS013-POS-036 — Step 2: nilai master tampil sebagai teks master x Jumlah dan dihitung ulang saat Jumlah berubah
+    Given Kontainer 1 berisi barang bernilai master "Rp 100.000" per koli dan asuransi dicentang
+    When saya mengisi Jumlah barang tersebut dengan "3"
+    Then Nilai Barang tampil sebagai teks "Rp 300.000"
+    When saya mengubah Jumlah menjadi "6"
+    Then Nilai Barang tampil sebagai teks "Rp 600.000"
+    When saya mengosongkan Jumlah
+    Then Nilai Barang tampil "Rp 100.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-052 @step2
+  Scenario: OMS013-POS-037 — Step 2: barang tanpa nilai master memakai input manual wajib bernilai kumulatif (tidak dikali Jumlah)
+    Given Kontainer 1 berisi barang tanpa nilai master dengan Jumlah "2" dan asuransi dicentang
+    When saya mengisi Nilai Barang "500000" lalu klik "Selanjutnya"
+    Then saya berada di Step 3
+    When saya kembali ke Step 2 dan mengubah Jumlah menjadi "5"
+    Then Nilai Barang manual tetap "500.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-053 @step2
+  Scenario: OMS013-POS-038 — Step 2: toggle asuransi menghitung ulang nilai master dan mempertahankan nilai manual
+    Given Kontainer 1 berisi barang bernilai master Jumlah "3" dan barang tanpa nilai master bernilai manual "500000"
+    When saya menghapus centang lalu mencentang ulang "Tambahkan Asuransi"
+    Then nilai barang bernilai master tampil "Rp 300.000"
+    And nilai manual barang lain tetap "500.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-054 @step3 @step4
+  Scenario: OMS013-POS-039 — Step 3 dan Detail Order: Total Nilai Barang rekap = jumlah seluruh baris barang
+    Given Kontainer 1 berisi barang bernilai master Jumlah "3" dan barang manual "500000" dengan asuransi dicentang
+    When saya klik "Selanjutnya" ke Step 3
+    Then rekap menampilkan Total Nilai Barang "Rp. 800.000"
+    When order disimpan final
+    Then Detail Order menampilkan Total Nilai Barang yang sama
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-055 @step3 @step4
+  Scenario: OMS013-POS-040 — Tidak ada komponen Asuransi (0,2%) pada Harga di Step 3, Step 4, dan Detail Order
+    Given order berisi kontainer diasuransikan
+    Then ringkasan harga Step 3 tidak menampilkan baris "Asuransi (0,2%)"
+    And ringkasan harga Step 4 tidak menampilkan baris "Asuransi (0,2%)"
+    And Detail Order tidak menampilkan baris "Asuransi (0,2%)"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-056 @edit-order
+  Scenario: OMS013-POS-041 — Edit Order: nilai master teks dihitung ulang saat Jumlah berubah dan nilai manual dipertahankan
+    Given order Menunggu Penugasan dengan barang bernilai master Jumlah "3" dan barang manual "500000"
+    When saya membuka Edit Order dan mengubah Jumlah barang bernilai master menjadi "6"
+    Then Nilai Barang tampil teks "Rp 600.000"
+    And Total Nilai Barang rekap menjadi "1.100.000"
+    And nilai manual tetap "500.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @REQ-056 @draft
+  Scenario: OMS013-POS-042 — Lanjutkan Pengisian: nilai master teks dihitung ulang saat Jumlah berubah dan nilai manual dipertahankan
+    Given draft berisi barang bernilai master Jumlah "3" dan barang manual "500000" dengan asuransi
+    When saya memilih "Lanjutkan Pengisian"
+    Then nilai master tampil teks "Rp 300.000"
+    When saya mengubah Jumlah menjadi "6"
+    Then nilai master tampil "Rp 600.000"
+    And nilai manual tetap "500.000"
+
   # ============================================================
   # NEGATIVE
   # ============================================================
@@ -322,12 +393,12 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     And border field Jumlah berubah menjadi warna error
     And saya tetap berada di Step 2
 
-  @negative @REQ-017 @REQ-022 @step2 @validasi
-  Scenario: OMS013-NEG-003 — Step 2: Nilai Barang kosong saat asuransi aktif menampilkan error
-    Given checkbox "Tambahkan Asuransi" Kontainer 1 dicentang dan Nilai Barang salah satu baris kosong
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @REQ-017 @REQ-022 @REQ-052 @step2 @validasi
+  Scenario: OMS013-NEG-003 — Step 2: Nilai Barang kosong untuk barang tanpa nilai master saat asuransi aktif menampilkan error
+    Given checkbox "Tambahkan Asuransi" Kontainer 1 dicentang dan barang tanpa nilai master memiliki textbox Nilai Barang kosong
     When saya klik button "Selanjutnya"
     Then helper error "Nilai Barang harus diisi" tampil pada baris tersebut
-    And border field Nilai Barang berubah menjadi warna error
     And saya tetap berada di Step 2
 
   @negative @REQ-027 @step3 @validasi
@@ -363,6 +434,7 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     When saya membuka action menu order tersebut
     Then aksi "Batalkan Order" tidak tampil pada menu
 
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
   @negative @REQ-017 @REQ-018 @step2
   Scenario: OMS013-NEG-009 — Menghapus centang Tambahkan Asuransi menyembunyikan kolom Nilai Barang
     Given checkbox "Tambahkan Asuransi" Kontainer 1 dicentang dan kolom Nilai Barang tampil
@@ -416,6 +488,22 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
       | Selesai   |
       | Dibatalkan|
 
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @REQ-056 @edit-order
+  Scenario: OMS013-NEG-016 — Edit Order tidak menampilkan checkbox Tambahkan Asuransi
+    Given order Menunggu Penugasan dengan barang berasuransi
+    When saya membuka Edit Order
+    Then checkbox "Tambahkan Asuransi" tidak tampil
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @REQ-057 @step2 @validasi
+  Scenario: OMS013-NEG-017 — Nilai Barang manual berisi huruf dikosongkan sehingga validasi wajib menahan navigasi
+    Given kontainer berisi barang tanpa nilai master dengan asuransi dicentang
+    When saya mengetik "abc" pada Nilai Barang
+    Then field Nilai Barang kosong
+    When saya klik "Selanjutnya"
+    Then helper error "Nilai Barang harus diisi" tampil
+
   # ============================================================
   # EDGE
   # ============================================================
@@ -453,9 +541,10 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then pesan "Belum ada barang. Klik 'Pilih Barang'" tampil pada Kontainer 1
     And total kubikasi dan total berat Kontainer 1 menjadi "0"
 
-  @edge @REQ-017 @step2 @validasi
-  Scenario: OMS013-EDG-006 — Nilai Barang bernilai 0 saat asuransi aktif dianggap belum diisi
-    Given checkbox "Tambahkan Asuransi" Kontainer 1 dicentang
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @REQ-017 @REQ-052 @step2 @validasi
+  Scenario: OMS013-EDG-006 — Nilai Barang manual bernilai 0 untuk barang tanpa nilai master ditolak
+    Given checkbox "Tambahkan Asuransi" Kontainer 1 dicentang dan kontainer berisi barang tanpa nilai master
     When saya mengisi Nilai Barang "0" lalu klik button "Selanjutnya"
     Then helper error "Nilai Barang harus diisi" tampil
     And saya tetap berada di Step 2
@@ -473,12 +562,13 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then setiap kontainer menampilkan 4 sub-section kombinasi: "Pick Up 1 – Drop Off 1", "Pick Up 1 – Drop Off 2", "Pick Up 2 – Drop Off 1", dan "Pick Up 2 – Drop Off 2"
     And setiap sub-section memiliki Nomor DO, tabel barang, button "Pilih Barang", dan total masing-masing
 
-  @edge @REQ-026 @REQ-029 @step3 @step4
-  Scenario: OMS013-EDG-009 — Asuransi parsial: hanya kontainer terasuransi yang memengaruhi komponen Asuransi
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @REQ-026 @REQ-029 @REQ-055 @step3 @step4
+  Scenario: OMS013-EDG-009 — Asuransi parsial: rekap kontainer terasuransi menampilkan nominal dan tidak ada komponen Asuransi
     Given Kontainer 1 tanpa asuransi dan Kontainer 2 diasuransikan
     When saya berada di Step 3
     Then tabel ringkasan menampilkan "Tanpa Asuransi" untuk Kontainer 1 dan nominal Total Nilai Barang untuk Kontainer 2
-    And komponen Asuransi dihitung hanya dari Total Nilai Barang Kontainer 2
+    And ringkasan harga tidak menampilkan baris "Asuransi (0,2%)"
     When saya lanjut ke Step 4
     Then hanya Kontainer 2 yang berlabel "Diasuransikan"
 
@@ -530,11 +620,29 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then barang "SKU-PPR-001" berlabel "Sudah Ditambahkan" dan tidak dapat dicentang ulang
     And menutup lalu menyimpan modal tidak menghasilkan baris duplikat "SKU-PPR-001"
 
-  @edge @REQ-033 @draft
-  Scenario: OMS013-EDG-016 — Draft menyimpan seluruh isian dan dapat dilanjutkan lintas sesi
-    Given saya mengisi Step 1 dan Step 2 lalu klik "Simpan ke Draf" pada Step 2
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @REQ-033 @REQ-056 @draft
+  Scenario: OMS013-EDG-016 — Draft menyimpan seluruh isian dan Lanjutkan Pengisian menghitung ulang Nilai Barang master
+    Given saya mengisi Step 1 dan Step 2 (barang bernilai master Jumlah 3, asuransi dicentang) lalu klik "Simpan ke Draf" pada Step 2
     When saya logout lalu login kembali dan memilih "Lanjutkan Pengisian" pada order tersebut
     Then wizard terbuka pada Step 2 dengan barang, jumlah, asuransi, dan Nomor DO tetap tersimpan
+    And nilai barang bernilai master tampil sebagai teks "Rp 300.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @REQ-051 @step2 @observasi
+  Scenario: OMS013-EDG-017 — Observasi: Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong
+    Given asuransi dicentang dan Jumlah barang dikosongkan
+    Then nilai barang bernilai master tampil "Rp 100.000" (nilai per koli)
+    And textbox Nilai Barang barang tanpa nilai master kosong
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @REQ-057 @step2
+  Scenario: OMS013-EDG-018 — Sanitasi input Nilai Barang: minus dan titik dibuang
+    Given kontainer berisi barang tanpa nilai master dengan asuransi dicentang
+    When saya mengetik "-500" pada Nilai Barang
+    Then field menampilkan "500"
+    When saya mengetik "12.5"
+    Then field menampilkan "125"
 
   # ============================================================
   # STRESS
@@ -573,12 +681,14 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then tabel tetap responsif dan menampilkan data halaman terakhir dengan benar
     And navigasi "«" kembali ke halaman pertama
 
-  @stress @REQ-026 @step3
-  Scenario: OMS013-STR-006 — Nilai Barang bernominal sangat besar
-    Given seluruh baris Kontainer 1 diasuransikan dengan Nilai Barang "999.999.999.999"
+  # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @stress @REQ-026 @REQ-054 @step3
+  Scenario: OMS013-STR-006 — Nilai Barang manual bernominal sangat besar
+    Given seluruh baris Kontainer 1 diasuransikan dengan Nilai Barang manual "999.999.999.999"
     When saya berada di Step 3 dengan komponen harga aktif
-    Then Total Nilai Barang dan komponen Asuransi terhitung tanpa overflow
+    Then Total Nilai Barang terhitung tanpa overflow
     And format pemisah ribuan tampil konsisten di seluruh ringkasan
+    And ringkasan harga tidak menampilkan baris "Asuransi (0,2%)"
 
   @stress @REQ-021 @step2 @visualisasi
   Scenario: OMS013-STR-007 — Muatan 500% dari kapasitas tetap non-blocking

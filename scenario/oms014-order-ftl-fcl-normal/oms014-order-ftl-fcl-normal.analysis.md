@@ -6,6 +6,8 @@
 
 ## Ringkasan Modul
 
+> **Revisi 2026-12-02 (improvement Nilai Barang):** REQ-014/028 + AC-014.2/4/5/6, AC-028.4, V3/V4, UI Inventory (S-04, S-08, S-10, S-14) direvisi; bagian baru **R6** (REQ-033..REQ-039, AC-033.x..AC-039.x); ASM-038..ASM-041. Sumber: `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md` (diverifikasi FTL 2026-12-02; FCL berdasar pengamatan 2026-11-20/23).
+
 Modul **OMS-014** mencakup proses **pengisian data order** pada **Jenis Order FTL (Full Truck Load)** dan **FCL (Full Container Load)** untuk seluruh **tipe pengiriman: Normal, Multipickup, Multidrop, dan Multipoint**, dalam kondisi **add-on Auto Stuffing DINONAKTIFKAN (toggle OFF)**.
 
 Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **toggle** disediakan agar *flow* order normal (tanpa Auto Stuffing) tetap dapat diuji/dijalankan. Ketika toggle dimatikan:
@@ -13,7 +15,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 - **Step 2 (Data Barang)** menyembunyikan/bypass floating button `Hitung Ulang Armada/Kontainer`, floating button `Visualisasi Terbaru`, panel hitung ulang, dan seluruh logic penempatan/distribusi barang otomatis.
 - **Pengisian barang menjadi 100% manual**: user mengisi kuantitas barang per armada/kontainer, dan pada tipe Multipickup/Multidrop/Multipoint juga per **kombinasi alamat** (Pick Up / Drop Off / Pick Up × Drop Off).
 - **Step 4 (Review)** dan **Detail Order** tidak menampilkan elemen turunan Auto Stuffing (visualisasi muatan 3D, indikator keterisian/persentase Berat & Ruang Terpakai).
-- **Seluruh rule Order FTL & FCL OMS standar tetap berlaku** (wizard 4 step, Master Barang di Step 2, checkbox Tambahkan Asuransi & Nilai Barang, Nomor DO, alert kapasitas informatif, validasi field wajib, No. Perjalanan, Status Order, Hak Edit, Pembatalan, Aksi Daftar Order).
+- **Seluruh rule Order FTL & FCL OMS standar tetap berlaku** (wizard 4 step, Master Barang di Step 2, checkbox Tambahkan Asuransi & Nilai Barang — revisi 2026-12-02: master × Jumlah / manual untuk tanpa master —, Nomor DO, alert kapasitas informatif, validasi field wajib, No. Perjalanan, Status Order, Hak Edit, Pembatalan, Aksi Daftar Order).
 - **Basis komponen tetap sama** antara mode aktif dan nonaktif — perbedaan hanya pada visibilitas elemen dan eksekusi logic.
 
 **Karakter utama modul ini untuk pengujian:** mayoritas requirement bersifat **negatif-visibilitas** (elemen X *tidak boleh* tampil) dan **regresi** (rule standar *tetap* berjalan). Test suite harus menyeimbangkan verifikasi ketiadaan elemen Auto Stuffing dengan verifikasi utuhnya alur order standar.
@@ -115,7 +117,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 |---|---|---|---|
 | **REQ-012** | **Wizard 4 step** tetap berlaku: `01 Data Pengiriman` → `02 Data Barang` → `03 Vendor dan Harga` → `04 Review`. | L9 | high |
 | **REQ-013** | **Master Barang di Step 2** tetap berlaku — modal `Pilih Barang` dengan pencarian kode/nama barang dan pemilihan multi-SKU. | L9 | high |
-| **REQ-014** | **Checkbox "Tambahkan Asuransi"** (per armada/kontainer) tetap berlaku, dan mengaktifkannya memunculkan kolom **`Nilai Barang`** yang wajib diisi. | L9 | high |
+| **REQ-014** | **Checkbox "Tambahkan Asuransi"** (per armada/kontainer) tetap berlaku, dan mengaktifkannya memunculkan kolom **`Nilai Barang`**: nilai dari Master Barang tampil sebagai **teks** (master × Jumlah, REQ-033); hanya barang **tanpa nilai master** yang memakai input manual **wajib** (REQ-034). (revisi 2026-12-02; aturan lama "Nilai Barang diinput manual & wajib per baris" diganti) | L9 | high |
 | **REQ-015** | **Nomor DO** tetap berlaku — dapat diisi per armada/kontainer (dan per kombinasi alamat), mendukung beberapa nomor yang dipisahkan koma. | L9 | medium |
 | **REQ-016** | **Alert kapasitas bersifat informatif** — melebihi kubikasi/berat kapasitas armada menampilkan peringatan namun **tidak memblokir** user melanjutkan ke step berikutnya. | L9 | high |
 | **REQ-017** | **Validasi field wajib** tetap berlaku pada seluruh step; step tidak dapat dilanjutkan bila masih ada field wajib kosong/invalid. | L9 | high |
@@ -144,11 +146,11 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
   - AC-013.6: Barang yang ditambahkan muncul di tabel dengan kolom `Kode SKU/Nama Barang`, `Kemasan`, `Kubikasi/Dimensi`, `Berat`, `Jumlah` (input), dan aksi hapus.
 - **REQ-014**
   - AC-014.1: Checkbox `Tambahkan Asuransi` tersedia di header setiap Armada/Kontainer dengan helper text `Berlaku untuk seluruh barang pada armada ini`.
-  - AC-014.2: Saat dicentang, tabel barang unit tersebut menampilkan kolom tambahan `Nilai Barang` (input mata uang `Rp`).
+  - AC-014.2: Saat dicentang, tabel barang unit tersebut menampilkan kolom tambahan `Nilai Barang`: teks `Rp <master × Jumlah>` untuk barang bernilai master, textbox `Nilai Barang <SKU>` untuk barang tanpa nilai master (revisi 2026-12-02).
   - AC-014.3: Saat tidak dicentang, kolom `Nilai Barang` tidak ditampilkan pada unit tersebut.
-  - AC-014.4: `Nilai Barang` wajib diisi untuk setiap baris barang pada unit yang diasuransikan; kosong memunculkan pesan `Nilai Barang harus diisi`.
-  - AC-014.5: Status asuransi ter-carry ke Step 3 (`Total Nilai Barang` = nominal untuk unit diasuransikan, `Tanpa Asuransi` untuk unit tidak diasuransikan), ke Step 4, dan ke Detail Order (badge `Diasuransikan` pada unit terkait).
-  - AC-014.6: Komponen biaya `Asuransi (n%)` muncul pada ringkasan harga hanya jika terdapat minimal satu unit diasuransikan.
+  - AC-014.4: `Nilai Barang` manual wajib diisi untuk setiap barang **tanpa nilai master** pada unit yang diasuransikan; kosong atau `0` memunculkan pesan `Nilai Barang harus diisi` (revisi 2026-12-02).
+  - AC-014.5: Status asuransi ter-carry ke Step 3 (`Total Nilai Barang` = jumlah seluruh baris untuk unit diasuransikan, `Tanpa Asuransi` untuk unit tidak diasuransikan), ke Step 4, dan ke Detail Order (badge `Diasuransikan` pada unit terkait) (revisi 2026-12-02).
+  - AC-014.6: **Tidak ada** komponen biaya `Asuransi (n%)` pada ringkasan harga Step 3/Step 4/Detail Order, meski ada unit diasuransikan (revisi 2026-12-02; bug lama tiket 2026-11-23 tidak reproduce lagi — lihat REQ-037).
 - **REQ-015**
   - AC-015.1: Field `Nomor DO` tersedia di setiap Armada/Kontainer (Normal) dan di setiap sub-section alamat (Multipickup/Multidrop/Multipoint).
   - AC-015.2: Helper text `Pisahkan dengan koma untuk menambahkan beberapa nomor` ditampilkan.
@@ -215,7 +217,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 | **REQ-025** | **Step 4 (Review) tidak menampilkan elemen turunan Auto Stuffing** — tidak ada visualisasi muatan maupun indikator keterisian. | L13 | high |
 | **REQ-026** | **Step 4 (Review) menampilkan Data Barang apa adanya** sesuai hasil input manual per armada/kontainer (dan per kombinasi alamat). | L13 | high |
 | **REQ-027** | **Detail Order mengikuti kondisi yang sama** — tidak menampilkan elemen visualisasi/keterisian hasil Auto Stuffing. | L14 | high |
-| **REQ-028** | **Step 3 (Vendor dan Harga)** merekap `Total Berat`, `Total Kubikasi`, dan `Total Nilai Barang` per unit **dari hasil input manual Step 2**, tanpa kalkulasi ulang penempatan. | INF | medium |
+| **REQ-028** | **Step 3 (Vendor dan Harga)** merekap `Total Berat`, `Total Kubikasi`, dan `Total Nilai Barang` per unit **dari hasil Step 2** (Nilai Barang = master × Jumlah atau nilai manual kumulatif; Total = jumlah seluruh baris; REQ-036), tanpa kalkulasi ulang penempatan. (revisi 2026-12-02) | INF | medium |
 
 **Acceptance Criteria**
 
@@ -223,7 +225,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
   - AC-025.1: Section `Data Barang` pada Step 4 **tidak** memuat tombol `Visualisasi Muatan`.
   - AC-025.2: Step 4 tidak memuat progress bar/persentase `Berat Terpakai` maupun `Ruang Terpakai`.
   - AC-025.3: Step 4 tidak memuat kanvas 3D muatan, legenda warna barang, maupun badge `n koli melebihi kapasitas`.
-  - AC-025.4: Section lain pada Step 4 tetap lengkap: `Jenis Pengiriman dan Rute`, `Data Pengirim`, `Data Penerima`, `Data Barang`, `Vendor dan Harga` (termasuk rincian `Harga DPP`, `PPN`, `PPh`, `Asuransi`, `Total Harga`).
+  - AC-025.4: Section lain pada Step 4 tetap lengkap: `Jenis Pengiriman dan Rute`, `Data Pengirim`, `Data Penerima`, `Data Barang`, `Vendor dan Harga` (rincian `Harga DPP`, `PPN`, `PPh`, `Total Harga`; **tanpa** baris `Asuransi` — revisi 2026-12-02).
 - **REQ-026**
   - AC-026.1: Untuk setiap Armada/Kontainer, Step 4 menampilkan `Nomor DO` dan tabel barang berisi persis SKU + `Jumlah` yang diinput user di Step 2.
   - AC-026.2: Tidak ada baris barang tambahan, penggabungan baris, maupun perubahan `Jumlah` dibanding input Step 2.
@@ -239,7 +241,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
   - AC-028.1: Tabel rekap Step 3 menampilkan baris per `Armada n` / `Kontainer n` dengan `Total Berat`, `Total Kubikasi`, `Total Nilai Barang`.
   - AC-028.2: `Total Berat` unit = Σ(berat satuan × Jumlah) seluruh baris barang pada unit tersebut (termasuk seluruh sub-section alamat bila multi-alamat).
   - AC-028.3: `Total Kubikasi` unit = Σ(kubikasi satuan × Jumlah) seluruh baris barang pada unit tersebut.
-  - AC-028.4: `Total Nilai Barang` menampilkan nominal untuk unit diasuransikan dan `Tanpa Asuransi` untuk unit lainnya.
+  - AC-028.4: `Total Nilai Barang` menampilkan jumlah seluruh baris untuk unit diasuransikan (mis. 300.000 + 500.000 = Rp. 800.000) dan `Tanpa Asuransi` untuk unit lainnya (revisi 2026-12-02).
   - AC-028.5: Nilai rekap ikut berubah bila user kembali ke Step 2 dan mengubah `Jumlah`.
 
 ---
@@ -280,6 +282,42 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 
 ---
 
+### R6. Improvement Nilai Barang (baru 2026-12-02)
+
+> Aturan bisnis user (2026-11-20): Nilai Barang di Master Barang **opsional dan per koli**; di Buat Order Step 2 (asuransi dicentang) nilai master tampil sebagai **teks** = master × Jumlah; master kosong → input manual **wajib**, nilai kumulatif (tidak dikali Jumlah) dan tidak disimpan ke master. Nilai Barang = nilai barang yang dikirim (informasi untuk vendor), **bukan premi asuransi**. Bukti: `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md` — diverifikasi FTL 2026-12-02; FCL berdasar pengamatan 2026-11-20/23.
+
+| ID | Requirement | Sumber | Prioritas |
+|---|---|---|---|
+| **REQ-033** | Barang bernilai master menampilkan **teks** nilai = master × Jumlah (mis. Rp 100.000 × 3 = `Rp 300.000`), dihitung ulang tiap Jumlah berubah; Jumlah dikosongkan → kembali nilai per koli (`Rp 100.000`) — observasi, bukan bug (ASM-039). | GT §B | high |
+| **REQ-034** | Barang **tanpa nilai master**: textbox `Nilai Barang <SKU>` **wajib**; kosong atau 0 → `Nilai Barang harus diisi`, tetap di Step 2; nilai manual **kumulatif** (Jumlah 2→5 tetap 500.000) dan tidak disimpan ke Master Barang. | GT §B | high |
+| **REQ-035** | Toggle `Tambahkan Asuransi`: uncheck → kolom Nilai Barang + validasi wajib hilang; check ulang → nilai master dihitung ulang dan nilai manual **dipertahankan** (tidak perlu isi ulang). | GT §B | high |
+| **REQ-036** | Rekap Step 3 / Detail Order: `Total Nilai Barang` per unit = jumlah seluruh baris (300.000 + 500.000 = `Rp. 800.000`). | GT §B | high |
+| **REQ-037** | **Tidak ada** komponen/input `Asuransi (0,2%)` maupun catatan `(Total Nilai Barang = ...)` pada Harga di Step 3, Step 4, dan Detail Order (bug lama tiket 2026-11-23 tidak reproduce lagi). | GT §B/§C | high |
+| **REQ-038** | **Edit Order** dan **Lanjutkan Pengisian** menghitung ulang nilai master (teks; Jumlah 3→6 → `Rp 600.000`, rekap 800.000 → 1.100.000) dan mempertahankan nilai manual. Edit Order **tanpa** checkbox `Tambahkan Asuransi` (sesuai MATRIKS Edit Order). Order Kembali **tidak diverifikasi** (gap). | GT §C | high |
+| **REQ-039** | Input Nilai Barang hanya angka bulat: `abc` → kosong; `-500` → `500`; `12.5` → `125`. Terverifikasi di form Master Barang; di Buat Order diasumsikan sama (ASM-040). | GT §A | medium |
+
+**Acceptance Criteria**
+
+- **REQ-033**
+  - AC-033.1: Asuransi dicentang, Jumlah 3, master Rp 100.000 → teks `Rp 300.000` (bukan textbox).
+  - AC-033.2: Mengubah Jumlah 3→6 → `Rp 600.000`; mengosongkan Jumlah → `Rp 100.000`.
+- **REQ-034**
+  - AC-034.1: Barang tanpa master → textbox kosong; `Selanjutnya` → `Nilai Barang harus diisi`.
+  - AC-034.2: Isi `0` → tetap error; isi `500000` → lolos.
+  - AC-034.3: Ubah Jumlah 2→5 → nilai tetap `500.000`.
+- **REQ-035**
+  - AC-035.1: Uncheck → kolom hilang, tanpa error; check ulang → `Rp 300.000` dan manual `500.000`.
+- **REQ-036**
+  - AC-036.1: Rekap Step 3 `Total Nilai Barang` = `Rp. 800.000`; Detail Order menampilkan nilai yang sama.
+- **REQ-037**
+  - AC-037.1: Step 3/Step 4/Detail Order tidak memuat teks `Asuransi (`.
+- **REQ-038**
+  - AC-038.1: Edit Order Jumlah 3→6 → `Rp 600.000`, rekap 1.100.000, manual `500.000`.
+  - AC-038.2: Lanjutkan Pengisian: master teks, hitung ulang saat Jumlah berubah, manual dipertahankan.
+  - AC-038.3: Edit Order tidak memiliki checkbox `Tambahkan Asuransi`.
+- **REQ-039**
+  - AC-039.1: `abc` → kosong; `-500` → `500`; `12.5` → `125`.
+
 ### Ringkasan Traceability
 
 | Baris spec | REQ terkait |
@@ -296,6 +334,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 | L18 (toggle) | REQ-003 |
 | L19 (perilaku toggle off + basis komponen) | REQ-004, REQ-005 |
 | Inferensi | REQ-024, REQ-028 |
+| Improvement Nilai Barang (2026-12-02) | REQ-014, REQ-028, REQ-033 s.d. REQ-039 |
 
 ---
 
@@ -341,11 +380,11 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 | Field / Elemen | Wajib | Tipe/Format | Aturan |
 |---|---|---|---|
 | `Data Unit` (Jenis & Jumlah Armada/Kontainer) | — | Read-only | Informatif dari Step 1. Tanpa mekanisme hitung ulang (REQ-023). |
-| `Tambahkan Asuransi` | Tidak | Checkbox per unit | Default tidak tercentang. Bila dicentang → kolom `Nilai Barang` muncul dan menjadi wajib. |
+| `Tambahkan Asuransi` | Tidak | Checkbox per unit | Default tidak tercentang. Bila dicentang → kolom `Nilai Barang` muncul (master = teks, tanpa master = input wajib). (revisi 2026-12-02) |
 | `Nomor DO` | Tidak | Text/tag input | Multi-nilai dipisahkan koma → dirender sebagai chip. Opsional; kosong ditampilkan `-`. |
 | Baris barang (via `Pilih Barang`) | Ya (minimal 1 per order) | Modal Master Barang | Barang dipilih dari master; tidak bisa input SKU bebas. Duplikat SKU dalam satu unit dicegah (ditandai `Sudah Ditambahkan`). |
 | `Jumlah` (per baris barang) | Ya | Integer > 0 | Kosong/`0` → pesan `Jumlah harus diisi`. Hanya angka bulat positif. |
-| `Nilai Barang` (per baris barang) | Ya bila unit diasuransikan | Currency (Rp) | Kosong/`0` saat asuransi aktif → pesan `Nilai Barang harus diisi`. Tidak boleh negatif. |
+| `Nilai Barang` (per baris barang) (revisi 2026-12-02) | Ya hanya untuk barang tanpa nilai master bila unit diasuransikan | Teks (master × Jumlah) / Currency (Rp) integer | Barang bernilai master: teks, hanya baca. Tanpa master: kosong/`0` saat asuransi aktif → pesan `Nilai Barang harus diisi`; manual kumulatif (tidak dikali Jumlah). Hanya angka bulat (huruf/minus/titik dibuang). |
 | `Total Kubikasi` | — | Kalkulasi | `Σ(kubikasi satuan × Jumlah)` per unit, ditampilkan `<terpakai> / <kapasitas> m³`. |
 | `Total Berat` | — | Kalkulasi | `Σ(berat satuan × Jumlah)` per unit, ditampilkan `<terpakai> / <kapasitas> kg`. |
 | Alert kapasitas | — | Badge informatif | `Kubikasi melebihi kapasitas armada` bila kubikasi > kapasitas; `Berat melebihi kapasitas armada` bila berat > kapasitas. **Tidak memblokir** (REQ-016). |
@@ -359,12 +398,12 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 | `Tanggal Permintaan Muat` | Ya (*) | Datetime `DD/MM/YYYY hh:mm` | Format wajib sesuai mask. Tanggal tidak boleh di masa lalu (asumsi). |
 | `Waktu Perjalanan` | Ya (*) | Integer, satuan `Jam` | Minimal `1` jam. Bila rute belum ada di master, muncul info: `Rute belum ada di Master Waktu Perjalanan. Isi waktu perjalanan, nilainya akan otomatis tersimpan sebagai data master baru.` |
 | `Harga` | Ya (*) | Currency (Rp) | Nilai > 0. Helper `Mencakup seluruh biaya armada pada order ini`. |
-| `Gunakan komponen harga` | Tidak | Checkbox | Bila dicentang → menampilkan input `PPN (%)`, `PPh (%)`, dan `Asuransi (%)` bila ada unit diasuransikan. |
+| `Gunakan komponen harga` | Tidak | Checkbox | Bila dicentang → menampilkan input `PPN (%)` dan `PPh (%)`. Tidak ada input `Asuransi (%)` (revisi 2026-12-02). |
 | `PPN` | Ya bila komponen harga aktif | Persen (desimal) | Range wajar `0`–`100`. Contoh nilai `1,1`. |
 | `PPh` | Ya bila komponen harga aktif | Persen (desimal) | Range wajar `0`–`100`. Contoh nilai `2`. Bersifat pengurang (`- Rp`). |
-| `Asuransi` | Kondisional | Persen (desimal) | Contoh `0,2`. Dasar perhitungan = `Total Nilai Barang`. |
+| `Asuransi` (revisi 2026-12-02: **tidak ada lagi**) | — | — | Komponen/ input persentase Asuransi tidak muncul di Step 3/Step 4/Detail Order. |
 | `Simpan data ke master harga` | Tidak | Checkbox | Opsional. |
-| `Total Harga` | — | Kalkulasi | `Harga DPP + PPN − PPh + Asuransi`. |
+| `Total Harga` | — | Kalkulasi | `Harga DPP + PPN − PPh` (revisi 2026-12-02: tanpa Asuransi). |
 
 ### V5. Aturan Lintas-Step
 
@@ -454,19 +493,19 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 11. **Sistem TIDAK menampilkan** floating button `Hitung Ulang Armada/Kontainer` maupun `Visualisasi Terbaru` (REQ-006, REQ-007).
 12. Sistem merender blok `Armada 1..N` (atau `Kontainer 1..N`), **semuanya kosong** — tidak ada pre-fill hasil distribusi otomatis (REQ-008).
 13. Untuk **setiap** unit, user:
-    a. (Opsional) centang `Tambahkan Asuransi` → kolom `Nilai Barang` muncul.
+    a. (Opsional) centang `Tambahkan Asuransi` → kolom `Nilai Barang` muncul (master = teks master × Jumlah; tanpa master = input manual).
     b. (Opsional) isi `Nomor DO` (beberapa nomor dipisah koma → menjadi chip).
     c. Klik `Pilih Barang` → modal Master Barang terbuka.
     d. Cari via `Cari kode/nama barang`, centang SKU yang diinginkan, klik `Simpan`.
     e. Isi `Jumlah` **manual** per baris barang (REQ-010).
-    f. Isi `Nilai Barang` per baris bila asuransi aktif.
+    f. Isi `Nilai Barang` manual hanya untuk barang tanpa nilai master bila asuransi aktif (revisi 2026-12-02).
 14. Sistem menghitung `Total Kubikasi` dan `Total Berat` per unit dan menampilkan alert kapasitas bila terlampaui — **informatif, tidak memblokir** (REQ-016).
 15. User klik `Selanjutnya`.
 
 **Step 3 — Vendor dan Harga**
 16. Sistem menampilkan ringkasan rute (`Drop Point Asal`, `Drop Point Tujuan`, `Jenis Armada`) dan tabel rekap per unit (`Total Berat`, `Total Kubikasi`, `Total Nilai Barang`) hasil input manual Step 2 (REQ-028).
 17. User memilih `Vendor`, mengisi `Tanggal Permintaan Muat`, `Waktu Perjalanan`, dan `Harga`.
-18. (Opsional) User centang `Gunakan komponen harga` → isi `PPN`, `PPh` (+ `Asuransi` bila relevan); sistem menghitung `Total Harga`.
+18. (Opsional) User centang `Gunakan komponen harga` → isi `PPN`, `PPh`; sistem menghitung `Total Harga` (tanpa komponen Asuransi — revisi 2026-12-02).
 19. User klik `Selanjutnya`.
 
 **Step 4 — Review**
@@ -539,7 +578,7 @@ Perbedaan terhadap F1:
 | Kode | Kondisi | Ekspektasi |
 |---|---|---|
 | **EX-01** | Field wajib Step 1 kosong lalu klik `Selanjutnya` | Navigasi ditahan; pesan validasi inline muncul (REQ-017). |
-| **EX-02** | `Tambahkan Asuransi` dicentang tetapi `Nilai Barang` kosong | Pesan `Nilai Barang harus diisi`; navigasi ditahan (REQ-014, REQ-017). |
+| **EX-02** | `Tambahkan Asuransi` dicentang tetapi barang **tanpa nilai master** memiliki `Nilai Barang` kosong atau 0 (revisi 2026-12-02) | Pesan `Nilai Barang harus diisi`; navigasi ditahan (REQ-014, REQ-017, REQ-034). |
 | **EX-03** | Baris barang ada tetapi `Jumlah` kosong | Pesan `Jumlah harus diisi`; navigasi ditahan (REQ-017). |
 | **EX-04** | Total kubikasi/berat melebihi kapasitas unit | Badge peringatan muncul namun `Selanjutnya` tetap aktif dan order dapat disimpan (REQ-016). |
 | **EX-05** | User menambah barang di Armada 1 | Armada 2..N tetap tidak berubah (REQ-008). |
@@ -735,7 +774,7 @@ Struktur identik dengan Data Pengirim, dengan label: `Drop Point Tujuan`\*, `Pen
 | Sel Kubikasi/Dimensi | Text | `0,018 m³` / `31 × 22 × 26,4 cm` | — |
 | Sel Berat | Text | `12,5 kg` | — |
 | `Jumlah` ✅ | Number input per baris | contoh `200`; kosong ditampilkan `0` | `row.getByRole('spinbutton', { name: 'Jumlah' })` / `getByTestId('qty-input-sku-ppr-001')` |
-| `Nilai Barang` ✅ | Currency input per baris | prefix `Rp`, contoh `1.320.000`; kosong `Rp 0` | `row.getByTestId('nilai-barang-input')` |
+| `Nilai Barang` ✅ (revisi 2026-12-02) | Teks `Rp 100.000` (master × Jumlah) atau textbox "Nilai Barang <SKU>" (tanpa master) | prefix `Rp`; Jumlah kosong → nilai per koli (observasi) | `getByText(/^Rp [\d.]+$/)` / `getByRole('textbox', { name: 'Nilai Barang <SKU>' })` |
 | Hapus baris ✅ | Button (trash merah) | — | `row.getByRole('button', { name: 'Hapus' })` |
 | `Pilih Barang` ✅ | Button (outline + icon) | `Pilih Barang` | `getByTestId('unit-card-1').getByRole('button', { name: 'Pilih Barang' })` |
 | Ringkasan kapasitas ✅ | Text | `Total Kubikasi: 19,2 / 17,86 m³` • `Total Berat: 19.200 / 24.800 kg`; unit kosong `Total Kubikasi: 0 / 17,86 m³` • `Total Berat: 0 / 24.800 kg` | `getByTestId('unit-card-1').getByText(/Total Kubikasi:/)` |
@@ -746,8 +785,8 @@ Struktur identik dengan Data Pengirim, dengan label: `Drop Point Tujuan`\*, `Pen
 | Footer aksi ✅ | Buttons | `Batal`, `Sebelumnya`, `Simpan ke Draf`, `Selanjutnya` | `getByRole('button', { name: 'Sebelumnya' })` |
 
 **State terlihat pada `020.png` / `061.png`:**
-- **Filled + error:** `Armada 1` baris `SKU-PPR-001` → input `Nilai Barang` berbingkai merah + pesan **`Nilai Barang harus diisi`**.
-- **Filled + error:** `Armada 2` baris `SKU-BKU-001` → input `Jumlah` berbingkai merah + pesan **`Jumlah harus diisi`**.
+- **Filled + error (revisi 2026-12-02):** `Armada 1` barang tanpa nilai master → textbox `Nilai Barang <SKU>` kosong/0 → pesan **`Nilai Barang harus diisi`**.
+- **Filled + error (revisi 2026-12-02):** `Armada 1` barang tanpa nilai master → textbox `Nilai Barang <SKU>` kosong/0 → pesan **`Nilai Barang harus diisi`**.
 - **Warning informatif:** `Armada 1` → `Kubikasi melebihi kapasitas armada` (19,2 > 17,86 m³); `Armada 2` → `Berat melebihi kapasitas armada` (25.400 > 24.800 kg). Tombol `Selanjutnya` **tetap enabled** (REQ-016).
 - **Empty:** `Armada 3` → tabel kosong + empty state + `Nomor DO` kosong (`Masukkan Nomor DO`).
 - **Checkbox:** `Armada 1` tercentang (kolom `Nilai Barang` muncul); `Armada 2`/`Armada 3` tidak tercentang (kolom `Nilai Barang` **tidak** dirender).
@@ -836,7 +875,7 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 | `Gunakan komponen harga` ✅ | Checkbox | — | tidak | `getByRole('checkbox', { name: 'Gunakan komponen harga' })` |
 | `PPN` | Number input + `%` | contoh `1,1` | kondisional | `getByLabel('PPN')` |
 | `PPh` | Number input + `%` | contoh `2` | kondisional | `getByLabel('PPh')` |
-| `Asuransi` | Number input + `%` | contoh `0,2` (muncul bila ada unit diasuransikan) | kondisional | `getByLabel('Asuransi')` |
+| `Asuransi` | (revisi 2026-12-02: tidak ada lagi) | — | — | Input persentase Asuransi tidak muncul |
 | `Simpan data ke master harga` | Checkbox | — | tidak | `getByRole('checkbox', { name: 'Simpan data ke master harga' })` |
 | Ringkasan harga ✅ | Definition list | `Harga DPP` `Rp. 30.000.000`; `PPN (1,1%)` `Rp. 330.000`; `PPh (2%)` `- Rp. 600.000`; `Asuransi (0,2%)` `Rp2.013.500` + catatan `(Total Nilai Barang = Rp1.006.750.000)`; `Total Harga` `Rp. 29.730.000` | — | `getByTestId('price-summary')` |
 | Footer ✅ | Buttons | `Batal`, `Sebelumnya`, `Simpan ke Draf`, `Selanjutnya` | — | — |
@@ -1068,3 +1107,7 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 | **ASM-027** | `Waktu Perjalanan` pada FCL | Step 3 FCL Normal (`064.png`) tidak menampilkan field `Waktu Perjalanan`, sementara Detail Order (`067.png`) dan Edit Order (`068.png`) FCL menampilkan `Waktu Perjalanan : 8 Jam`. | Diasumsikan `Waktu Perjalanan` **tetap wajib untuk FTL maupun FCL** dan ketiadaannya pada `064.png` adalah kelalaian desain. Skenario FCL tetap mengisi field ini, dengan fallback *conditional* bila field tidak dirender. | **Sedang.** Berpotensi menimbulkan false-negative pada skenario Step 3 FCL. |
 | **ASM-028** | `Simpan ke Draf` di Step 1 | Tombol `Simpan ke Draf` tidak terlihat pada `018.png`, `059.png`, dan `088.png`, tetapi terlihat pada `019.png` (Step 1 terisi) serta seluruh Step 2/Step 3. | **[REVISI 2026-09-19, FAKTA TERKONFIRMASI live — bukan lagi assumption]** Diverifikasi via `document.querySelectorAll('button')` tepat setelah `page.goto('/order/buat')` tanpa interaksi apa pun (FTL default terpilih, field kosong) → tombol `Simpan ke Draf` sudah `visible:true`; diulang setelah ganti ke kartu LCL → tetap `visible:true`. **Tombol `Simpan ke Draf` unconditionally visible di Step 1 sejak render pertama** — TIDAK bergantung kartu Jenis Order dipilih atau tidak, TIDAK bergantung field terisi atau tidak. Seluruh asumsi sebelumnya (baik "setelah Tipe Pengiriman dipilih" versi lama, maupun "setelah jenis order dipilih & form tampil" versi revisi sebelumnya) **SALAH**, digantikan fakta ini. | — (tuntas, tidak ada risiko tersisa). |
 | **ASM-031 (dituntaskan)** | S-09 Modal rincian alamat multipickup/multidrop (Step 3) | Sebelumnya ditandai "sengaja tidak disentuh, butuh verifikasi live". | **[REVISI 2026-09-19, FAKTA TERKONFIRMASI live untuk Multipickup, inferensi simetri utk Multidrop]** Modal berubah lebih jauh dari sekadar rename label: **judul modal sekarang `Data Pengirim`** (Multipickup, terkonfirmasi) / **`Data Penerima`** (Multidrop, inferensi simetri — belum diuji langsung), BUKAN lagi "Detail Multipickup"/"Detail Multidrop". **Isi modal berformat numbered list** (`1.`, `2.`, dst), tiap card berisi nama Drop Point (bold), nama Pengirim/perusahaan, alamat lengkap (2×), baris `PIC: <nama> (<no WA>)` — BUKAN lagi heading "Pick Up n - <Kota>"/"Drop Off n - <Kota>". Lihat S-09 untuk detail lengkap. | Rendah untuk Multipickup (terkonfirmasi); **Sedang** untuk Multidrop (masih inferensi simetri, belum diuji klik langsung). |
+| **ASM-038** | Aturan Nilai Barang (revisi 2026-12-02) | Aturan lama: Nilai Barang diinput manual & wajib per baris saat asuransi dicentang; formula Asuransi = persentase × Total Nilai Barang masuk Total Harga (ASM-004/ASM-012 terkait). | **Diganti:** nilai master = teks master × Jumlah; tanpa master → input manual wajib kumulatif; tidak ada komponen Asuransi 0,2%. Diverifikasi FTL 2026-12-02; FCL berdasar pengamatan 2026-11-20/23 (skenario FCL: notes sama). | Rendah untuk FTL; Sedang untuk FCL. |
+| **ASM-039** | Observasi Jumlah kosong (bukan bug) | Jumlah kosong menampilkan nilai master per koli (`Rp 100.000`) dan kolom Rp barang tanpa master kosong. | Dicatat sebagai **observasi**, bukan bug/failed; bug nomor 3 tiket lama 2026-11-23, belum diputuskan user (OMS014-EDG-039). | — |
+| **ASM-040** | Sanitasi input di Buat Order | Sanitasi `abc`/`-500`/`12.5` terverifikasi hanya di form Master Barang. | Diasumsikan sama di Buat Order (komponen input serupa); nilai negatif tidak "ditolak" tetapi dinormalkan. | Sedang. |
+| **ASM-041** | Gap verifikasi | Aksi Order Kembali (harus mengambil nilai master terbaru) tidak diverifikasi ulang 2026-12-02; angka Total Nilai Barang di Detail Order FCL belum diamati langsung. | Tanpa skenario pasti. | Sedang. |

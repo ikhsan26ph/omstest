@@ -4,11 +4,11 @@
   "generatedAt": "2026-08-23",
   "sourceSpec": "output/oms014-order-ftl-fcl-normal/oms014-order-ftl-fcl-normal.analysis.md",
   "featureFile": "output/oms014-order-ftl-fcl-normal/oms014-order-ftl-fcl-normal.feature",
-  "totalScenarios": 173,
+  "totalScenarios": 185,
   "countsByCategory": {
-    "positive": 73,
-    "negative": 45,
-    "edge": 37,
+    "positive": 81,
+    "negative": 47,
+    "edge": 39,
     "stress": 18
   },
   "globalPreconditions": [
@@ -1504,11 +1504,13 @@
     },
     {
       "id": "OMS014-POS-021",
-      "title": "Mencentang Tambahkan Asuransi memunculkan kolom Nilai Barang pada unit tersebut",
+      "title": "Mencentang Tambahkan Asuransi memunculkan kolom Nilai Barang pada unit tersebut (nilai master teks, tanpa master input wajib)",
       "category": "positive",
       "priority": "P1",
       "requirements": [
-        "REQ-014"
+        "REQ-014",
+        "REQ-033",
+        "REQ-034"
       ],
       "screens": [
         "step2"
@@ -1517,7 +1519,7 @@
       "shippingType": "normal",
       "preconditions": [
         "Order FTL Normal 2 armada",
-        "Armada 1 sudah memiliki barang SKU-PPR-001"
+        "Armada 1 berisi barang bernilai master (mis. AUTOTEST-20261202-NBA, master Rp 100.000 per koli) dan barang tanpa nilai master (mis. AUTOTEST-20261202-NBB)"
       ],
       "steps": [
         {
@@ -1546,14 +1548,29 @@
           "target": "Kolom Nilai Barang Armada 2",
           "selectorHint": "getByTestId('unit-card-2').getByRole('columnheader', { name: 'Nilai Barang' })",
           "expected": "toHaveCount(0)"
+        },
+        {
+          "step": 5,
+          "action": "assert",
+          "target": "Nilai Barang barang bernilai master",
+          "selectorHint": "getByText('Rp 100.000')",
+          "expected": "tampil sebagai teks (bukan textbox)"
+        },
+        {
+          "step": 6,
+          "action": "assert",
+          "target": "Textbox Nilai Barang barang tanpa nilai master",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "tampil, kosong"
         }
       ],
-      "expectedResult": "Kolom Nilai Barang hanya muncul pada unit yang dicentang asuransinya",
+      "expectedResult": "Kolom Nilai Barang hanya muncul pada unit yang dicentang asuransinya; barang bernilai master tampil teks, hanya barang tanpa nilai master memakai textbox wajib (revisi 2026-12-02)",
       "selectorHints": {
         "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
-        "kolomNilaiBarang": "getByRole('columnheader', { name: 'Nilai Barang' })",
-        "helperAsuransi": "getByText('Berlaku untuk seluruh barang pada armada ini')"
-      }
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Revisi 2026-12-02: sebelumnya Nilai Barang diinput manual untuk semua baris."
     },
     {
       "id": "OMS014-POS-022",
@@ -1622,15 +1639,17 @@
         "reviewDataBarang": "getByTestId('review-data-barang')",
         "detailDataBarang": "getByTestId('detail-data-barang')",
         "badgeDiasuransikan": "getByText('Diasuransikan')"
-      }
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Revisi 2026-12-02 (catatan): \"Nilai Barang terisi\" kini berarti nilai master otomatis atau nilai manual untuk barang tanpa master; rekap Total Nilai Barang = jumlah baris (lihat OMS014-POS-078)."
     },
     {
       "id": "OMS014-POS-023",
-      "title": "Komponen biaya Asuransi muncul pada ringkasan harga hanya bila ada unit diasuransikan",
+      "title": "Komponen biaya Asuransi tidak ada pada ringkasan harga meski ada unit diasuransikan",
       "category": "positive",
       "priority": "P2",
       "requirements": [
-        "REQ-014"
+        "REQ-014",
+        "REQ-037"
       ],
       "screens": [
         "step3"
@@ -1638,8 +1657,7 @@
       "orderType": "FTL",
       "shippingType": "normal",
       "preconditions": [
-        "Order FTL dengan minimal satu unit diasuransikan",
-        "User berada di Step 3"
+        "Order FTL Normal dengan minimal satu unit diasuransikan"
       ],
       "steps": [
         {
@@ -1651,37 +1669,28 @@
         {
           "step": 2,
           "action": "fill",
-          "target": "Field PPN",
-          "selectorHint": "getByLabel('PPN')",
-          "value": "1,1"
+          "target": "PPN",
+          "selectorHint": "getByLabel('PPN')"
         },
         {
           "step": 3,
           "action": "fill",
-          "target": "Field PPh",
-          "selectorHint": "getByLabel('PPh')",
-          "value": "2"
+          "target": "PPh",
+          "selectorHint": "getByLabel('PPh')"
         },
         {
           "step": 4,
-          "action": "fill",
-          "target": "Field Asuransi",
-          "selectorHint": "getByLabel('Asuransi')",
-          "value": "0,2"
+          "action": "assert",
+          "target": "Input / baris Asuransi",
+          "selectorHint": "getByText(/Asuransi \\(/)",
+          "expected": "toHaveCount(0)"
         },
         {
           "step": 5,
           "action": "assert",
-          "target": "Baris Asuransi pada ringkasan harga",
-          "selectorHint": "getByTestId('price-summary')",
-          "expected": "toContainText('Asuransi (0,2%)')"
-        },
-        {
-          "step": 6,
-          "action": "assert",
-          "target": "Baris Total Harga",
-          "selectorHint": "getByTestId('price-summary')",
-          "expected": "toContainText('Total Harga')"
+          "target": "Total Harga",
+          "selectorHint": "getByText('Total Harga')",
+          "expected": "toBeVisible()"
         }
       ],
       "testData": {
@@ -1689,14 +1698,15 @@
         "pph": "2",
         "asuransi": "0,2"
       },
-      "expectedResult": "Ringkasan harga memuat komponen Asuransi (n%) beserta catatan Total Nilai Barang",
+      "expectedResult": "Tidak ada input persentase maupun baris \"Asuransi (0,2%)\" dan catatan \"(Total Nilai Barang = ...)\"; Total Harga = Harga DPP + PPN - PPh (revisi 2026-12-02; bug lama tiket 2026-11-23 tidak reproduce lagi)",
       "selectorHints": {
         "gunakanKomponenHarga": "getByRole('checkbox', { name: 'Gunakan komponen harga' })",
         "ppn": "getByLabel('PPN')",
         "pph": "getByLabel('PPh')",
         "asuransi": "getByLabel('Asuransi')",
         "priceSummary": "getByTestId('price-summary')"
-      }
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Judul lama: \"Komponen biaya Asuransi muncul ... hanya bila ada unit diasuransikan\" (dibalik). Nilai Barang adalah informasi untuk vendor, bukan premi asuransi."
     },
     {
       "id": "OMS014-POS-024",
@@ -2143,7 +2153,7 @@
     },
     {
       "id": "OMS014-POS-032",
-      "title": "Step 3 merekap Total Berat, Total Kubikasi, dan Total Nilai Barang dari input manual Step 2",
+      "title": "Step 3 merekap Total Berat, Total Kubikasi, dan Total Nilai Barang dari hasil Step 2",
       "category": "positive",
       "priority": "P1",
       "requirements": [
@@ -2197,7 +2207,8 @@
       "expectedResult": "Rekap Step 3 murni hasil penjumlahan input manual Step 2",
       "selectorHints": {
         "rekapTable": "getByTestId('unit-recap-table')"
-      }
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Revisi 2026-12-02 (catatan): frasa \"input manual\" pada judul diganti \"hasil Step 2\" karena Nilai Barang kini master x Jumlah atau manual; langkah tidak berubah. Rekap Total Nilai Barang = Σ baris diuji di OMS014-POS-078."
     },
     {
       "id": "OMS014-POS-033",
@@ -4889,6 +4900,467 @@
       }
     },
     {
+      "id": "OMS014-POS-075",
+      "title": "Nilai master tampil sebagai teks master x Jumlah dan dihitung ulang saat Jumlah berubah",
+      "category": "positive",
+      "priority": "P1",
+      "requirements": [
+        "REQ-033"
+      ],
+      "screens": [
+        "step2"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Armada 1 berisi barang bernilai master (mis. AUTOTEST-20261202-NBA, master Rp 100.000 per koli)",
+        "Asuransi Armada 1 dicentang"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "fill",
+          "target": "Jumlah barang bernilai master",
+          "selectorHint": "getByRole('textbox', { name: 'Jumlah' }) ('3')"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Nilai Barang",
+          "selectorHint": "getByText('Rp 300.000')",
+          "expected": "teks, bukan textbox"
+        },
+        {
+          "step": 3,
+          "action": "fill",
+          "target": "Jumlah",
+          "selectorHint": "('6')"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Nilai Barang",
+          "selectorHint": "getByText('Rp 600.000')"
+        },
+        {
+          "step": 5,
+          "action": "fill",
+          "target": "Jumlah",
+          "selectorHint": "('') dikosongkan"
+        },
+        {
+          "step": 6,
+          "action": "assert",
+          "target": "Nilai Barang",
+          "selectorHint": "getByText('Rp 100.000')",
+          "expected": "kembali ke nilai per koli"
+        }
+      ],
+      "expectedResult": "Nilai Barang = nilai master x Jumlah (3 -> Rp 300.000; 6 -> Rp 600.000), dihitung ulang tiap Jumlah berubah; Jumlah kosong -> Rp 100.000 (observasi OMS014-EDG-039)",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Aturan bisnis user 2026-11-20."
+    },
+    {
+      "id": "OMS014-POS-076",
+      "title": "Barang tanpa nilai master memakai input manual wajib bernilai kumulatif (tidak dikali Jumlah)",
+      "category": "positive",
+      "priority": "P1",
+      "requirements": [
+        "REQ-034"
+      ],
+      "screens": [
+        "step2",
+        "step3"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Armada 1 berisi barang tanpa nilai master (mis. AUTOTEST-20261202-NBB) dengan Jumlah 2",
+        "Asuransi dicentang"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "fill",
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('500000')"
+        },
+        {
+          "step": 2,
+          "action": "click",
+          "target": "Tombol Selanjutnya",
+          "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
+        },
+        {
+          "step": 3,
+          "action": "assert",
+          "target": "Stepper",
+          "selectorHint": "getByText('Vendor dan Harga')",
+          "expected": "aktif"
+        },
+        {
+          "step": 4,
+          "action": "click",
+          "target": "Tombol Sebelumnya",
+          "selectorHint": "getByRole('button', { name: 'Sebelumnya' })"
+        },
+        {
+          "step": 5,
+          "action": "fill",
+          "target": "Jumlah",
+          "selectorHint": "('5')"
+        },
+        {
+          "step": 6,
+          "action": "assert",
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "tetap '500.000'"
+        }
+      ],
+      "expectedResult": "Nilai manual 500000 lolos; mengubah Jumlah 2 -> 5 tidak mengubah nilai (kumulatif, tidak dikali Jumlah); tidak disimpan ke Master Barang",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. "
+    },
+    {
+      "id": "OMS014-POS-077",
+      "title": "Toggle asuransi menghitung ulang nilai master dan mempertahankan nilai manual",
+      "category": "positive",
+      "priority": "P1",
+      "requirements": [
+        "REQ-035"
+      ],
+      "screens": [
+        "step2"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Armada 1 berisi barang bernilai master (mis. AUTOTEST-20261202-NBA, master Rp 100.000 per koli) (Jumlah 3) dan barang tanpa nilai master (mis. AUTOTEST-20261202-NBB) (manual 500000)",
+        "Asuransi dicentang"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "uncheck",
+          "target": "Checkbox Tambahkan Asuransi Armada 1",
+          "selectorHint": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Kolom Nilai Barang",
+          "selectorHint": "getByRole('columnheader', { name: 'Nilai Barang' })",
+          "expected": "toHaveCount(0)"
+        },
+        {
+          "step": 3,
+          "action": "check",
+          "target": "Checkbox Tambahkan Asuransi Armada 1",
+          "selectorHint": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Nilai master",
+          "selectorHint": "getByText('Rp 300.000')",
+          "expected": "dihitung ulang"
+        },
+        {
+          "step": 5,
+          "action": "assert",
+          "target": "Nilai manual",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "'500.000' dipertahankan"
+        }
+      ],
+      "expectedResult": "Uncheck -> kolom hilang; check ulang -> master dihitung ulang (Rp 300.000), manual dipertahankan (500.000)",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. "
+    },
+    {
+      "id": "OMS014-POS-078",
+      "title": "Total Nilai Barang pada rekap Step 3 dan Detail Order = jumlah seluruh baris barang",
+      "category": "positive",
+      "priority": "P1",
+      "requirements": [
+        "REQ-036",
+        "REQ-028"
+      ],
+      "screens": [
+        "step3",
+        "detail-order"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Armada 1: barang bernilai master Jumlah 3 (Rp 300.000) dan barang manual 500000; asuransi dicentang"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "click",
+          "target": "Tombol Selanjutnya",
+          "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Rekap Armada 1",
+          "selectorHint": "getByRole('row', { name: /Armada 1/ })",
+          "expected": "Total Nilai Barang Rp. 800.000"
+        },
+        {
+          "step": 3,
+          "action": "click",
+          "target": "Tombol Simpan (Step 4)",
+          "selectorHint": "getByRole('button', { name: 'Simpan' })"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Detail Order Total Nilai Barang",
+          "selectorHint": "getByTestId('detail-vendor-harga')",
+          "expected": "Rp. 800.000"
+        }
+      ],
+      "expectedResult": "Rekap Step 3: 300.000 + 500.000 = Rp. 800.000; nilai sama tampil di Detail Order",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Rekap Step 3 terverifikasi 2026-12-02; angka di Detail Order diharapkan sama (pengamatan Detail terbatas pada tidak adanya komponen Asuransi)."
+    },
+    {
+      "id": "OMS014-POS-079",
+      "title": "Tidak ada komponen Asuransi (0,2%) pada Harga di Step 3, Step 4 Review, dan Detail Order",
+      "category": "positive",
+      "priority": "P1",
+      "requirements": [
+        "REQ-037"
+      ],
+      "screens": [
+        "step3",
+        "step4",
+        "detail-order"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Order FTL dengan armada diasuransikan dan Total Nilai Barang terisi",
+        "Komponen harga dicentang"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "assert",
+          "target": "Ringkasan harga Step 3",
+          "selectorHint": "getByTestId('price-summary')",
+          "expected": "tanpa baris Asuransi"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Ringkasan Step 4",
+          "selectorHint": "getByTestId('review-vendor-harga')",
+          "expected": "tanpa baris Asuransi"
+        },
+        {
+          "step": 3,
+          "action": "assert",
+          "target": "Detail Order",
+          "selectorHint": "getByTestId('detail-vendor-harga')",
+          "expected": "tanpa baris Asuransi"
+        }
+      ],
+      "expectedResult": "Tidak ada baris \"Asuransi (0,2%)\" maupun catatan \"(Total Nilai Barang = ...)\" di tiga layar; bug lama tiket 2026-11-23 tidak reproduce",
+      "selectorHints": {},
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. "
+    },
+    {
+      "id": "OMS014-POS-080",
+      "title": "Edit Order: nilai master teks dihitung ulang saat Jumlah berubah dan nilai manual dipertahankan",
+      "category": "positive",
+      "priority": "P1",
+      "requirements": [
+        "REQ-038"
+      ],
+      "screens": [
+        "edit-order"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Order FTL Menunggu Penugasan: barang bernilai master Jumlah 3 (Rp 300.000) dan manual 500000; rekap 800.000"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "click",
+          "target": "Aksi Edit pada order",
+          "selectorHint": "getByRole('menuitem', { name: 'Edit' })"
+        },
+        {
+          "step": 2,
+          "action": "fill",
+          "target": "Jumlah barang bernilai master",
+          "selectorHint": "getByRole('textbox', { name: 'Jumlah' }) ('6')"
+        },
+        {
+          "step": 3,
+          "action": "assert",
+          "target": "Nilai Barang",
+          "selectorHint": "getByText('Rp 600.000')"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Total Nilai Barang rekap",
+          "selectorHint": "getByTestId('edit-vendor-harga')",
+          "expected": "1.100.000"
+        },
+        {
+          "step": 5,
+          "action": "assert",
+          "target": "Nilai manual",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "'500.000'"
+        }
+      ],
+      "expectedResult": "Nilai master dihitung ulang (3->6 = Rp 600.000), rekap 800.000 -> 1.100.000, nilai manual dipertahankan",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. "
+    },
+    {
+      "id": "OMS014-POS-081",
+      "title": "Lanjutkan Pengisian: nilai master teks dihitung ulang saat Jumlah berubah dan nilai manual dipertahankan",
+      "category": "positive",
+      "priority": "P1",
+      "requirements": [
+        "REQ-038"
+      ],
+      "screens": [
+        "step2"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Draft ISI_DATA_MUATAN berisi barang bernilai master Jumlah 3, manual 500000, asuransi dicentang"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "click",
+          "target": "Aksi Lanjutkan Pengisian",
+          "selectorHint": "getByRole('menuitem', { name: 'Lanjutkan Pengisian' })"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Nilai master",
+          "selectorHint": "getByText('Rp 300.000')",
+          "expected": "teks"
+        },
+        {
+          "step": 3,
+          "action": "fill",
+          "target": "Jumlah",
+          "selectorHint": "('6')"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Nilai master",
+          "selectorHint": "getByText('Rp 600.000')"
+        },
+        {
+          "step": 5,
+          "action": "assert",
+          "target": "Nilai manual",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "'500.000'"
+        }
+      ],
+      "expectedResult": "Nilai master tampil teks (bukan input editable berisi total lama) dan dihitung ulang (3->6 = Rp 600.000); nilai manual dipertahankan",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Bug lama tiket 2026-11-23 sudah tidak reproduce. Order Kembali tidak diverifikasi."
+    },
+    {
+      "id": "OMS014-POS-082",
+      "title": "FCL: nilai master teks master x Jumlah dan manual kumulatif pada kontainer berasuransi",
+      "category": "positive",
+      "priority": "P2",
+      "requirements": [
+        "REQ-033",
+        "REQ-034"
+      ],
+      "screens": [
+        "step2"
+      ],
+      "orderType": "FCL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Order FCL Normal 1 kontainer berisi barang bernilai master (mis. AUTOTEST-20261202-NBA, master Rp 100.000 per koli) (Jumlah 3) dan barang tanpa nilai master (mis. AUTOTEST-20261202-NBB) (manual 500000)",
+        "Asuransi Kontainer 1 dicentang"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "assert",
+          "target": "Nilai master",
+          "selectorHint": "getByText('Rp 300.000')",
+          "expected": "teks"
+        },
+        {
+          "step": 2,
+          "action": "fill",
+          "target": "Nilai Barang manual",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('500000')"
+        },
+        {
+          "step": 3,
+          "action": "click",
+          "target": "Tombol Selanjutnya",
+          "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Rekap Kontainer 1",
+          "selectorHint": "getByRole('row', { name: /Kontainer 1/ })",
+          "expected": "Total Nilai Barang Rp. 800.000"
+        }
+      ],
+      "expectedResult": "Perilaku sama dengan FTL: master x Jumlah, manual kumulatif, rekap 800.000",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; FCL berdasar pengamatan 2026-11-20/23 (belum diverifikasi ulang 2026-12-02)."
+    },
+    {
       "id": "OMS014-NEG-001",
       "title": "Tombol Selanjutnya Step 1 tetap disabled sampai seluruh field wajib armada dan Data Pengirim/Data Penerima terisi",
       "category": "negative",
@@ -5346,12 +5818,13 @@
     },
     {
       "id": "OMS014-NEG-010",
-      "title": "Unit diasuransikan dengan Nilai Barang kosong menampilkan pesan Nilai Barang harus diisi",
+      "title": "Unit diasuransikan dengan Nilai Barang kosong pada barang tanpa nilai master menampilkan pesan Nilai Barang harus diisi",
       "category": "negative",
       "priority": "P1",
       "requirements": [
         "REQ-014",
-        "REQ-017"
+        "REQ-017",
+        "REQ-034"
       ],
       "screens": [
         "step2"
@@ -5359,7 +5832,7 @@
       "orderType": "FTL",
       "shippingType": "normal",
       "preconditions": [
-        "Armada 1 memiliki SKU-PPR-001 dengan Jumlah 200"
+        "Armada 1 berisi barang tanpa nilai master (mis. AUTOTEST-20261202-NBB) dengan Jumlah 200"
       ],
       "steps": [
         {
@@ -5370,10 +5843,10 @@
         },
         {
           "step": 2,
-          "action": "fill",
-          "target": "Input Nilai Barang",
-          "selectorHint": "getByTestId('unit-card-1').getByTestId('nilai-barang-input')",
-          "value": ""
+          "action": "assert",
+          "target": "Textbox Nilai Barang barang tanpa nilai master",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "kosong"
         },
         {
           "step": 3,
@@ -5384,24 +5857,34 @@
         {
           "step": 4,
           "action": "assert",
-          "target": "Pesan Nilai Barang harus diisi",
+          "target": "Pesan validasi",
           "selectorHint": "getByText('Nilai Barang harus diisi')",
           "expected": "toBeVisible()"
+        },
+        {
+          "step": 5,
+          "action": "assert",
+          "target": "Halaman",
+          "selectorHint": "Step 2",
+          "expected": "tetap di Step 2"
         }
       ],
-      "expectedResult": "Pesan error inline persis 'Nilai Barang harus diisi' dan navigasi tertahan",
+      "expectedResult": "Barang tanpa nilai master wajib diisi manual; kosong -> \"Nilai Barang harus diisi\", tetap di Step 2 (revisi 2026-12-02; barang bernilai master tidak memunculkan error)",
       "selectorHints": {
-        "checkboxAsuransi": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
-        "nilaiBarang": "getByTestId('unit-card-1').getByTestId('nilai-barang-input')"
-      }
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Diverifikasi live 2026-12-02 (NBB)."
     },
     {
       "id": "OMS014-NEG-011",
-      "title": "Nilai Barang bernilai negatif ditolak sistem",
+      "title": "Nilai Barang manual bertanda minus dinormalkan menjadi positif (tanda minus dibuang)",
       "category": "negative",
       "priority": "P2",
       "requirements": [
-        "REQ-014"
+        "REQ-014",
+        "REQ-039"
       ],
       "screens": [
         "step2"
@@ -5409,37 +5892,33 @@
       "orderType": "FTL",
       "shippingType": "normal",
       "preconditions": [
-        "Armada 1 diasuransikan dan memiliki SKU-PPR-001"
+        "Armada 1 diasuransikan dan memiliki barang tanpa nilai master (mis. AUTOTEST-20261202-NBB)"
       ],
       "steps": [
         {
           "step": 1,
           "action": "fill",
-          "target": "Input Nilai Barang",
-          "selectorHint": "getByTestId('unit-card-1').getByTestId('nilai-barang-input')",
-          "value": "-1.000.000"
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('-500')"
         },
         {
           "step": 2,
-          "action": "click",
-          "target": "Tombol Selanjutnya",
-          "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
-        },
-        {
-          "step": 3,
           "action": "assert",
           "target": "Nilai field Nilai Barang",
-          "selectorHint": "getByTestId('unit-card-1').getByTestId('nilai-barang-input')",
-          "expected": "not.toHaveValue(/^-/)"
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "bernilai '500' (tidak negatif)"
         }
       ],
       "testData": {
         "nilaiBarang": "-1.000.000"
       },
-      "expectedResult": "Nilai Barang tidak boleh negatif (ASM-004)",
+      "expectedResult": "Tanda minus dibuang: \"-500\" menjadi \"500\"; nilai tidak pernah negatif (revisi 2026-12-02; sebelumnya diasumsikan ditolak)",
       "selectorHints": {
-        "nilaiBarang": "getByTestId('unit-card-1').getByTestId('nilai-barang-input')"
-      }
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Sanitasi terverifikasi di form Master Barang; di Buat Order diasumsikan sama (ASM-040)."
     },
     {
       "id": "OMS014-NEG-012",
@@ -7129,11 +7608,12 @@
     },
     {
       "id": "OMS014-NEG-045",
-      "title": "Nilai Barang bernilai nol saat asuransi aktif diperlakukan sebagai kosong",
+      "title": "Nilai Barang manual bernilai nol saat asuransi aktif diperlakukan sebagai kosong",
       "category": "negative",
       "priority": "P2",
       "requirements": [
-        "REQ-014"
+        "REQ-014",
+        "REQ-034"
       ],
       "screens": [
         "step2"
@@ -7141,15 +7621,14 @@
       "orderType": "FTL",
       "shippingType": "normal",
       "preconditions": [
-        "Armada 1 diasuransikan dan memiliki SKU-PPR-001 Jumlah 200"
+        "Armada 1 diasuransikan dan memiliki barang tanpa nilai master (mis. AUTOTEST-20261202-NBB) dengan Jumlah 200"
       ],
       "steps": [
         {
           "step": 1,
           "action": "fill",
-          "target": "Input Nilai Barang",
-          "selectorHint": "getByTestId('nilai-barang-input')",
-          "value": "0"
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('0')"
         },
         {
           "step": 2,
@@ -7160,18 +7639,115 @@
         {
           "step": 3,
           "action": "assert",
-          "target": "Pesan Nilai Barang harus diisi",
+          "target": "Pesan validasi",
           "selectorHint": "getByText('Nilai Barang harus diisi')",
           "expected": "toBeVisible()"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Halaman",
+          "selectorHint": "Step 2",
+          "expected": "tetap di Step 2"
         }
       ],
       "testData": {
         "nilaiBarang": "0"
       },
-      "expectedResult": "Nilai 0 dianggap belum diisi (V3); direkategorisasi dari EDG-004 - konvensi nilai 0 pada field wajib = negative, selaras NEG-009 (review rec #5)",
+      "expectedResult": "Nilai 0 ditolak di Buat Order dengan \"Nilai Barang harus diisi\" (0 hanya diterima di Master Barang)",
       "selectorHints": {
-        "nilaiBarang": "getByTestId('nilai-barang-input')"
-      }
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Diverifikasi live 2026-12-02: isi 0 tetap error."
+    },
+    {
+      "id": "OMS014-NEG-046",
+      "title": "Edit Order tidak menampilkan checkbox Tambahkan Asuransi",
+      "category": "negative",
+      "priority": "P2",
+      "requirements": [
+        "REQ-038"
+      ],
+      "screens": [
+        "edit-order"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Order FTL Menunggu Penugasan berasuransi"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "click",
+          "target": "Aksi Edit pada order",
+          "selectorHint": "getByRole('menuitem', { name: 'Edit' })"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Checkbox Tambahkan Asuransi",
+          "selectorHint": "getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+          "expected": "toHaveCount(0)"
+        }
+      ],
+      "expectedResult": "Edit Order tidak memiliki checkbox \"Tambahkan Asuransi\" (asuransi hanya di wizard; sesuai MATRIKS Edit Order)",
+      "selectorHints": {},
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Sesuai MATRIKS Edit Order dikonfirmasi PO 2026-11-26 (checkbox FTL/FCL hanya di wizard)."
+    },
+    {
+      "id": "OMS014-NEG-047",
+      "title": "Nilai Barang manual berisi huruf dikosongkan sehingga validasi wajib menahan navigasi",
+      "category": "negative",
+      "priority": "P3",
+      "requirements": [
+        "REQ-039"
+      ],
+      "screens": [
+        "step2"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Armada 1 diasuransikan dan berisi barang tanpa nilai master (mis. AUTOTEST-20261202-NBB)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "fill",
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('abc')"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Nilai field",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "kosong"
+        },
+        {
+          "step": 3,
+          "action": "click",
+          "target": "Tombol Selanjutnya",
+          "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Pesan validasi",
+          "selectorHint": "getByText('Nilai Barang harus diisi')",
+          "expected": "toBeVisible()"
+        }
+      ],
+      "expectedResult": "Huruf dibuang sehingga field kosong; Selanjutnya ditahan dengan \"Nilai Barang harus diisi\"",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Sanitasi terverifikasi di Master Barang; di Buat Order diasumsikan sama (ASM-040)."
     },
     {
       "id": "OMS014-EDG-001",
@@ -7334,7 +7910,7 @@
     },
     {
       "id": "OMS014-EDG-005",
-      "title": "Nilai Barang bernilai sangat besar diformat ribuan dengan benar",
+      "title": "Nilai Barang manual bernilai sangat besar diformat ribuan dengan benar",
       "category": "edge",
       "priority": "P3",
       "requirements": [
@@ -7347,22 +7923,21 @@
       "orderType": "FTL",
       "shippingType": "normal",
       "preconditions": [
-        "Armada 1 diasuransikan dan memiliki SKU-PPR-001 Jumlah 1"
+        "Armada 1 diasuransikan dan memiliki barang tanpa nilai master (mis. AUTOTEST-20261202-NBB) dengan Jumlah 1"
       ],
       "steps": [
         {
           "step": 1,
           "action": "fill",
-          "target": "Input Nilai Barang",
-          "selectorHint": "getByTestId('nilai-barang-input')",
-          "value": "999999999999"
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('999999999999')"
         },
         {
           "step": 2,
           "action": "assert",
-          "target": "Format nilai barang",
-          "selectorHint": "getByTestId('nilai-barang-input')",
-          "expected": "toHaveValue('999.999.999.999')"
+          "target": "Nilai field Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "'999.999.999.999'"
         },
         {
           "step": 3,
@@ -7373,18 +7948,21 @@
         {
           "step": 4,
           "action": "assert",
-          "target": "Rekap Total Nilai Barang",
-          "selectorHint": "getByTestId('unit-recap-table')",
-          "expected": "toContainText('999.999.999.999')"
+          "target": "Rekap Armada 1",
+          "selectorHint": "getByRole('row', { name: /Armada 1/ })",
+          "expected": "Total Nilai Barang memuat 999.999.999.999"
         }
       ],
       "testData": {
         "nilaiBarang": "999999999999"
       },
-      "expectedResult": "Format currency tetap benar untuk nilai besar",
+      "expectedResult": "Nilai manual besar tampil dengan pemisah ribuan konsisten di Step 2 dan rekap Step 3",
       "selectorHints": {
-        "nilaiBarang": "getByTestId('nilai-barang-input')"
-      }
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Revisi 2026-12-02: berlaku untuk nilai manual (barang tanpa master). Pemisah ribuan terverifikasi sebagian (500000 tampil 500.000); nominal 12 digit belum diuji live."
     },
     {
       "id": "OMS014-EDG-006",
@@ -8449,7 +9027,8 @@
       "category": "edge",
       "priority": "P2",
       "requirements": [
-        "REQ-014"
+        "REQ-014",
+        "REQ-035"
       ],
       "screens": [
         "step2",
@@ -8491,15 +9070,17 @@
       "expectedResult": "Kolom Nilai Barang hilang dan rekap menampilkan Tanpa Asuransi",
       "selectorHints": {
         "checkboxAsuransi": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })"
-      }
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Revisi 2026-12-02 (catatan): dikonfirmasi live FTL; nilai manual dipertahankan saat dicentang ulang (OMS014-POS-077)."
     },
     {
       "id": "OMS014-EDG-027",
-      "title": "Mencentang ulang Tambahkan Asuransi mewajibkan pengisian Nilai Barang kembali",
+      "title": "Mencentang ulang Tambahkan Asuransi setelah dilepas tidak mewajibkan isi ulang Nilai Barang manual",
       "category": "edge",
       "priority": "P3",
       "requirements": [
-        "REQ-014"
+        "REQ-014",
+        "REQ-035"
       ],
       "screens": [
         "step2"
@@ -8507,7 +9088,7 @@
       "orderType": "FTL",
       "shippingType": "normal",
       "preconditions": [
-        "Armada 1 pernah diasuransikan lalu centangnya dilepas"
+        "Armada 1 berisi barang tanpa nilai master (mis. AUTOTEST-20261202-NBB) dengan nilai manual 500000; asuransi pernah dicentang lalu dilepas"
       ],
       "steps": [
         {
@@ -8518,22 +9099,32 @@
         },
         {
           "step": 2,
+          "action": "assert",
+          "target": "Textbox Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "tetap '500.000' (dipertahankan)"
+        },
+        {
+          "step": 3,
           "action": "click",
           "target": "Tombol Selanjutnya",
           "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
         },
         {
-          "step": 3,
+          "step": 4,
           "action": "assert",
-          "target": "Pesan Nilai Barang harus diisi",
+          "target": "Pesan validasi",
           "selectorHint": "getByText('Nilai Barang harus diisi')",
-          "expected": "toBeVisible()"
+          "expected": "toHaveCount(0)"
         }
       ],
-      "expectedResult": "Nilai Barang kembali menjadi wajib setelah asuransi diaktifkan ulang",
+      "expectedResult": "Nilai manual dipertahankan; tidak ada error \"Nilai Barang harus diisi\" setelah dicentang ulang (revisi 2026-12-02; dibalik dari \"mewajibkan isi ulang\")",
       "selectorHints": {
-        "checkboxAsuransi": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })"
-      }
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Diverifikasi live 2026-12-02: manual NBB 500.000 dipertahankan saat toggle."
     },
     {
       "id": "OMS014-EDG-028",
@@ -9019,7 +9610,8 @@
       "selectorHints": {
         "gunakanKomponenHarga": "getByRole('checkbox', { name: 'Gunakan komponen harga' })",
         "priceSummary": "getByTestId('price-summary')"
-      }
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Revisi 2026-12-02 (catatan): assertion tidak adanya \"Asuransi (\" kini berlaku juga untuk order berasuransi (REQ-037, OMS014-POS-023/079); langkah tidak berubah."
     },
     {
       "id": "OMS014-EDG-037",
@@ -9136,6 +9728,98 @@
         "toggleAccordion": "getByRole('region').getByRole('button', { name: /Sembunyikan|Tampilkan/ })",
         "capacityProgress": "getByTestId('capacity-progress')"
       }
+    },
+    {
+      "id": "OMS014-EDG-039",
+      "title": "Observasi: Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong",
+      "category": "edge",
+      "priority": "P3",
+      "requirements": [
+        "REQ-033"
+      ],
+      "screens": [
+        "step2"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Asuransi dicentang; Jumlah barang dikosongkan; Armada 1 berisi barang bernilai master (mis. AUTOTEST-20261202-NBA, master Rp 100.000 per koli) dan barang tanpa nilai master (mis. AUTOTEST-20261202-NBB)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "assert",
+          "target": "Nilai barang bernilai master",
+          "selectorHint": "getByText('Rp 100.000')",
+          "expected": "nilai per koli"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Textbox barang tanpa nilai master",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "kosong"
+        }
+      ],
+      "expectedResult": "Catatan observasi (BUKAN bug, BUKAN failed): Jumlah kosong -> nilai per koli \"Rp 100.000\"; kolom Rp barang tanpa master kosong. Belum diputuskan user",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. OBSERVASI (bug nomor 3 tiket lama 2026-11-23, belum diputuskan user); jangan ditandai failed."
+    },
+    {
+      "id": "OMS014-EDG-040",
+      "title": "Sanitasi input Nilai Barang manual: minus dan titik dibuang",
+      "category": "edge",
+      "priority": "P3",
+      "requirements": [
+        "REQ-039"
+      ],
+      "screens": [
+        "step2"
+      ],
+      "orderType": "FTL",
+      "shippingType": "normal",
+      "preconditions": [
+        "Armada 1 diasuransikan dan berisi barang tanpa nilai master (mis. AUTOTEST-20261202-NBB)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "fill",
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('-500')"
+        },
+        {
+          "step": 2,
+          "action": "assert",
+          "target": "Nilai field",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "'500'"
+        },
+        {
+          "step": 3,
+          "action": "fill",
+          "target": "Nilai Barang",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' }) ('12.5')"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Nilai field",
+          "selectorHint": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+          "expected": "'125'"
+        }
+      ],
+      "expectedResult": "\"-500\" -> \"500\"; \"12.5\" -> \"125\" (hanya angka bulat)",
+      "selectorHints": {
+        "checkboxAsuransiUnit1": "getByTestId('unit-card-1').getByRole('checkbox', { name: 'Tambahkan Asuransi' })",
+        "textboxNilaiBarang": "getByRole('textbox', { name: 'Nilai Barang <SKU>' })",
+        "selanjutnya": "getByRole('button', { name: 'Selanjutnya' })"
+      },
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. Sanitasi diverifikasi di Master Barang; di Buat Order diasumsikan sama (ASM-040)."
     },
     {
       "id": "OMS014-STR-001",
@@ -10205,17 +10889,17 @@
     }
   ],
   "summary": {
-    "total": 173,
+    "total": 185,
     "byCategory": {
-      "positive": 73,
-      "negative": 45,
-      "edge": 37,
+      "positive": 81,
+      "negative": 47,
+      "edge": 39,
       "stress": 18
     },
     "byPriority": {
-      "P1": 58,
-      "P2": 74,
-      "P3": 41
+      "P1": 65,
+      "P2": 76,
+      "P3": 44
     },
     "requirementCoverage": {
       "REQ-001": [
@@ -10481,7 +11165,8 @@
         "OMS014-EDG-012",
         "OMS014-EDG-013",
         "OMS014-EDG-014",
-        "OMS014-EDG-036"
+        "OMS014-EDG-036",
+        "OMS014-POS-078"
       ],
       "REQ-029": [
         "OMS014-POS-012",
@@ -10508,6 +11193,41 @@
         "OMS014-NEG-044",
         "OMS014-EDG-018",
         "OMS014-STR-002"
+      ],
+      "REQ-033": [
+        "OMS014-POS-021",
+        "OMS014-POS-075",
+        "OMS014-POS-082",
+        "OMS014-EDG-039"
+      ],
+      "REQ-034": [
+        "OMS014-POS-021",
+        "OMS014-POS-076",
+        "OMS014-POS-082",
+        "OMS014-NEG-010",
+        "OMS014-NEG-045"
+      ],
+      "REQ-035": [
+        "OMS014-POS-077",
+        "OMS014-EDG-026",
+        "OMS014-EDG-027"
+      ],
+      "REQ-036": [
+        "OMS014-POS-078"
+      ],
+      "REQ-037": [
+        "OMS014-POS-023",
+        "OMS014-POS-079"
+      ],
+      "REQ-038": [
+        "OMS014-POS-080",
+        "OMS014-POS-081",
+        "OMS014-NEG-046"
+      ],
+      "REQ-039": [
+        "OMS014-NEG-011",
+        "OMS014-NEG-047",
+        "OMS014-EDG-040"
       ]
     },
     "screenCoverage": {
@@ -10664,7 +11384,7 @@
     "spec": "inputs/oms014-order-ftl-fcl-normal/spec.txt",
     "designs": "inputs/oms014-order-ftl-fcl-normal/designs/*.png (84 file: 016.png-095.png + varian 031a/043a/047a/057a)",
     "goldenReferenceModeOff": "066.png (Detail Order FCL Normal tanpa tombol Visualisasi Muatan) — ASM-025",
-    "requirementsCovered": 32,
+    "requirementsCovered": 39,
     "screensCovered": [
       "S-00",
       "S-01",

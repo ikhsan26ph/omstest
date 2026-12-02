@@ -9,6 +9,8 @@
 
 ## UI Inventory
 
+> **Revisi 2026-12-02 (improvement Nilai Barang):** baris Nilai Barang, Total Nilai Barang, ringkasan harga, dan input Asuransi diperbarui (REQ-033..REQ-039). Sumber: `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md` (diverifikasi FTL 2026-12-02; FCL berdasar pengamatan 2026-11-20/23).
+
 > **Tahap pipeline:** 2/4 — design-analyzer
 > **Aset terbaca:** **84 dari 84** PNG pada `inputs/oms014-order-ftl-fcl-normal/designs/` — `016.png`–`095.png` (80 file, tanpa gap) + 4 varian bersufiks `a` (`031a`, `043a`, `047a`, `057a`). *Header dokumen ini menyebut 85 file; jumlah aktual hasil glob adalah **84** (lihat ASM-019).*
 > **Aplikasi:** tenant `Mentari Sumber Kertas` — `Order Management System Versi 1.0.0`; konteks `Shipper`, badge peran `Staff Operasional`, user `Andika / andikamsk@gmail.com`.
@@ -189,7 +191,7 @@ Struktur identik dengan Data Pengirim, dengan label: `Drop Point Tujuan`\*, `Pen
 | Sel Kubikasi/Dimensi | Text | `0,018 m³` / `31 × 22 × 26,4 cm` | — |
 | Sel Berat | Text | `12,5 kg` | — |
 | `Jumlah` ✅ | Number input per baris | contoh `200`; kosong ditampilkan `0` | `row.getByRole('spinbutton', { name: 'Jumlah' })` / `getByTestId('qty-input-sku-ppr-001')` |
-| `Nilai Barang` ✅ | Currency input per baris | prefix `Rp`, contoh `1.320.000`; kosong `Rp 0` | `row.getByTestId('nilai-barang-input')` |
+| `Nilai Barang` ✅ (revisi 2026-12-02) | Teks `Rp 100.000` (master × Jumlah) atau textbox `Nilai Barang <SKU>` (barang tanpa nilai master; wajib, kumulatif, 0 ditolak) | prefix `Rp`; hanya angka bulat; Jumlah kosong → nilai per koli (observasi) | `getByText(/^Rp [\d.]+$/)` / `getByRole('textbox', { name: 'Nilai Barang <SKU>' })` |
 | Hapus baris ✅ | Button (trash merah) | — | `row.getByRole('button', { name: 'Hapus' })` |
 | `Pilih Barang` ✅ | Button (outline + icon) | `Pilih Barang` | `getByTestId('unit-card-1').getByRole('button', { name: 'Pilih Barang' })` |
 | Ringkasan kapasitas ✅ | Text | `Total Kubikasi: 19,2 / 17,86 m³` • `Total Berat: 19.200 / 24.800 kg`; unit kosong `Total Kubikasi: 0 / 17,86 m³` • `Total Berat: 0 / 24.800 kg` | `getByTestId('unit-card-1').getByText(/Total Kubikasi:/)` |
@@ -200,8 +202,8 @@ Struktur identik dengan Data Pengirim, dengan label: `Drop Point Tujuan`\*, `Pen
 | Footer aksi ✅ | Buttons | `Batal`, `Sebelumnya`, `Simpan ke Draf`, `Selanjutnya` | `getByRole('button', { name: 'Sebelumnya' })` |
 
 **State terlihat pada `020.png` / `061.png`:**
-- **Filled + error:** `Armada 1` baris `SKU-PPR-001` → input `Nilai Barang` berbingkai merah + pesan **`Nilai Barang harus diisi`**.
-- **Filled + error:** `Armada 2` baris `SKU-BKU-001` → input `Jumlah` berbingkai merah + pesan **`Jumlah harus diisi`**.
+- **Filled + error (revisi 2026-12-02):** barang tanpa nilai master → textbox `Nilai Barang <SKU>` kosong/0 → pesan **`Nilai Barang harus diisi`** (barang bernilai master tidak error).
+- **Filled + error (revisi 2026-12-02):** barang tanpa nilai master → textbox `Nilai Barang <SKU>` kosong/0 → pesan **`Nilai Barang harus diisi`** (barang bernilai master tidak error).
 - **Warning informatif:** `Armada 1` → `Kubikasi melebihi kapasitas armada` (19,2 > 17,86 m³); `Armada 2` → `Berat melebihi kapasitas armada` (25.400 > 24.800 kg). Tombol `Selanjutnya` **tetap enabled** (REQ-016).
 - **Empty:** `Armada 3` → tabel kosong + empty state + `Nomor DO` kosong (`Masukkan Nomor DO`).
 - **Checkbox:** `Armada 1` tercentang (kolom `Nilai Barang` muncul); `Armada 2`/`Armada 3` tidak tercentang (kolom `Nilai Barang` **tidak** dirender).
@@ -285,14 +287,14 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 | `Waktu Perjalanan` ✅ | Number input + suffix `Jam` | default `0` | \* | `getByLabel('Waktu Perjalanan')` |
 | Info rute baru | Alert (kuning, ikon i) | `Rute belum ada di Master Waktu Perjalanan. Isi waktu perjalanan, nilainya akan otomatis tersimpan sebagai data master baru.` | — | `getByText(/Rute belum ada di Master Waktu Perjalanan/)` |
 | Tabel rekap ✅ | Table | Header `No`, `Nama Item`, `Total Berat`, `Total Kubikasi`, `Total Nilai Barang`; baris `Armada 1` / `Kontainer 1` … | — | `getByTestId('unit-recap-table')` |
-| Nilai `Total Nilai Barang` | Text | contoh `Rp1.150.350.000` atau `Tanpa Asuransi` | — | `row.getByText('Tanpa Asuransi')` |
+| Nilai `Total Nilai Barang` (revisi 2026-12-02) | Text | jumlah seluruh baris, mis. `Rp. 800.000`, atau `Tanpa Asuransi` | — | `row.getByText('Tanpa Asuransi')` |
 | `Harga` ✅ | Currency input | prefix `Rp`, ph `0`; helper `Mencakup seluruh biaya armada pada order ini` | \* | `getByLabel('Harga')` |
 | `Gunakan komponen harga` ✅ | Checkbox | — | tidak | `getByRole('checkbox', { name: 'Gunakan komponen harga' })` |
 | `PPN` | Number input + `%` | contoh `1,1` | kondisional | `getByLabel('PPN')` |
 | `PPh` | Number input + `%` | contoh `2` | kondisional | `getByLabel('PPh')` |
-| `Asuransi` | Number input + `%` | contoh `0,2` (muncul bila ada unit diasuransikan) | kondisional | `getByLabel('Asuransi')` |
+| `Asuransi` | (revisi 2026-12-02: tidak ada lagi) | — | — | Input persentase Asuransi tidak muncul di Step 3/Step 4/Detail Order |
 | `Simpan data ke master harga` | Checkbox | — | tidak | `getByRole('checkbox', { name: 'Simpan data ke master harga' })` |
-| Ringkasan harga ✅ | Definition list | `Harga DPP` `Rp. 30.000.000`; `PPN (1,1%)` `Rp. 330.000`; `PPh (2%)` `- Rp. 600.000`; `Asuransi (0,2%)` `Rp2.013.500` + catatan `(Total Nilai Barang = Rp1.006.750.000)`; `Total Harga` `Rp. 29.730.000` | — | `getByTestId('price-summary')` |
+| Ringkasan harga ✅ (revisi 2026-12-02) | Definition list | `Harga DPP` `Rp. 30.000.000`; `PPN (1,1%)` `Rp. 330.000`; `PPh (2%)` `- Rp. 600.000`; `Total Harga`. **Tanpa** baris `Asuransi (0,2%)` / catatan `(Total Nilai Barang = ...)` (angka desain lama tidak lagi berlaku) | — | `getByTestId('price-summary')` |
 | Footer ✅ | Buttons | `Batal`, `Sebelumnya`, `Simpan ke Draf`, `Selanjutnya` | — | — |
 
 **State:** empty (`026` — `Pilih Vendor`, `0 Jam`, `Rp 0`, `Total Harga Rp. 0`, checkbox off) • filled tanpa komponen harga • filled + komponen harga (`027`, `028`, `074`).
@@ -322,7 +324,7 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 | `Data Pengirim` ✅ | Baris ro: `Drop Point Asal`, `Pengirim`, `PIC Pengirim`, `No. WhatsApp PIC` *(pada `041` tertulis `Nomor WhatsApp PIC` — ASM-023)*, `Provinsi Asal`, `Kota/Kab. Asal`, `Kecamatan Asal`, `Desa/Kelurahan Asal`, `Kode Pos`, `Alamat Asal`, `Catatan`. Multi-alamat → sub-blok **`Muat 1..N`** *(REVISI 2026-09-19, dulu "Pick Up 1..N" — ground truth poin 8)* | `getByTestId('review-data-pengirim')` |
 | `Data Penerima` ✅ | Analog, sub-blok **`Bongkar 1..N`** *(REVISI 2026-09-19, dulu "Drop Off 1..N")* | `getByTestId('review-data-penerima')` |
 | `Data Barang` ✅ | Tombol **`Visualisasi Muatan`** 🔴 **AS-OFF** (outline, ikon mata) di kiri-atas section; lalu `Armada 1` / `Kontainer 1` (+ badge `Diasuransikan` bila relevan) → `Nomor DO` (`TBL67827879232, TBL726378927398` atau `-`) → tabel `Kode SKU`/`Nama Barang`, `Kemasan`, `Kubikasi`/`Dimensi`, `Berat`, `Jumlah`, `Nilai Barang` *(hanya unit diasuransikan)*. Multi-alamat → sub-header alamat per kombinasi | `getByTestId('review-data-barang')` |
-| `Vendor dan Harga` ✅ | Tabel rekap `No`, `Nama Item`, `Total Berat`, `Total Kubikasi`, `Total Nilai Barang`; `Vendor : PT Logistik Transportasi Nusantara`; `Tanggal Permintaan Muat : 24/07/2026 14:30`; ringkasan `Harga DPP` / `PPN (1,1%)` / `PPh (2%)` / `Asuransi (0,2%)` + `(Total Nilai Barang = Rp1.006.750.000)` / `Total Harga Rp13.905.500` | `getByTestId('review-vendor-harga')` |
+| `Vendor dan Harga` ✅ (revisi 2026-12-02) | Tabel rekap `No`, `Nama Item`, `Total Berat`, `Total Kubikasi`, `Total Nilai Barang`; `Vendor`; `Tanggal Permintaan Muat`; ringkasan `Harga DPP` / `PPN (1,1%)` / `PPh (2%)` / `Total Harga` — **tanpa** baris `Asuransi` | `getByTestId('review-vendor-harga')` |
 | Footer ✅ | `Batal`, `Sebelumnya`, `Simpan ke Draf`, **`Simpan`** (bukan `Selanjutnya`) | `getByRole('button', { name: 'Simpan', exact: true })` |
 
 **Assertion AS-OFF utama Step 4:** `expect(page.getByRole('button', { name: 'Visualisasi Muatan' })).toHaveCount(0)`.
@@ -387,8 +389,8 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 | `Jenis Pengiriman dan Rute` ✅ | **Read-only:** `ID Order`, `Tanggal Dibuat`, `Jenis Pengiriman`, `Tipe Pengiriman`, `Waktu Perjalanan`, (FCL) `Metode Pengiriman`, `Pelabuhan Asal`, `Pelabuhan Tujuan`.<br>**Editable:** `Jenis Armada`\* / `Jenis Kontainer`\*, `Jumlah Armada`\* / `Jumlah Kontainer`\* | `getByLabel('Jenis Armada')` tetap enabled; `getByTestId('field-id-order')` `toBeDisabled()` |
 | `Data Pengirim` ✅ | **[REVISI 2026-09-19]** Form field sama seperti Step 1 (label bernomor `Muat n` saat ≥2 baris; read-only: `Tipe Pengiriman`). Tombol `Tambah Lokasi Muat` **HANYA muncul bila sisi Data Pengirim SUDAH memiliki ≥2 baris** (mis. order Multipickup) — order dengan 1 baris di sisi ini (mis. tipe Normal atau Multidrop) **TIDAK menampilkan tombol ini sama sekali** di Edit Order, karena menambahkannya akan mengubah kategori Tipe Pengiriman (dilarang spec poin 9). Pada order yang sisi ini sudah multi, tombol tambah tetap boleh dipakai untuk menambah baris lanjutan (mis. Muat 2→3) tanpa mengubah kategori. **[FAKTA TERKONFIRMASI 2026-09-19, bukan lagi confidence sedang]** Ikon hapus (trash) di samping label `Muat n` **TIDAK PERNAH ada di Edit Order, pada baris manapun** (baik baris pertama maupun ke-N, baik di sisi yang boleh menambah maupun tidak) — dikonfirmasi via inspeksi DOM langsung pada order Multipickup (`Muat 1` dan `Muat 2` diperiksa satu per satu): div container tiap baris (`<div class="flex items-center justify-between mb-4">` berisi span label) tidak memiliki elemen button/child lain di sampingnya, hanya span label sendirian. Baris existing tidak dapat dihapus lewat Edit — ini FAKTA, bukan lagi indikasi/asumsi. | — |
 | `Data Penerima` ✅ | **[REVISI 2026-09-19]** Analog dengan Data Pengirim: tombol `Tambah Lokasi Bongkar` HANYA muncul bila sisi Data Penerima sudah ≥2 baris (`Bongkar n`); sisi dengan 1 baris tidak pernah punya tombol tambah di Edit. Contoh order Multipickup (2 Muat, 1 Bongkar): tombol `Tambah Lokasi Muat` tampil di sisi Muat, tapi `Tambah Lokasi Bongkar` TIDAK tampil di sisi Bongkar (karena menambahnya akan mengubah Multipickup→Multipoint, mengubah tipe pengiriman). **[FAKTA TERKONFIRMASI 2026-09-19]** Ikon hapus juga TIDAK PERNAH ada pada baris `Bongkar n` manapun di Edit Order (sama seperti Data Pengirim, dikonfirmasi via inspeksi DOM). | — |
-| `Data Barang - Armada n` / `Data Barang - Kontainer n` ✅ | Judul section per unit; `Tambahkan Asuransi`, `Nomor DO` (chip), tabel barang editable, `Pilih Barang`, ringkasan kapasitas + badge peringatan | `getByRole('heading', { name: 'Data Barang - Kontainer 1' })` |
-| `Vendor dan Harga` ✅ | `Vendor`\*, `Tanggal Permintaan Muat`\*, tabel rekap, `Harga`\*, `Gunakan komponen harga` (+ `PPN`/`PPh`/`Asuransi`), ringkasan `Total Harga` | — |
+| `Data Barang - Armada n` / `Data Barang - Kontainer n` ✅ (revisi 2026-12-02) | Judul section per unit; `Nomor DO` (chip), tabel barang (Nilai Barang = teks master × Jumlah / textbox manual, dihitung ulang saat Jumlah berubah), `Pilih Barang`, ringkasan kapasitas + badge peringatan; **tanpa** checkbox `Tambahkan Asuransi` di Edit Order (sesuai MATRIKS) | `getByRole('heading', { name: 'Data Barang - Kontainer 1' })` |
+| `Vendor dan Harga` ✅ | `Vendor`\*, `Tanggal Permintaan Muat`\*, tabel rekap, `Harga`\*, `Gunakan komponen harga` (+ `PPN`/`PPh`; tanpa `Asuransi` — revisi 2026-12-02), ringkasan `Total Harga` | — |
 | Footer ✅ | `Batal` (outline merah), `Simpan` (primary) | `getByRole('button', { name: 'Simpan' })` |
 | AS-OFF | 🔴 Tidak boleh ada floating `Hitung Ulang …` / `Visualisasi Terbaru` / tombol `Visualisasi Muatan` pada halaman Edit Order | — |
 
@@ -430,7 +432,7 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 | 18 | `Anda yakin ingin menyimpan data dalam draf?` / `Data yang telah diisi akan disimpan sebagai draf` | Modal konfirmasi draf | `030` |
 | 19 | `Tuliskan alasan pembatalan order` | Placeholder `Alasan Pembatalan` | `032` |
 | 20 | `Pilih barang yang ingin ditambahkan ke order` | Subjudul modal Pilih Barang | `022` |
-| 21 | `(Total Nilai Barang = Rp1.006.750.000)` | Catatan baris `Asuransi` pada ringkasan harga | `029`, `065` |
+| 21 | ~~`(Total Nilai Barang = Rp1.006.750.000)`~~ (revisi 2026-12-02: tidak tampil lagi) | Catatan baris `Asuransi` pada ringkasan harga (tidak ada lagi) | `029`, `065` |
 
 **🔴 Teks Auto Stuffing (WAJIB ABSEN pada mode OFF):**
 

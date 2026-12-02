@@ -27,6 +27,13 @@ Rekomendasi **#1–#5** telah diaplikasikan ke `.feature` dan `.scenarios.json` 
 | REQ-027 | Partial | **Covered** | + NEG-042 (3/1/1/0) |
 | REQ-031 | Partial | **Covered** | + NEG-043 (3/1/0/0) |
 | REQ-032 | Partial | **Covered** | + NEG-044 (2/1/1/1) |
+| REQ-033 | Nilai master teks = master × Jumlah (baru 2026-12-02) | POS-075,082; EDG-039 | 2/0/1/0 | Covered (FTL terverifikasi; FCL pengamatan lama) |
+| REQ-034 | Tanpa master: manual wajib, kumulatif, 0 ditolak (baru) | POS-076,082; NEG-010,045 | 2/2/0/0 | Covered |
+| REQ-035 | Toggle asuransi: manual dipertahankan, master dihitung ulang (baru) | POS-077; EDG-026,027 | 1/0/2/0 | Covered |
+| REQ-036 | Total Nilai Barang rekap = Σ baris (baru) | POS-078 | 1/0/0/0 | Partial — tanpa negative/stress; angka Detail Order diasumsikan sama |
+| REQ-037 | Tanpa komponen Asuransi 0,2% (baru) | POS-023,079 | 2/0/0/0 | Covered |
+| REQ-038 | Edit Order & Lanjutkan Pengisian hitung ulang; Edit tanpa checkbox asuransi (baru) | POS-080,081; NEG-046 | 2/1/0/0 | Covered; Order Kembali tidak diverifikasi (gap) |
+| REQ-039 | Sanitasi input angka (baru) | NEG-011,047; EDG-040 | 0/2/1/0 | Partial — terverifikasi di Master Barang, Buat Order diasumsikan (ASM-040) |
 
 **Ringkasan status kini: Covered = 21, Partial = 11 (mayoritas rendah/by-design), Gap = 0.** Rekomendasi #6–#8 (tag NEG-027 sudah tercakup di #4; prioritas EDG-038; helper matcher kustom; negative ringan REQ-018/REQ-019) **belum** diterapkan dan tetap terbuka.
 
@@ -89,7 +96,7 @@ Kolom **Scenario IDs** dihitung dari tag `@REQ-xxx` yang **benar-benar tertulis*
 | REQ-011 | Pengisian manual per kombinasi alamat | POS-012..016; EDG-032; STR-002 | 5/0/1/1 | Partial — tidak ada `@negative` |
 | REQ-012 | Wizard 4 step | POS-002,011,030,031; NEG-001; EDG-021,034; STR-008,014 | 4/1/2/2 | **Covered** |
 | REQ-013 | Master Barang Step 2 | POS-019,020; NEG-029,030,031,032,035; EDG-024,025; STR-003,011 | 2/5/2/2 | **Covered** (kuat) |
-| REQ-014 | Asuransi & Nilai Barang | POS-021,022,023; NEG-010,011; EDG-004,005,026,027 | 3/2/4/0 | **Covered** |
+| REQ-014 | Asuransi & Nilai Barang (revisi 2026-12-02: master teks / manual tanpa master) | POS-021,022,023,075,076,077,082; NEG-010,011,045,047; EDG-004,005,026,027,040 | 7/4/5/0 | **Covered** |
 | REQ-015 | Nomor DO | POS-024,025,026; EDG-006,007,008; STR-005 | 3/0/3/1 | Partial — tidak ada `@negative` (field opsional, wajar) |
 | REQ-016 | Alert kapasitas informatif, non-blocking | POS-027,028,029; EDG-003,015,016; STR-004(shared) | 3/0/3/1 | **Covered** — negative memang **tidak relevan by design** (REQ eksplisit "tidak memblokir") |
 | REQ-017 | Validasi field wajib | POS-006,011; NEG-002..009,012..019,036 (17); EDG-009,010,011; STR-006 | 2/17/3/1 | **Covered** (paling kuat) |
@@ -103,7 +110,7 @@ Kolom **Scenario IDs** dihitung dari tag `@REQ-xxx` yang **benar-benar tertulis*
 | REQ-025 | Step 4 tanpa elemen Auto Stuffing | POS-038,058; STR-013 | 2/0/0/1 | Partial — tidak ada `@negative`/`@edge` (lihat gap bypass Step 4) |
 | REQ-026 | Step 4 Data Barang apa adanya | POS-039,040,041,045; EDG-009(shared),017,028; STR-006(shared),013(shared) | 4/0/3/2 | Partial — tidak ada `@negative` |
 | REQ-027 | Detail Order konsisten tanpa Auto Stuffing | POS-044,045,059; EDG-038 | 3/0/1/0 | Partial — tidak ada `@negative`/`@stress` (lihat gap bypass Detail Order) |
-| REQ-028 | Step 3 rekap dari input manual Step 2 | POS-032,033,034,035; EDG-012,013,014,036 | 4/0/4/0 | Partial — tidak ada `@negative`/`@stress` (severity rendah, sifat kalkulasi) |
+| REQ-028 | Step 3 rekap dari hasil Step 2 (revisi 2026-12-02) | POS-032,033,034,035,078,082; EDG-012,013,014,036 | 6/0/4/0 | Partial — tidak ada `@negative`/`@stress` (severity rendah, sifat kalkulasi) |
 | REQ-029 | Tipe Normal | POS-012(shared),044(shared),074 | 3/0/0/0 | Partial — hanya positive, tidak ada negative/edge |
 | REQ-030 | Tipe Multipickup | POS-013(shared),036,068; NEG-033; EDG-020(shared),035(shared) | 3/1/2/0 | **Covered** |
 | REQ-031 | Tipe Multidrop | POS-014(shared),037,072 | 3/0/0/0 | Partial — **tidak ada negative padanan NEG-033** (lihat rekomendasi) |
@@ -208,3 +215,22 @@ Tidak ditemukan pelanggaran lain seperti tag kategori yang tidak cocok dengan pr
 6. **[Rendah]** Tambahkan tag `@REQ-*` (atau catatan eksplisit ala ASM-016) pada `OMS014-NEG-027`; pertimbangkan menaikkan prioritas `OMS014-EDG-038` dari P3 ke P2 karena tetap menguji regresi elemen AS-OFF.
 7. **[Rendah, prasyarat teknis]** Sebelum implementasi Playwright, siapkan helper/matcher kustom untuk pseudo-assertion yang terdaftar di § Temuan Kualitas poin 4 (`toEqualBaseline`, `toHaveIncreasedBy`, `toBeWithinViewportWidth`, dll.), atau ganti dengan pola assertion standar Playwright yang setara.
 8. **[Opsional]** Tambah 1 scenario negative ringan untuk REQ-018 (mis. menu "Lihat No. Perjalanan" tidak tersedia/tidak relevan sebelum order berstatus `Ditugaskan`) dan REQ-019 (mis. label status tak dikenal tidak pernah dirender) untuk melengkapi baris Partial bersevrasi sedang pada RTM.
+
+---
+
+## Addendum 3 — 2026-12-02 (Nilai Barang)
+
+Improvement Nilai Barang (Master Barang per koli → Buat Order). Sumber kebenaran: `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`. **Diverifikasi FTL 2026-12-02; FCL berdasar pengamatan 2026-11-20/23** — skenario FCL memakai perilaku yang sama dan menyatakannya di notes.
+
+**Angka terbaru:** **185 scenario** (positive 81 / negative 47 / edge 39 / stress 18), sebelumnya 173 (73/45/37/18). Prioritas P1 65 / P2 76 / P3 44. Angka pada bagian-bagian lain berkas ini adalah kondisi historis review awal.
+
+**REQ direvisi:** REQ-014 (Nilai Barang master teks / manual wajib untuk tanpa master; Asuransi 0,2% tidak ada), REQ-028 (rekap dari hasil Step 2; Σ baris); AC-014.2/4/5/6, AC-025.4, AC-028.4; V3/V4; UI Inventory S-04/S-08/S-10/S-14.
+**REQ baru:** REQ-033 (master × Jumlah), REQ-034 (manual wajib kumulatif, 0 ditolak), REQ-035 (toggle), REQ-036 (Total Nilai Barang rekap), REQ-037 (tanpa komponen Asuransi), REQ-038 (Edit Order/Lanjutkan Pengisian; Edit tanpa checkbox), REQ-039 (sanitasi angka). ASM-038..ASM-041.
+
+**Skenario diubah (11):** OMS014-POS-021, POS-023, NEG-010, NEG-011, NEG-045, EDG-005, EDG-027 (isi/judul direvisi); POS-022, POS-032, EDG-026, EDG-036 (catatan/judul saja).
+**Skenario baru (12):** POS-075, POS-076, POS-077, POS-078, POS-079, POS-080, POS-081, POS-082 (8 positive; POS-082 = FCL); NEG-046, NEG-047 (2 negative); EDG-039, EDG-040 (2 edge).
+Konsistensi `.feature` ↔ `.scenarios.json`: 185/185 ID cocok, tanpa ID ganda; `totalScenarios`, `countsByCategory`, `summary.*` diperbarui.
+
+**Catatan observasi (bukan bug/failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS014-EDG-039; belum diputuskan user).
+
+**Gap tersisa:** (1) Order Kembali (ambil nilai master terbaru) tidak diverifikasi — tanpa skenario pasti; (2) FCL berdasar pengamatan 2026-11-20/23 (OMS014-POS-082); (3) sanitasi di Buat Order diasumsikan sama dengan Master Barang (ASM-040); (4) angka Total Nilai Barang di Detail Order belum diamati langsung selain tidak adanya komponen Asuransi; (5) assertion `selectorHint` pada skenario baru bersifat usulan (belum diharvest).

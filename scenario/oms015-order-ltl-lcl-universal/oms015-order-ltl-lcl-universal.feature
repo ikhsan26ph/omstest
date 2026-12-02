@@ -526,29 +526,35 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user membuka halaman "Detail Order" untuk order tersebut
     Then sistem menampilkan nilai "137" pada kolom "Jumlah" baris "SKU-PPR-001"
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-021 @REQ-022 @UI-098 @screen-buat-order-step2
-  Scenario: OMS015-POS-041 Mengaktifkan asuransi baris memunculkan input Nilai Barang
+  Scenario: OMS015-POS-041 Mengaktifkan asuransi baris barang tanpa nilai master memunculkan input Nilai Barang manual
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     Then sistem menampilkan "Tanpa Asuransi" pada baris "SKU-PPR-001"
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     Then sistem menampilkan input "Nilai Barang" pada baris "SKU-PPR-001"
     And sistem menampilkan prefix "Rp" pada input "Nilai Barang" baris "SKU-PPR-001"
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-021 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-POS-042 Menonaktifkan asuransi mengembalikan teks Tanpa Asuransi
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "365000"
     And user membatalkan centang checkbox "Asuransi" baris "SKU-PPR-001"
     Then sistem menampilkan "Tanpa Asuransi" pada baris "SKU-PPR-001"
     And sistem tidak menampilkan input "Nilai Barang" pada baris "SKU-PPR-001"
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-022 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-POS-043 Asuransikan Semua mencentang dan melepas seluruh baris
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 3 baris barang
+    And ketiga barang tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransikan Semua"
     Then sistem menampilkan seluruh checkbox "Asuransi" baris dalam kondisi tercentang
     And sistem menampilkan input "Nilai Barang" pada seluruh baris barang
@@ -565,10 +571,12 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user mencentang checkbox "Asuransi" baris "SKU-BKU-001"
     Then sistem menampilkan checkbox "Asuransikan Semua" dalam kondisi tercentang
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-022 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-POS-045 Asuransi sebagian baris diperbolehkan
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 3 baris barang
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "365000"
     And user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "100"
@@ -578,17 +586,19 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then user diarahkan ke halaman "Buat Order — Step 3 Vendor dan Harga"
     And sistem menampilkan "Tanpa Asuransi" pada baris "SKU-PPR-002"
 
+  # (revisi 2026-12-02) Baris komponen Asuransi (0,2%) tidak lagi ada (REQ-032 revisi 2026-12-02). diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-022 @REQ-032 @UI-099 @UI-100 @screen-buat-order-step3
-  Scenario: OMS015-POS-046 Status asuransi per barang ter-carry ke Step 3 dan Step 4
+  Scenario: OMS015-POS-046 Status asuransi per barang ter-carry ke Step 3 (rekap Total Nilai Barang) dan Step 4
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 2 baris barang
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "500000"
     And user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "100"
     And user mengisi field "Jumlah" baris "SKU-PPR-002" dengan "100"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan baris komponen "Asuransi"
-    And sistem menampilkan "(Total Nilai Barang = Rp500.000)"
+    Then sistem menampilkan "Rp500.000" pada kolom "Total Nilai Barang" rekap
+    And sistem tidak menampilkan baris komponen "Asuransi ("
     When user melengkapi seluruh field wajib Step 3
     And user mengklik tombol "Selanjutnya"
     Then sistem menampilkan nilai "Rp500.000" pada kolom "Nilai Barang" baris "SKU-PPR-001"
@@ -666,10 +676,12 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan nilai "10" pada field "Jumlah" baris "SKU-PPR-001"
     And sistem menampilkan nilai "30" pada field "Jumlah" baris "SKU-BKU-001"
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-027 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-POS-054 Helper error dan border error hilang setelah field diperbaiki
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "100"
     And user mengklik tombol "Selanjutnya"
@@ -808,23 +820,26 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan "Waktu Perjalanan"
     And sistem menampilkan "Waktu Perjalanan" bernilai "9 Hari"
 
+  # (revisi 2026-12-02) Skenario lama (baris Asuransi muncul) dibalik: bug lama tiket 2026-11-23 sudah tidak reproduce. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-032 @UI-099 @screen-buat-order-step3
-  Scenario: OMS015-POS-067 Baris Asuransi muncul saat ada barang diasuransikan
+  Scenario: OMS015-POS-067 Baris komponen Asuransi tidak muncul meski ada barang diasuransikan; rekap Total Nilai Barang tampil
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 2 baris barang
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "1000000"
     And user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "10"
     And user mengisi field "Jumlah" baris "SKU-PPR-002" dengan "10"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "Asuransi ("
-    And sistem menampilkan "(Total Nilai Barang = Rp1.000.000)"
+    Then sistem tidak menampilkan baris komponen "Asuransi ("
+    And sistem menampilkan "Rp1.000.000" pada kolom "Total Nilai Barang" rekap
 
+  # (revisi 2026-12-02) Rumus lama "+ Asuransi" dihapus. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-032 @UI-099 @screen-buat-order-step3
-  Scenario: OMS015-POS-068 Total Harga sama dengan DPP ditambah PPN dikurangi PPh ditambah Asuransi
+  Scenario: OMS015-POS-068 Total Harga sama dengan DPP ditambah PPN dikurangi PPh tanpa komponen Asuransi
     Given user login sebagai "Staff Operasional (Shipper)"
-    And persentase asuransi sistem bernilai "1%"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 2 baris barang
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "20000000"
     And user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "10"
@@ -834,21 +849,21 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user mencentang checkbox "Gunakan komponen harga"
     And user mengisi field "PPN" dengan "11"
     And user mengisi field "PPh" dengan "2"
-    Then sistem menampilkan "Asuransi (1%)" bernilai "Rp200.000"
-    And sistem menampilkan "Total Harga" bernilai "Rp11.100.000"
+    Then sistem tidak menampilkan baris komponen "Asuransi ("
+    And sistem menampilkan "Total Harga" bernilai "Rp10.900.000"
 
+  # (revisi 2026-12-02) Sebelumnya: Asuransi dan Total Harga ikut berubah (Rp10.300.000) - dibalik. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-032 @UI-099 @screen-buat-order-step3
-  Scenario: OMS015-POS-069 Mengubah Nilai Barang di Step 2 memperbarui Asuransi dan Total Harga
+  Scenario: OMS015-POS-069 Mengubah Nilai Barang di Step 2 memperbarui rekap Total Nilai Barang tanpa mengubah Total Harga
     Given user login sebagai "Staff Operasional (Shipper)"
-    And persentase asuransi sistem bernilai "1%"
-    And user berada di halaman "Buat Order — Step 3 Vendor dan Harga" dengan barang "SKU-PPR-001" diasuransikan senilai "10000000" dan Harga "10000000"
-    Then sistem menampilkan "Asuransi (1%)" bernilai "Rp100.000"
+    And user berada di halaman "Buat Order — Step 3 Vendor dan Harga" dengan barang "SKU-PPR-001" (tanpa nilai master) diasuransikan senilai "10000000" dan Harga "10000000"
+    Then sistem menampilkan "Rp10.000.000" pada kolom "Total Nilai Barang" rekap
     When user mengklik tombol "Sebelumnya"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "30000000"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "Asuransi (1%)" bernilai "Rp300.000"
-    And sistem menampilkan "(Total Nilai Barang = Rp30.000.000)"
-    And sistem menampilkan "Total Harga" bernilai "Rp10.300.000"
+    Then sistem menampilkan "Rp30.000.000" pada kolom "Total Nilai Barang" rekap
+    And sistem tidak menampilkan baris komponen "Asuransi ("
+    And sistem menampilkan "Total Harga" bernilai "Rp10.000.000"
 
   @positive @priority-medium @REQ-033 @REQ-039 @UI-D03 @screen-pop-up-konfirmasi
   Scenario: OMS015-POS-070 Simpan ke Draf dari Step 3 menghasilkan status Isi Data Vendor
@@ -924,6 +939,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan chip "DO-200"
     And sistem menampilkan chip "Nomor DO" di atas tabel "Data Barang"
 
+  # (revisi 2026-12-02) Tetap valid; nominal = nilai manual kumulatif atau master x Jumlah. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-medium @REQ-036 @UI-100 @screen-buat-order-step4
   Scenario: OMS015-POS-077 Penanda asuransi menampilkan nominal untuk baris berasuransi dan Tanpa Asuransi untuk lainnya
     Given user login sebagai "Staff Operasional (Shipper)"
@@ -932,6 +948,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan nilai "Rp365.000" pada kolom "Nilai Barang" baris "SKU-PPR-001"
     And sistem menampilkan "Tanpa Asuransi" pada baris "SKU-PPR-002"
 
+  # (revisi 2026-12-02) Baris komponen Asuransi di Detail Order tidak ada lagi (bug lama tiket 2026-11-23 tidak reproduce 2026-12-02). diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-medium @REQ-036 @UI-101 @screen-detail-order
   Scenario: OMS015-POS-078 Penanda asuransi konsisten antara Step 4 dan Detail Order
     Given user login sebagai "Staff Operasional (Shipper)"
@@ -940,7 +957,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     When user membuka halaman "Detail Order" untuk order tersebut
     Then sistem menampilkan nilai "Rp365.000" pada kolom "Nilai Barang" baris "SKU-PPR-001"
     And sistem menampilkan "Tanpa Asuransi" pada baris "SKU-PPR-002"
-    And sistem menampilkan "Asuransi ("
+    And sistem tidak menampilkan baris komponen "Asuransi ("
 
   @positive @priority-high @REQ-037 @UI-100 @UI-096 @screen-buat-order-step4
   Scenario: OMS015-POS-079 Simpan mengubah status menjadi Menunggu Penugasan dan mengarahkan ke Daftar Order
@@ -1018,11 +1035,13 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     When user berada di halaman "Daftar Order"
     Then sistem menampilkan badge status "Isi Data Vendor" pada draft order tersebut
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-039 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-POS-086 Lanjutkan Pengisian me-restore seluruh data termasuk chip DO dan status asuransi
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat draft order LTL berstatus "Isi Data Muatan" dengan 2 barang, Nomor DO "DO-100,DO-200", dan barang "SKU-PPR-001" diasuransikan senilai "365000"
     And user berada di halaman "Daftar Order"
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mengklik tombol "Aksi" pada baris draft order tersebut
     And user mengklik menu "Lanjutkan Pengisian"
     Then user diarahkan ke halaman "Buat Order — Step 2 Data Barang"
@@ -1611,10 +1630,12 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then user tetap berada di halaman "Buat Order — Step 2 Data Barang"
     And sistem tidak menampilkan nilai "-5" pada field "Jumlah" baris "SKU-PPR-001"
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @negative @priority-high @REQ-021 @REQ-027 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-NEG-029 Nilai Barang kosong saat asuransi aktif menampilkan pesan Nilai Barang harus diisi
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "200"
     And user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengklik tombol "Selanjutnya"
@@ -1622,10 +1643,12 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan "Nilai Barang harus diisi"
     And sistem menampilkan field "Nilai Barang" baris "SKU-PPR-001" dengan border error
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @negative @priority-high @REQ-021 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-NEG-030 Nilai Barang bernilai 0 saat asuransi aktif menahan navigasi
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "200"
     And user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "0"
@@ -1633,15 +1656,16 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then user tetap berada di halaman "Buat Order — Step 2 Data Barang"
     And sistem menampilkan "Nilai Barang harus diisi"
 
+  # (revisi 2026-12-02) Skenario lama "negatif ditolak" diganti sanitasi input (ground truth 2026-12-02). diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @negative @priority-medium @REQ-021 @UI-098 @screen-buat-order-step2
-  Scenario: OMS015-NEG-031 Nilai Barang negatif ditolak
+  Scenario: OMS015-NEG-031 Nilai Barang negatif disanitasi: tanda minus dibuang
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
-    And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "-100000"
-    And user mengklik tombol "Selanjutnya"
-    Then user tetap berada di halaman "Buat Order — Step 2 Data Barang"
-    And sistem tidak menampilkan nilai "-100.000" pada field "Nilai Barang" baris "SKU-PPR-001"
+    And user mengetik "-100000" pada field "Nilai Barang" baris "SKU-PPR-001"
+    Then field "Nilai Barang" baris "SKU-PPR-001" menampilkan angka "100000" tanpa tanda minus
+    And field "Nilai Barang" tidak pernah menampilkan nilai negatif
 
   @negative @priority-high @REQ-022 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-NEG-032 Melepas satu baris setelah Asuransikan Semua membuat kontrol tidak tercentang penuh
@@ -1843,6 +1867,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     When user membuka halaman "Detail Order" untuk order "ORD-LCL-0001"
     Then sistem tidak menampilkan "Waktu Perjalanan"
 
+  # (revisi 2026-12-02) Tetap valid setelah revisi 2026-12-02 (tidak ada komponen Asuransi baik dengan maupun tanpa barang berasuransi, lihat POS-067).
   @negative @priority-high @REQ-032 @UI-099 @screen-buat-order-step3
   Scenario: OMS015-NEG-052 Tanpa barang diasuransikan baris Asuransi tidak muncul dan rekap menampilkan Tanpa Asuransi
     Given user login sebagai "Staff Operasional (Shipper)"
@@ -2441,21 +2466,25 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem tidak menyimpan nilai "1,5" pada field "Jumlah" baris "SKU-PPR-001"
     And sistem menampilkan nilai integer atau pesan validasi pada field "Jumlah" baris "SKU-PPR-001"
 
+  # (revisi 2026-12-02) Catatan "(Total Nilai Barang = ...)" milik baris Asuransi sudah tidak ada. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-medium @REQ-021 @UI-098 @screen-buat-order-step2
-  Scenario: OMS015-EDG-023 Nilai Barang dengan pemisah ribuan diformat benar
+  Scenario: OMS015-EDG-023 Nilai Barang manual diformat angka dan terekap pada Total Nilai Barang
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "1234567"
-    Then sistem menampilkan nilai "1.234.567" pada field "Nilai Barang" baris "SKU-PPR-001"
+    Then field "Nilai Barang" baris "SKU-PPR-001" menampilkan angka "1234567" (pemisah ribuan toleran)
     When user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "10"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "(Total Nilai Barang = Rp1.234.567)"
+    Then sistem menampilkan "Rp1.234.567" pada kolom "Total Nilai Barang" rekap (nilai manual kumulatif, tidak dikali Jumlah)
 
+  # (revisi 2026-12-02) Nilai Barang manual hanya untuk barang tanpa nilai master; diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-high @REQ-021 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-EDG-024 Menonaktifkan asuransi menghapus kewajiban Nilai Barang dan navigasi diizinkan
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "100"
     And user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengklik tombol "Selanjutnya"
@@ -2621,29 +2650,31 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user mengklik tombol "Selanjutnya"
     Then user diarahkan ke halaman "Buat Order — Step 4 Review"
 
+  # (revisi 2026-12-02) Semantik "hanya barang berasuransi" dipertahankan (tidak dibantah ground truth). diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-high @REQ-032 @UI-099 @screen-buat-order-step3
   Scenario: OMS015-EDG-040 Hanya satu dari lima barang diasuransikan menghasilkan Total Nilai Barang dari barang tersebut saja
     Given user login sebagai "Staff Operasional (Shipper)"
-    And persentase asuransi sistem bernilai "1%"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 5 baris barang dan seluruh Jumlah terisi
+    And barang "SKU-BKU-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-BKU-001"
     And user mengisi field "Nilai Barang" baris "SKU-BKU-001" dengan "4500000"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "(Total Nilai Barang = Rp4.500.000)"
-    And sistem menampilkan "Asuransi (1%)" bernilai "Rp45.000"
+    Then sistem menampilkan "Rp4.500.000" pada kolom "Total Nilai Barang" rekap
+    And sistem tidak menampilkan baris komponen "Asuransi ("
 
+  # (revisi 2026-12-02) diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-high @REQ-032 @UI-099 @screen-buat-order-step3
   Scenario: OMS015-EDG-041 Seluruh barang diasuransikan menghasilkan Total Nilai Barang dari seluruh baris
     Given user login sebagai "Staff Operasional (Shipper)"
-    And persentase asuransi sistem bernilai "1%"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 3 baris barang dan seluruh Jumlah terisi
+    And ketiga barang tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransikan Semua"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "1000000"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-002" dengan "2000000"
     And user mengisi field "Nilai Barang" baris "SKU-BKU-001" dengan "3000000"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "(Total Nilai Barang = Rp6.000.000)"
-    And sistem menampilkan "Asuransi (1%)" bernilai "Rp60.000"
+    Then sistem menampilkan "Rp6.000.000" pada kolom "Total Nilai Barang" rekap
+    And sistem tidak menampilkan baris komponen "Asuransi ("
     And sistem tidak menampilkan "Tanpa Asuransi"
 
   @edge @priority-medium @REQ-031 @UI-101 @screen-detail-order
@@ -2654,15 +2685,16 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     When user membuka halaman "Detail Order" untuk order tersebut
     Then sistem menampilkan "Waktu Perjalanan" bernilai "4 Hari"
 
+  # (revisi 2026-12-02) Langkah awal diganti: sebelumnya menegaskan baris Asuransi tampil (sudah tidak ada). diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-medium @REQ-033 @REQ-032 @UI-099 @screen-buat-order-step3
   Scenario: OMS015-EDG-043 Kembali ke Step 2 menghapus barang berasuransi lalu maju ke Step 3
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 3 Vendor dan Harga" dengan hanya barang "SKU-PPR-001" diasuransikan
-    Then sistem menampilkan "Asuransi ("
+    Then sistem menampilkan nominal pada kolom "Total Nilai Barang" rekap
     When user mengklik tombol "Sebelumnya"
     And user mengklik tombol "Hapus" baris "SKU-PPR-001"
     And user mengklik tombol "Selanjutnya"
-    Then sistem tidak menampilkan "Asuransi ("
+    Then sistem tidak menampilkan baris komponen "Asuransi ("
     And sistem menampilkan "Tanpa Asuransi" pada kolom "Total Nilai Barang"
 
   @edge @priority-medium @REQ-034 @UI-100 @screen-buat-order-step4
@@ -2683,14 +2715,15 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem tidak menampilkan "Armada 1"
     And sistem tidak menampilkan "Kontainer 1"
 
+  # (revisi 2026-12-02) diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-medium @REQ-036 @UI-100 @screen-buat-order-step4
   Scenario: OMS015-EDG-046 Seluruh barang diasuransikan menampilkan nominal pada seluruh baris Review
     Given user login sebagai "Staff Operasional (Shipper)"
     And user membuat order LTL dengan 3 barang yang seluruhnya diasuransikan
-    When user berada di halaman "Buat Order — Step 4 Review"
+    And user berada di halaman "Buat Order — Step 4 Review"
     Then sistem tidak menampilkan "Tanpa Asuransi"
     And sistem menampilkan nominal pada kolom "Nilai Barang" untuk seluruh baris
-    And sistem menampilkan "Asuransi ("
+    And sistem tidak menampilkan baris komponen "Asuransi ("
 
   @edge @priority-high @REQ-037 @UI-100 @screen-buat-order-step4
   Scenario: OMS015-EDG-047 Klik Simpan dua kali secara cepat hanya membentuk satu order
@@ -2753,16 +2786,18 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan pesan validasi minimal satu barang
     And sistem tidak menampilkan "Perubahan berhasil disimpan"
 
+  # (revisi 2026-12-02) Asuransikan Semua LTL/LCL tetap ada di Edit Order (MATRIKS Edit Order); ketiadaan checkbox hanya FTL/FCL. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-high @REQ-043 @REQ-032 @UI-D07 @screen-edit-order
-  Scenario: OMS015-EDG-053 Mengubah status asuransi pada Edit Order memperbarui Asuransi dan Total Harga
+  Scenario: OMS015-EDG-053 Mengubah status asuransi pada Edit Order memperbarui rekap Total Nilai Barang tanpa komponen Asuransi
     Given user login sebagai "Staff Operasional (Shipper)"
-    And persentase asuransi sistem bernilai "1%"
     And user berada di halaman "Edit Order" untuk order LTL berstatus "Menunggu Penugasan" dengan Harga "10000000" tanpa barang diasuransikan
-    Then sistem tidak menampilkan "Asuransi ("
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
+    Then sistem tidak menampilkan baris komponen "Asuransi ("
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "5000000"
-    Then sistem menampilkan "Asuransi (1%)" bernilai "Rp50.000"
-    And sistem menampilkan "Total Harga" bernilai "Rp10.050.000"
+    Then sistem tetap tidak menampilkan baris komponen "Asuransi ("
+    And sistem menampilkan "Rp5.000.000" pada kolom "Total Nilai Barang" rekap
+    And sistem menampilkan "Total Harga" bernilai "Rp10.000.000"
 
   @edge @priority-medium @REQ-042 @UI-D07 @screen-edit-order
   Scenario: OMS015-EDG-054 ID Order dan Tanggal Dibuat read-only pada Edit Order
@@ -3056,10 +3091,12 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan counter barang terpilih bernilai "0" atau counter tidak dirender
     And sistem tidak menampilkan pesan error sistem
 
+  # (revisi 2026-12-02) Asersi pindah dari catatan "(Total Nilai Barang = ...)" ke rekap Total Nilai Barang. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @stress @priority-low @REQ-021 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-STR-012 Nilai Barang berisi 15 digit
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "SKU-PPR-001" sudah ditambahkan
+    And barang "SKU-PPR-001" tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransi" baris "SKU-PPR-001"
     And user mengisi field "Nilai Barang" baris "SKU-PPR-001" dengan "999999999999999"
     And user mengisi field "Jumlah" baris "SKU-PPR-001" dengan "1"
@@ -3085,16 +3122,17 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan "Total Harga" bernilai "Rp999.999.999.999"
     And sistem tidak menampilkan nilai yang terpotong pada "Total Harga"
 
+  # (revisi 2026-12-02) diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @stress @priority-medium @REQ-032 @UI-099 @screen-buat-order-step3
-  Scenario: OMS015-STR-015 Perhitungan Asuransi atas 100 barang yang diasuransikan
+  Scenario: OMS015-STR-015 Agregasi Total Nilai Barang atas 100 barang yang diasuransikan tanpa komponen Asuransi
     Given user login sebagai "Staff Operasional (Shipper)"
-    And persentase asuransi sistem bernilai "1%"
     And user berada di halaman "Buat Order — Step 2 Data Barang" dengan 100 baris barang dan seluruh Jumlah terisi
+    And seluruh barang tidak memiliki Nilai Barang di Master Barang
     When user mencentang checkbox "Asuransikan Semua"
     And user mengisi seluruh field "Nilai Barang" pada 100 baris dengan nilai "1000000"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "(Total Nilai Barang = Rp100.000.000)"
-    And sistem menampilkan "Asuransi (1%)" bernilai "Rp1.000.000"
+    Then sistem menampilkan "Rp100.000.000" pada kolom "Total Nilai Barang" rekap
+    And sistem tidak menampilkan baris komponen "Asuransi ("
 
   @stress @priority-low @REQ-029 @UI-099 @screen-buat-order-step3
   Scenario: OMS015-STR-016 Toggle Gunakan komponen harga sebanyak 30 kali
@@ -3278,3 +3316,152 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And isi clipboard tidak memuat "Nama Barang" pada baris 1
     And sistem menampilkan 7 baris pada tabel "Data No. Resi"
     And sistem tidak menghapus baris manapun pada tabel "Data No. Resi"
+
+  # ==========================================================================
+  # ADDENDUM 2026-12-02 — Improvement Nilai Barang (Master Barang per koli -> Buat Order)
+  # REQ-061..REQ-065; POS-115..122, NEG-095..096, EDG-072..073. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  # ==========================================================================
+
+  # (revisi 2026-12-02) diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-061 @REQ-021 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-POS-115 Nilai master tampil sebagai teks sama dengan nilai master dikali Jumlah
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And master barang "AUTOTEST-20261202-NBA" bernilai Nilai Barang "100000" dan "AUTOTEST-20261202-NBB" tanpa Nilai Barang
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBA" dan "AUTOTEST-20261202-NBB" sudah ditambahkan
+    When user mencentang checkbox "Asuransikan Semua"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBA" dengan "3"
+    Then sistem menampilkan teks "Rp 300.000" pada kolom "Nilai Barang" baris "AUTOTEST-20261202-NBA"
+    And baris "AUTOTEST-20261202-NBA" tidak memiliki textbox "Nilai Barang"
+
+  # (revisi 2026-12-02) Perilaku "Jumlah kosong = nilai per koli" adalah CATATAN OBSERVASI (belum diputuskan user), bukan bug dan bukan failed. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-061 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-POS-116 Nilai master dihitung ulang tiap Jumlah berubah dan kembali per koli saat Jumlah dikosongkan
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And master barang "AUTOTEST-20261202-NBA" bernilai Nilai Barang "100000" dan "AUTOTEST-20261202-NBB" tanpa Nilai Barang
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBA" dan "AUTOTEST-20261202-NBB" sudah ditambahkan
+    When user mencentang checkbox "Asuransikan Semua"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBA" dengan "3"
+    Then sistem menampilkan teks "Rp 300.000" pada baris "AUTOTEST-20261202-NBA"
+    When user mengubah field "Jumlah" baris "AUTOTEST-20261202-NBA" menjadi "6"
+    Then sistem menampilkan teks "Rp 600.000" pada baris "AUTOTEST-20261202-NBA"
+    When user mengosongkan field "Jumlah" baris "AUTOTEST-20261202-NBA"
+    Then sistem menampilkan teks "Rp 100.000" (nilai per koli) pada baris "AUTOTEST-20261202-NBA"
+
+  # (revisi 2026-12-02) Nilai manual tidak disimpan ke Master Barang. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-062 @REQ-021 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-POS-117 Barang tanpa nilai master mewajibkan Nilai Barang manual yang bersifat kumulatif
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And master barang "AUTOTEST-20261202-NBA" bernilai Nilai Barang "100000" dan "AUTOTEST-20261202-NBB" tanpa Nilai Barang
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBA" dan "AUTOTEST-20261202-NBB" sudah ditambahkan
+    When user mencentang checkbox "Asuransikan Semua"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBB" dengan "2"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBA" dengan "3"
+    And user mengisi field "Nilai Barang" baris "AUTOTEST-20261202-NBB" dengan "500000"
+    When user mengubah field "Jumlah" baris "AUTOTEST-20261202-NBB" menjadi "5"
+    Then field "Nilai Barang" baris "AUTOTEST-20261202-NBB" tetap bernilai "500000" (tidak dikali Jumlah)
+    When user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan halaman "Buat Order — Step 3 Vendor dan Harga"
+
+  # (revisi 2026-12-02) Menggantikan perilaku lama "mencentang ulang mewajibkan isi ulang". Terverifikasi pada FTL (checkbox per armada); LTL/LCL (per baris/Asuransikan Semua) berdasar pengamatan 2026-11-20/23. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-063 @REQ-021 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-POS-118 Toggle asuransi: nilai manual dipertahankan dan nilai master dihitung ulang
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And master barang "AUTOTEST-20261202-NBA" bernilai Nilai Barang "100000" dan "AUTOTEST-20261202-NBB" tanpa Nilai Barang
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBA" dan "AUTOTEST-20261202-NBB" sudah ditambahkan
+    When user mencentang checkbox "Asuransikan Semua"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBA" dengan "3"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBB" dengan "2"
+    And user mengisi field "Nilai Barang" baris "AUTOTEST-20261202-NBB" dengan "500000"
+    When user membatalkan centang "Asuransikan Semua"
+    Then sistem menampilkan "Tanpa Asuransi" pada kedua baris dan tidak menampilkan nilai maupun validasi Nilai Barang
+    When user mencentang kembali "Asuransikan Semua"
+    Then sistem menampilkan teks "Rp 300.000" pada baris "AUTOTEST-20261202-NBA" (dihitung ulang)
+    And field "Nilai Barang" baris "AUTOTEST-20261202-NBB" masih "500000" (manual dipertahankan)
+
+  # (revisi 2026-12-02) Nilai Barang adalah informasi nilai barang untuk vendor, bukan premi asuransi. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-064 @REQ-032 @UI-098 @UI-099 @screen-buat-order-step3
+  Scenario: OMS015-POS-119 Step 3 merekap Total Nilai Barang dari nilai master dikali Jumlah ditambah nilai manual
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And master barang "AUTOTEST-20261202-NBA" bernilai Nilai Barang "100000" dan "AUTOTEST-20261202-NBB" tanpa Nilai Barang
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBA" dan "AUTOTEST-20261202-NBB" sudah ditambahkan
+    When user mencentang checkbox "Asuransikan Semua"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBA" dengan "3"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBB" dengan "2"
+    And user mengisi field "Nilai Barang" baris "AUTOTEST-20261202-NBB" dengan "500000"
+    And user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan "Rp800.000" (300.000 + 500.000) pada kolom "Total Nilai Barang" rekap
+    And sistem tidak menampilkan baris komponen "Asuransi (0,2%)"
+
+  # (revisi 2026-12-02) Bug lama tiket user 2026-11-23 (komponen Asuransi 0,2% di Step 3/4/Detail) tidak reproduce 2026-12-02. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-064 @REQ-032 @UI-101 @screen-detail-order
+  Scenario: OMS015-POS-120 Detail Order memuat Total Nilai Barang tanpa baris komponen Asuransi 0,2 persen
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And order LTL final berisi barang "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" nilai manual "500000" sudah tersimpan
+    When user membuka halaman "Detail Order" untuk order tersebut
+    Then sistem menampilkan "Rp800.000" pada "Total Nilai Barang"
+    And sistem tidak menampilkan baris komponen "Asuransi (0,2%)"
+
+  # (revisi 2026-12-02) Pada FTL (diverifikasi) tidak ada checkbox Tambahkan Asuransi di Edit Order; untuk LTL/LCL Asuransikan Semua tetap ada di Edit Order (MATRIKS Edit Order) - tidak di-assert di sini. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-065 @REQ-043 @UI-D07 @screen-edit-order
+  Scenario: OMS015-POS-121 Edit Order menghitung ulang nilai master saat Jumlah berubah dan mempertahankan nilai manual
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And user berada di halaman "Edit Order" untuk order LTL berstatus "Menunggu Penugasan" berisi "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" nilai manual "500000"
+    Then sistem menampilkan teks "Rp 300.000" pada baris "AUTOTEST-20261202-NBA"
+    When user mengubah field "Jumlah" baris "AUTOTEST-20261202-NBA" menjadi "6"
+    Then sistem menampilkan teks "Rp 600.000" pada baris "AUTOTEST-20261202-NBA"
+    And rekap "Total Nilai Barang" menjadi "Rp1.100.000"
+    And nilai manual baris "AUTOTEST-20261202-NBB" tetap "500000"
+
+  # (revisi 2026-12-02) Order Kembali (harus mengambil nilai master terbaru) belum diverifikasi - GAP, tidak ada skenario pasti. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @positive @priority-high @REQ-065 @REQ-039 @UI-103 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-POS-122 Lanjutkan Pengisian menghitung ulang nilai master saat Jumlah berubah dan mempertahankan nilai manual
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And draf order LTL berisi "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" nilai manual "500000" tersimpan via "Simpan ke Draf"
+    When user membuka menu "..." baris draf lalu memilih "Lanjutkan Pengisian"
+    Then sistem menampilkan teks "Rp 300.000" pada baris "AUTOTEST-20261202-NBA"
+    When user mengubah field "Jumlah" baris "AUTOTEST-20261202-NBA" menjadi "6"
+    Then sistem menampilkan teks "Rp 600.000" pada baris "AUTOTEST-20261202-NBA"
+    And nilai manual baris "AUTOTEST-20261202-NBB" tetap "500000"
+
+  # (revisi 2026-12-02) diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @negative @priority-medium @REQ-062 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-NEG-095 Input Nilai Barang menolak huruf sehingga field tetap kosong dan wajib diisi
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBB" tanpa nilai master sudah ditambahkan
+    When user mencentang checkbox "Asuransi" baris "AUTOTEST-20261202-NBB"
+    And user mengisi field "Jumlah" baris "AUTOTEST-20261202-NBB" dengan "2"
+    And user mengetik "abc" pada field "Nilai Barang" baris "AUTOTEST-20261202-NBB"
+    Then field "Nilai Barang" baris "AUTOTEST-20261202-NBB" tetap kosong
+    When user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan "Nilai Barang harus diisi" dan user tetap di Step 2
+
+  # (revisi 2026-12-02) diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @negative @priority-medium @REQ-061 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-NEG-096 Barang bernilai master tidak menyediakan textbox Nilai Barang yang dapat diubah
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And master barang "AUTOTEST-20261202-NBA" bernilai Nilai Barang "100000" dan "AUTOTEST-20261202-NBB" tanpa Nilai Barang
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBA" dan "AUTOTEST-20261202-NBB" sudah ditambahkan
+    When user mencentang checkbox "Asuransi" baris "AUTOTEST-20261202-NBA"
+    Then baris "AUTOTEST-20261202-NBA" tidak memiliki textbox "Nilai Barang"
+    And baris "AUTOTEST-20261202-NBA" menampilkan teks nilai master (read-only)
+
+  # (revisi 2026-12-02) Perilaku apa adanya hasil verifikasi live (bukan keputusan desain); pemisah ribuan pada tampilan tidak diverifikasi. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @edge @priority-medium @REQ-062 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-EDG-072 Sanitasi Nilai Barang: titik desimal dan tanda minus dibuang sehingga hanya angka bulat
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBB" tanpa nilai master sudah ditambahkan
+    When user mencentang checkbox "Asuransi" baris "AUTOTEST-20261202-NBB"
+    And user mengetik "12.5" pada field "Nilai Barang" baris "AUTOTEST-20261202-NBB"
+    Then field "Nilai Barang" menampilkan "125"
+    When user mengetik "-500" pada field "Nilai Barang"
+    Then field "Nilai Barang" menampilkan "500"
+
+  # (revisi 2026-12-02) OBSERVASI, BUKAN BUG dan bukan failed (bug nomor 3 tiket lama; belum diputuskan user). Catat hasil apa adanya. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  @edge @priority-low @REQ-061 @UI-098 @screen-buat-order-step2
+  Scenario: OMS015-EDG-073 Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong
+    Given user login sebagai "Staff Operasional (Shipper)"
+    And master barang "AUTOTEST-20261202-NBA" bernilai Nilai Barang "100000" dan "AUTOTEST-20261202-NBB" tanpa Nilai Barang
+    And user berada di halaman "Buat Order — Step 2 Data Barang" dengan barang "AUTOTEST-20261202-NBA" dan "AUTOTEST-20261202-NBB" sudah ditambahkan
+    When user mencentang checkbox "Asuransikan Semua" dengan Jumlah kedua baris masih kosong
+    Then baris "AUTOTEST-20261202-NBA" menampilkan teks "Rp 100.000" (nilai per koli)
+    And baris "AUTOTEST-20261202-NBB" menampilkan textbox "Nilai Barang" dengan kolom "Rp" kosong

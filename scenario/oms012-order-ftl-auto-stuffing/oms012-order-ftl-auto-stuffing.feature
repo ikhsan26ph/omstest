@@ -336,27 +336,28 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "Total Kubikasi: 1,8"
     And sistem menampilkan "Total Berat: 1.250"
 
+  # (revisi 2026-12-02) Nilai master kini teks (master x Jumlah), bukan input manual wajib.
   @positive @priority-high @REQ-024 @screen-step-2-data-barang
-  Scenario: OMS012-POS-033 - Mencentang asuransi memunculkan kolom Nilai Barang yang wajib
+  Scenario: OMS012-POS-033 - Mencentang asuransi memunculkan kolom Nilai Barang berisi teks nilai master dikali Jumlah
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And barang "SKU-PPR-001" sudah ditambahkan pada "Armada 1"
+    And barang "AUTOTEST-20261202-NBA" bernilai master "100000" per koli sudah ditambahkan pada "Armada 1" dengan Jumlah "3"
     Then sistem tidak menampilkan "Nilai Barang"
     When user mencentang checkbox "Tambahkan Asuransi"
     Then sistem menampilkan "Nilai Barang"
     And sistem menampilkan "Berlaku untuk seluruh barang pada armada ini"
-    When user mengisi field "Nilai Barang" dengan "1320000"
-    Then sistem menampilkan "Rp1.320.000"
+    And sistem menampilkan "Rp 300.000" sebagai teks (bukan field input)
 
+  # (revisi 2026-12-02) Tidak ada lagi komponen Asuransi (0,2%) pada Harga Step 3.
   @positive @priority-high @REQ-025 @screen-step-2-data-barang
-  Scenario: OMS012-POS-034 - Status asuransi per armada terbawa ke Step 3 dan Step 4
+  Scenario: OMS012-POS-034 - Status asuransi per armada terbawa ke Step 3 dan Step 4 tanpa komponen Asuransi 0,2%
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And barang "SKU-PPR-001" sudah ditambahkan pada "Armada 1" dengan Jumlah "100"
+    And "Armada 1" berisi "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" Jumlah "2"
     When user mencentang checkbox "Tambahkan Asuransi"
-    And user mengisi field "Nilai Barang" dengan "1320000"
+    And user mengisi field "Nilai Barang AUTOTEST-20261202-NBB" dengan "500000"
     And user mengklik tombol "Selanjutnya"
     Then user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
     When user mencentang checkbox "Gunakan komponen harga"
-    Then sistem menampilkan "Asuransi"
+    Then sistem tidak menampilkan "Asuransi (0,2%)"
     When user mengklik tombol "Selanjutnya"
     Then user diarahkan ke halaman "Buat Order - Step 4 Review"
     And sistem menampilkan "Diasuransikan"
@@ -730,16 +731,16 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "PPh (2%)"
     And sistem menampilkan "Rp11.892.000"
 
+  # (revisi 2026-12-02) REQ-052 dibalik: komponen Asuransi 0,2% tidak ada lagi (bug lama tiket 2026-11-23 sudah tidak reproduce).
   @positive @priority-high @REQ-052 @screen-step-3-vendor-harga
-  Scenario: OMS012-POS-071 - Komponen Asuransi dihitung ke dalam Total Harga
+  Scenario: OMS012-POS-071 - Ringkasan harga Step 3 tidak memuat komponen Asuransi 0,2% walau ada armada berasuransi
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga"
-    And terdapat armada dengan "Tambahkan Asuransi" tercentang dan Total Nilai Barang "100.000.000"
+    And terdapat armada dengan "Tambahkan Asuransi" tercentang dengan Total Nilai Barang "800.000"
     And user telah mengisi field "Harga" dengan "12000000"
     When user mencentang checkbox "Gunakan komponen harga"
-    And user mengisi field "Asuransi" dengan "0,2"
-    Then sistem menampilkan "Asuransi (0,2%)"
-    And sistem menampilkan "Rp200.000"
-    And sistem menampilkan "Total Nilai Barang = Rp100.000.000"
+    Then sistem tidak menampilkan "Asuransi (0,2%)"
+    And sistem tidak menampilkan "Total Nilai Barang = Rp" sebagai catatan komponen Asuransi
+    And sistem menampilkan "Rp. 800.000" pada kolom "Total Nilai Barang" rekap armada
 
   @positive @priority-high @REQ-053 @screen-step-3-vendor-harga
   Scenario: OMS012-POS-072 - Simpan ke Draf pada Step 3 menghasilkan status Isi Data Vendor
@@ -1333,14 +1334,14 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "border field Jumlah berwarna error"
     And user diarahkan ke halaman "Buat Order - Step 2 Data Barang"
 
-  @negative @priority-high @REQ-024 @screen-step-2-data-barang
-  Scenario: OMS012-NEG-026 - Nilai Barang kosong saat asuransi aktif ditolak
+  # (revisi 2026-12-02) Wajib hanya untuk barang tanpa nilai master.
+  @negative @priority-high @REQ-080 @screen-step-2-data-barang
+  Scenario: OMS012-NEG-026 - Barang tanpa nilai master dengan asuransi aktif: Nilai Barang manual kosong ditolak
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And barang "SKU-PPR-001" sudah ditambahkan pada "Armada 1" dengan Jumlah "100"
+    And barang "AUTOTEST-20261202-NBB" tanpa nilai master sudah ditambahkan pada "Armada 1" dengan Jumlah "2"
     When user mencentang checkbox "Tambahkan Asuransi"
     And user mengklik tombol "Selanjutnya"
     Then sistem menampilkan "Nilai Barang harus diisi"
-    And sistem menampilkan "border field Nilai Barang berwarna error"
     And user diarahkan ke halaman "Buat Order - Step 2 Data Barang"
 
   @negative @priority-high @REQ-025 @screen-step-2-data-barang
@@ -2062,34 +2063,39 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "Kubikasi dan Berat melebihi kapasitas armada"
     And sistem menampilkan "tombol Selanjutnya dalam keadaan aktif"
 
-  @edge @priority-medium @REQ-024 @screen-step-2-data-barang
-  Scenario: OMS012-EDG-023 - Nilai Barang bernilai nol diterima
+  # (revisi 2026-12-02) Skenario lama ('0 diterima') dibalik.
+  @edge @priority-medium @REQ-080 @screen-step-2-data-barang
+  Scenario: OMS012-EDG-023 - Nilai Barang manual bernilai nol ditolak dengan pesan Nilai Barang harus diisi
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And "Armada 1" memiliki "Tambahkan Asuransi" tercentang
+    And "Armada 1" memiliki "Tambahkan Asuransi" tercentang dan barang "AUTOTEST-20261202-NBB" tanpa nilai master
     When user mengisi field "Nilai Barang" dengan "0"
     And user mengklik tombol "Selanjutnya"
-    Then sistem tidak menampilkan "Nilai Barang harus diisi"
-    And user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
+    Then sistem menampilkan "Nilai Barang harus diisi"
+    And user diarahkan ke halaman "Buat Order - Step 2 Data Barang"
 
-  @edge @priority-medium @REQ-024 @screen-step-2-data-barang
-  Scenario: OMS012-EDG-024 - Nilai Barang diformat dengan pemisah ribuan dan prefiks Rp
+  # (revisi 2026-12-02) Nilai manual bersifat kumulatif.
+  @edge @priority-medium @REQ-080 @screen-step-2-data-barang
+  Scenario: OMS012-EDG-024 - Nilai Barang manual tampil dengan pemisah ribuan pada kolom Rp dan tidak dikali Jumlah
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And "Armada 1" memiliki "Tambahkan Asuransi" tercentang
-    When user mengisi field "Nilai Barang" dengan "1320000"
-    Then sistem menampilkan "Rp"
-    And sistem menampilkan "1.320.000"
+    And "Armada 1" memiliki "Tambahkan Asuransi" tercentang dan barang "AUTOTEST-20261202-NBB" tanpa nilai master dengan Jumlah "2"
+    When user mengisi field "Nilai Barang" dengan "500000"
+    And user mengubah Jumlah "2" menjadi "5"
+    Then sistem menampilkan "500.000" pada kolom Nilai Barang
+    And nilai manual tidak dikalikan dengan Jumlah
 
-  @edge @priority-high @REQ-024 @screen-step-2-data-barang
-  Scenario: OMS012-EDG-025 - Toggle asuransi bolak-balik mempertahankan konsistensi validasi
+  # (revisi 2026-12-02) Dibalik dari 'mewajibkan isi ulang'. Lihat pula OMS014-EDG-027.
+  @edge @priority-high @REQ-081 @screen-step-2-data-barang
+  Scenario: OMS012-EDG-025 - Toggle asuransi: nilai manual dipertahankan dan nilai master dihitung ulang
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And barang "SKU-PPR-001" sudah ditambahkan pada "Armada 1" dengan Jumlah "100"
+    And "Armada 1" berisi "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" Jumlah "2"
     When user mencentang checkbox "Tambahkan Asuransi"
-    And user mengisi field "Nilai Barang" dengan "1320000"
+    And user mengisi field "Nilai Barang AUTOTEST-20261202-NBB" dengan "500000"
     And user melepas centang checkbox "Tambahkan Asuransi"
     Then sistem tidak menampilkan "Nilai Barang"
     When user mencentang checkbox "Tambahkan Asuransi"
-    Then sistem menampilkan "Nilai Barang"
-    And sistem tidak menampilkan "Terjadi kesalahan"
+    Then sistem menampilkan "Rp 300.000" untuk barang bernilai master
+    And sistem menampilkan "500.000" pada textbox barang tanpa nilai master
+    And sistem tidak menampilkan "Nilai Barang harus diisi"
 
   @edge @priority-medium @REQ-026 @screen-step-2-data-barang
   Scenario: OMS012-EDG-026 - Nomor DO dengan koma ganda dan spasi tidak membuat chip kosong
@@ -2326,24 +2332,26 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "PPh maksimal 100"
     And user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
 
+  # (revisi 2026-12-02) Dibalik dari perhitungan Asuransi 0,2% (Rp2.000.000).
   @edge @priority-high @REQ-052 @screen-step-3-vendor-harga
-  Scenario: OMS012-EDG-052 - Asuransi persentase pecahan dengan Total Nilai Barang besar
+  Scenario: OMS012-EDG-052 - Total Nilai Barang besar tidak menghasilkan komponen Asuransi pada Step 3
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga"
     And terdapat armada dengan "Tambahkan Asuransi" tercentang dan Total Nilai Barang "1.000.000.000"
     When user mencentang checkbox "Gunakan komponen harga"
-    And user mengisi field "Asuransi" dengan "0,2"
-    Then sistem menampilkan "Asuransi (0,2%)"
-    And sistem menampilkan "Rp2.000.000"
+    Then sistem tidak menampilkan "Asuransi (0,2%)"
+    And sistem menampilkan "Rp. 1.000.000.000" pada kolom "Total Nilai Barang"
 
+  # (revisi 2026-12-02) Dibalik dari 'memperbarui Asuransi dan Total Harga'. Angka 1.100.000 = hasil hitung dari ground truth §C (3->6).
   @edge @priority-high @REQ-052 @screen-step-3-vendor-harga
-  Scenario: OMS012-EDG-053 - Mengubah Nilai Barang di Step 2 memperbarui Asuransi dan Total Harga
+  Scenario: OMS012-EDG-053 - Mengubah Jumlah di Step 2 memperbarui Total Nilai Barang rekap Step 3 tanpa komponen Asuransi
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga"
-    And komponen "Asuransi" bernilai "0,2" dengan Total Nilai Barang "100.000.000"
+    And rekap Total Nilai Barang bernilai "800.000" dari "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" manual "500000"
     When user mengklik tombol "Sebelumnya"
-    And user mengisi field "Nilai Barang" dengan "200000000"
-    And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "Total Nilai Barang = Rp200.000.000"
-    And sistem menampilkan "Rp400.000"
+    And user mengubah Jumlah "AUTOTEST-20261202-NBA" menjadi "6"
+    Then sistem menampilkan "Rp 600.000"
+    When user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan "Rp. 1.100.000" pada kolom "Total Nilai Barang"
+    And sistem tidak menampilkan "Asuransi (0,2%)"
 
   @edge @priority-medium @REQ-068 @screen-modal-batalkan-order
   Scenario: OMS012-EDG-054 - Alasan Pembatalan satu karakter diterima
@@ -2662,3 +2670,97 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     When 20 sesi berbeda mengklik tombol "Simpan" secara paralel
     Then sistem menampilkan "20 order berstatus Menunggu Penugasan"
     And sistem tidak menampilkan "ID Order duplikat"
+
+  # ---------------------------------------------------------------------------
+  # ADDENDUM 2026-12-02 — Improvement Nilai Barang (REQ-079 s.d. REQ-083)
+  # ---------------------------------------------------------------------------
+
+  @positive @priority-high @REQ-079 @screen-step-2-data-barang
+  Scenario: OMS012-POS-110 - Nilai master tampil sebagai teks master dikali Jumlah dan dihitung ulang tiap Jumlah berubah
+    Given user berada di halaman "Buat Order - Step 2 Data Barang"
+    And barang "AUTOTEST-20261202-NBA" bernilai master "100000" per koli ada pada "Armada 1" dengan asuransi tercentang
+    When user mengisi Jumlah "3"
+    Then sistem menampilkan "Rp 300.000" sebagai teks
+    When user mengubah Jumlah menjadi "6"
+    Then sistem menampilkan "Rp 600.000"
+
+  @positive @priority-high @REQ-080 @screen-step-2-data-barang
+  Scenario: OMS012-POS-111 - Barang tanpa nilai master: nilai manual lolos validasi dan bersifat kumulatif terhadap Jumlah
+    Given user berada di halaman "Buat Order - Step 2 Data Barang"
+    And barang "AUTOTEST-20261202-NBB" tanpa nilai master Jumlah "2" ada pada "Armada 1" dengan asuransi tercentang
+    When user mengisi field "Nilai Barang" dengan "500000"
+    And user mengklik tombol "Selanjutnya"
+    Then user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
+    When user mengklik tombol "Sebelumnya"
+    And user mengubah Jumlah menjadi "5"
+    Then sistem menampilkan "500.000" pada kolom Nilai Barang
+
+  @positive @priority-high @REQ-082 @screen-step-3-vendor-harga
+  Scenario: OMS012-POS-112 - Step 3 merekap Total Nilai Barang sebagai jumlah semua baris armada berasuransi
+    Given user berada di halaman "Buat Order - Step 2 Data Barang"
+    And "Armada 1" berisi "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" nilai manual "500000" dengan asuransi tercentang
+    When user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan "Rp. 800.000" pada kolom "Total Nilai Barang"
+    And sistem tidak menampilkan "Asuransi (0,2%)"
+
+  @positive @priority-medium @REQ-082 @screen-detail-order
+  Scenario: OMS012-POS-113 - Detail Order FTL tidak memuat komponen Asuransi 0,2% pada Harga
+    Given order FTL uji dengan armada berasuransi sudah dibuat dan berstatus "Menunggu Penugasan"
+    When user membuka "Detail" order tersebut
+    Then sistem tidak menampilkan "Asuransi (0,2%)" pada bagian Vendor dan Harga
+
+  @positive @priority-high @REQ-083 @screen-edit-order
+  Scenario: OMS012-POS-114 - Edit Order menghitung ulang nilai master saat Jumlah berubah dan mempertahankan nilai manual
+    Given user berada di halaman "Edit Order" order FTL uji yang berisi "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" manual "500000"
+    Then sistem menampilkan "Rp 300.000"
+    When user mengubah Jumlah "AUTOTEST-20261202-NBA" menjadi "6"
+    Then sistem menampilkan "Rp 600.000"
+    And rekap "Total Nilai Barang" menjadi "1.100.000"
+    And nilai manual "500.000" tetap
+
+  @positive @priority-high @REQ-083 @screen-step-2-data-barang
+  Scenario: OMS012-POS-115 - Lanjutkan Pengisian draf menghitung ulang nilai master dan mempertahankan nilai manual
+    Given draf order FTL uji berisi "AUTOTEST-20261202-NBA" Jumlah "3" dan "AUTOTEST-20261202-NBB" manual "500000"
+    When user memilih aksi "Lanjutkan Pengisian" pada draf tersebut
+    Then sistem menampilkan "Rp 300.000" sebagai teks
+    When user mengubah Jumlah "AUTOTEST-20261202-NBA" menjadi "6"
+    Then sistem menampilkan "Rp 600.000"
+    And nilai manual "500.000" tetap
+
+  @negative @priority-medium @REQ-024 @screen-step-2-data-barang
+  Scenario: OMS012-NEG-089 - Barang bernilai master tidak menampilkan textbox Nilai Barang dan tidak butuh input manual
+    Given user berada di halaman "Buat Order - Step 2 Data Barang"
+    And barang "AUTOTEST-20261202-NBA" bernilai master ada pada "Armada 1" dengan Jumlah "3" dan asuransi tercentang
+    Then sistem tidak menampilkan field input "Nilai Barang" untuk barang tersebut
+    When user mengklik tombol "Selanjutnya"
+    Then user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
+    And sistem tidak menampilkan "Nilai Barang harus diisi"
+
+  @negative @priority-medium @REQ-083 @screen-edit-order
+  Scenario: OMS012-NEG-090 - Edit Order FTL tidak menampilkan checkbox Tambahkan Asuransi
+    Given user berada di halaman "Edit Order" order FTL uji
+    Then sistem tidak menampilkan checkbox "Tambahkan Asuransi"
+
+  @edge @priority-low @REQ-079 @screen-step-2-data-barang
+  Scenario: OMS012-EDG-061 - Observasi: Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong
+    Given barang bernilai master dan barang tanpa nilai master ditambahkan dengan Jumlah kosong dan asuransi tercentang
+    Then sistem menampilkan "Rp 100.000" untuk barang bernilai master
+    And textbox "Nilai Barang" barang tanpa nilai master kosong
+
+  @edge @priority-low @REQ-080 @screen-step-2-data-barang
+  Scenario: OMS012-EDG-062 - Eksplorasi: sanitasi karakter non-angka pada textbox Nilai Barang manual di Buat Order
+    Given barang tanpa nilai master ada pada "Armada 1" dengan asuransi tercentang
+    When user mengisi field "Nilai Barang" dengan "abc"
+    Then field "Nilai Barang" kosong
+    When user mengisi field "Nilai Barang" dengan "-500"
+    Then field hanya memuat angka bulat (hasil dicatat)
+
+  @negative @priority-high @REQ-081 @screen-step-2-data-barang
+  Scenario: OMS012-NEG-091 - Melepas centang asuransi menghapus kewajiban Nilai Barang manual sehingga Selanjutnya diizinkan
+    Given user berada di halaman "Buat Order - Step 2 Data Barang"
+    And barang "AUTOTEST-20261202-NBB" tanpa nilai master ada pada "Armada 1" dengan asuransi tercentang dan "Nilai Barang" kosong
+    When user melepas centang checkbox "Tambahkan Asuransi"
+    Then sistem tidak menampilkan "Nilai Barang"
+    When user mengklik tombol "Selanjutnya"
+    Then user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
+    And sistem tidak menampilkan "Nilai Barang harus diisi"

@@ -248,15 +248,19 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "Sudah Ditambahkan"
     And checkbox "SKU-PPR-002 - Kertas HVS F4 70 gsm" dalam keadaan tercentang
 
-  @positive @priority-high @REQ-014 @screen-step2 @ftl
-  Scenario: OMS014-POS-021: Mencentang Tambahkan Asuransi memunculkan kolom Nilai Barang pada unit tersebut
+  # revisi 2026-12-02 — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-014 @REQ-033 @REQ-034 @screen-step2 @ftl
+  Scenario: OMS014-POS-021: Mencentang Tambahkan Asuransi memunculkan kolom Nilai Barang pada unit tersebut (nilai master teks, tanpa master input wajib)
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal" dengan "2" armada
-    And "Armada 1" sudah memiliki barang "SKU-PPR-001"
+    And "Armada 1" berisi barang bernilai master dan barang tanpa nilai master
     Then sistem menampilkan "Berlaku untuk seluruh barang pada armada ini"
     When user mencentang checkbox "Tambahkan Asuransi" pada "Armada 1"
     Then kolom "Nilai Barang" tampil pada tabel barang "Armada 1"
     And kolom "Nilai Barang" tidak tampil pada tabel barang "Armada 2"
+    And nilai barang bernilai master tampil sebagai teks "Rp 100.000"
+    And barang tanpa nilai master menampilkan textbox "Nilai Barang" kosong
 
+  # revisi 2026-12-02 (catatan saja, langkah tidak berubah): lihat notes di scenarios.json
   @positive @priority-high @REQ-014 @screen-step3 @screen-step4 @screen-detail-order @screen-step2 @ftl
   Scenario: OMS014-POS-022: Status asuransi ter-carry ke Step 3, Step 4 Review, dan Detail Order
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal" dengan "2" armada
@@ -271,14 +275,14 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And user membuka "Detail Order" dari baris order terbaru
     Then sistem menampilkan "Diasuransikan"
 
-  @positive @priority-medium @REQ-014 @screen-step3 @ftl
-  Scenario: OMS014-POS-023: Komponen biaya Asuransi muncul pada ringkasan harga hanya bila ada unit diasuransikan
+  # revisi 2026-12-02 — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-medium @REQ-014 @REQ-037 @screen-step3 @ftl
+  Scenario: OMS014-POS-023: Komponen biaya Asuransi tidak ada pada ringkasan harga meski ada unit diasuransikan
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga" untuk order "FTL" dengan minimal satu unit diasuransikan
     When user mencentang checkbox "Gunakan komponen harga"
     And user mengisi field "PPN" dengan "1,1"
     And user mengisi field "PPh" dengan "2"
-    And user mengisi field "Asuransi" dengan "0,2"
-    Then sistem menampilkan "Asuransi (0,2%)"
+    Then sistem tidak menampilkan "Asuransi ("
     And sistem menampilkan "Total Harga"
 
   @positive @priority-medium @REQ-015 @screen-step2
@@ -356,8 +360,9 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And sistem menampilkan "Sebelumnya"
     And sistem menampilkan "Simpan ke Draf"
 
+  # revisi 2026-12-02 (catatan): lihat notes di scenarios.json
   @positive @priority-high @REQ-028 @screen-step3 @screen-step2 @ftl
-  Scenario: OMS014-POS-032: Step 3 merekap Total Berat, Total Kubikasi, dan Total Nilai Barang dari input manual Step 2
+  Scenario: OMS014-POS-032: Step 3 merekap Total Berat, Total Kubikasi, dan Total Nilai Barang dari hasil Step 2
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal" dengan "2" armada
     And "Armada 1" memiliki barang "SKU-PPR-001" dengan "Jumlah" "200"
     When user mengklik tombol "Selanjutnya"
@@ -859,6 +864,84 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And sistem menampilkan "Tambah Lokasi Muat"
     And sistem menampilkan "Tambah Lokasi Bongkar"
 
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-033 @screen-step2 @ftl
+  Scenario: OMS014-POS-075: Nilai master tampil sebagai teks master x Jumlah dan dihitung ulang saat Jumlah berubah
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
+    And "Armada 1" berisi barang bernilai master "Rp 100.000" per koli dan asuransi dicentang
+    When user mengisi field "Jumlah" dengan "3"
+    Then sistem menampilkan teks "Rp 300.000" pada kolom "Nilai Barang"
+    When user mengubah field "Jumlah" menjadi "6"
+    Then sistem menampilkan teks "Rp 600.000" pada kolom "Nilai Barang"
+    When user mengosongkan field "Jumlah"
+    Then sistem menampilkan teks "Rp 100.000" pada kolom "Nilai Barang"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-034 @screen-step2 @screen-step3 @ftl
+  Scenario: OMS014-POS-076: Barang tanpa nilai master memakai input manual wajib bernilai kumulatif (tidak dikali Jumlah)
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
+    And "Armada 1" berisi barang tanpa nilai master dengan "Jumlah" "2" dan asuransi dicentang
+    When user mengisi field "Nilai Barang" dengan "500000"
+    And user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan "Vendor dan Harga"
+    When user kembali ke Step 2 dan mengubah field "Jumlah" menjadi "5"
+    Then nilai field "Nilai Barang" tetap "500.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-035 @screen-step2 @ftl
+  Scenario: OMS014-POS-077: Toggle asuransi menghitung ulang nilai master dan mempertahankan nilai manual
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
+    And "Armada 1" berisi barang bernilai master "Jumlah" "3" dan barang tanpa nilai master bernilai manual "500000" dengan asuransi dicentang
+    When user menghapus centang lalu mencentang ulang checkbox "Tambahkan Asuransi" pada "Armada 1"
+    Then sistem menampilkan teks "Rp 300.000"
+    And nilai manual tetap "500.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-036 @REQ-028 @screen-step3 @screen-detail-order @ftl
+  Scenario: OMS014-POS-078: Total Nilai Barang pada rekap Step 3 dan Detail Order = jumlah seluruh baris barang
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
+    And "Armada 1" berisi barang bernilai master "Jumlah" "3" dan barang manual "500000" dengan asuransi dicentang
+    When user mengklik tombol "Selanjutnya"
+    Then baris rekap "Armada 1" menampilkan "Total Nilai Barang" "Rp. 800.000"
+    When user melengkapi Step 3 dan Step 4 lalu mengklik tombol "Simpan"
+    Then "Detail Order" menampilkan "Total Nilai Barang" yang sama
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-037 @screen-step3 @screen-step4 @screen-detail-order @ftl
+  Scenario: OMS014-POS-079: Tidak ada komponen Asuransi (0,2%) pada Harga di Step 3, Step 4 Review, dan Detail Order
+    Given order FTL dengan armada diasuransikan dan komponen harga dicentang
+    Then ringkasan harga Step 3 tidak menampilkan "Asuransi ("
+    And ringkasan Vendor dan Harga Step 4 tidak menampilkan "Asuransi ("
+    And "Detail Order" tidak menampilkan "Asuransi ("
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-038 @screen-edit-order @ftl
+  Scenario: OMS014-POS-080: Edit Order: nilai master teks dihitung ulang saat Jumlah berubah dan nilai manual dipertahankan
+    Given order FTL berstatus "Menunggu Penugasan" dengan barang bernilai master "Jumlah" "3" dan barang manual "500000"
+    When user membuka "Edit Order" dan mengubah "Jumlah" barang bernilai master menjadi "6"
+    Then sistem menampilkan teks "Rp 600.000"
+    And rekap "Total Nilai Barang" menjadi "1.100.000"
+    And nilai manual tetap "500.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-high @REQ-038 @screen-step2 @ftl
+  Scenario: OMS014-POS-081: Lanjutkan Pengisian: nilai master teks dihitung ulang saat Jumlah berubah dan nilai manual dipertahankan
+    Given draft berisi barang bernilai master "Jumlah" "3" dan barang manual "500000" dengan asuransi
+    When user memilih aksi "Lanjutkan Pengisian"
+    Then sistem menampilkan teks "Rp 300.000"
+    When user mengubah "Jumlah" menjadi "6"
+    Then sistem menampilkan teks "Rp 600.000"
+    And nilai manual tetap "500.000"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @positive @priority-medium @REQ-033 @REQ-034 @screen-step2 @fcl
+  Scenario: OMS014-POS-082: FCL: nilai master teks master x Jumlah dan manual kumulatif pada kontainer berasuransi
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FCL" tipe "Normal" dengan "1" kontainer
+    And "Kontainer 1" berisi barang bernilai master "Jumlah" "3" dan barang tanpa nilai master, asuransi dicentang
+    Then sistem menampilkan teks "Rp 300.000"
+    When user mengisi field "Nilai Barang" manual dengan "500000" dan mengklik tombol "Selanjutnya"
+    Then baris rekap "Kontainer 1" menampilkan "Total Nilai Barang" "Rp. 800.000"
+
   # ==========================================================================================
   # KATEGORI: NEGATIVE
   # ==========================================================================================
@@ -943,24 +1026,24 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "Jumlah harus diisi"
     And user tetap berada di halaman "Buat Order - Step 2 Data Barang"
 
-  @negative @priority-high @REQ-014 @REQ-017 @screen-step2
-  Scenario: OMS014-NEG-010: Unit diasuransikan dengan Nilai Barang kosong menampilkan pesan Nilai Barang harus diisi
+  # revisi 2026-12-02 — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @priority-high @REQ-014 @REQ-017 @REQ-034 @screen-step2
+  Scenario: OMS014-NEG-010: Unit diasuransikan dengan Nilai Barang kosong pada barang tanpa nilai master menampilkan pesan Nilai Barang harus diisi
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
-    And "Armada 1" memiliki barang "SKU-PPR-001" dengan "Jumlah" "200"
+    And "Armada 1" memiliki barang tanpa nilai master dengan "Jumlah" "200"
     When user mencentang checkbox "Tambahkan Asuransi" pada "Armada 1"
-    And user mengosongkan field "Nilai Barang" pada baris "SKU-PPR-001"
     And user mengklik tombol "Selanjutnya"
     Then sistem menampilkan "Nilai Barang harus diisi"
     And user tetap berada di halaman "Buat Order - Step 2 Data Barang"
 
-  @negative @priority-medium @REQ-014 @screen-step2
-  Scenario: OMS014-NEG-011: Nilai Barang bernilai negatif ditolak sistem
+  # revisi 2026-12-02 — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @priority-medium @REQ-014 @REQ-039 @screen-step2
+  Scenario: OMS014-NEG-011: Nilai Barang manual bertanda minus dinormalkan menjadi positif (tanda minus dibuang)
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
-    And "Armada 1" diasuransikan dan memiliki barang "SKU-PPR-001"
-    When user mengisi field "Nilai Barang" pada baris "SKU-PPR-001" dengan "-1.000.000"
-    And user mengklik tombol "Selanjutnya"
-    Then nilai field "Nilai Barang" tidak bernilai negatif
-    And user tetap berada di halaman "Buat Order - Step 2 Data Barang"
+    And "Armada 1" diasuransikan dan memiliki barang tanpa nilai master
+    When user mengisi field "Nilai Barang" pada baris barang tersebut dengan "-500"
+    Then nilai field "Nilai Barang" menjadi "500"
+    And nilai field "Nilai Barang" tidak bernilai negatif
 
   @negative @priority-high @REQ-017 @screen-step2
   Scenario: OMS014-NEG-012: Order tanpa satu pun barang pada seluruh unit tidak dapat lanjut ke Step 3
@@ -1257,14 +1340,32 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And sistem menampilkan teks "Tipe Pengiriman: Normal"
 
   # Direkategorisasi dari OMS014-EDG-004 (review rec #5 - konvensi: nilai 0 pada field wajib = negative, selaras NEG-009)
-  @negative @priority-medium @REQ-014 @screen-step2
-  Scenario: OMS014-NEG-045: Nilai Barang bernilai nol saat asuransi aktif diperlakukan sebagai kosong
+  # revisi 2026-12-02 — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @priority-medium @REQ-014 @REQ-034 @screen-step2
+  Scenario: OMS014-NEG-045: Nilai Barang manual bernilai nol saat asuransi aktif diperlakukan sebagai kosong
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
-    And "Armada 1" diasuransikan dan memiliki barang "SKU-PPR-001" dengan "Jumlah" "200"
-    When user mengisi field "Nilai Barang" pada baris "SKU-PPR-001" dengan "0"
+    And "Armada 1" diasuransikan dan memiliki barang tanpa nilai master dengan "Jumlah" "200"
+    When user mengisi field "Nilai Barang" pada baris barang tersebut dengan "0"
     And user mengklik tombol "Selanjutnya"
     Then sistem menampilkan "Nilai Barang harus diisi"
     And user tetap berada di halaman "Buat Order - Step 2 Data Barang"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @priority-medium @REQ-038 @screen-edit-order @ftl
+  Scenario: OMS014-NEG-046: Edit Order tidak menampilkan checkbox Tambahkan Asuransi
+    Given order FTL berstatus "Menunggu Penugasan" dengan armada berasuransi
+    When user membuka "Edit Order"
+    Then sistem tidak menampilkan "Tambahkan Asuransi"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @negative @priority-low @REQ-039 @screen-step2 @ftl
+  Scenario: OMS014-NEG-047: Nilai Barang manual berisi huruf dikosongkan sehingga validasi wajib menahan navigasi
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
+    And "Armada 1" diasuransikan dan berisi barang tanpa nilai master
+    When user mengisi field "Nilai Barang" dengan "abc"
+    Then nilai field "Nilai Barang" kosong
+    When user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan "Nilai Barang harus diisi"
 
   # ==========================================================================================
   # KATEGORI: EDGE
@@ -1300,11 +1401,12 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
 
   # OMS014-EDG-004 dipindahkan menjadi OMS014-NEG-045 (review rec #5 - rekategorisasi edge -> negative)
 
+  # revisi 2026-12-02 — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
   @edge @priority-low @REQ-014 @screen-step2 @screen-step3
-  Scenario: OMS014-EDG-005: Nilai Barang bernilai sangat besar diformat ribuan dengan benar
+  Scenario: OMS014-EDG-005: Nilai Barang manual bernilai sangat besar diformat ribuan dengan benar
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
-    And "Armada 1" diasuransikan dan memiliki barang "SKU-PPR-001" dengan "Jumlah" "1"
-    When user mengisi field "Nilai Barang" pada baris "SKU-PPR-001" dengan "999999999999"
+    And "Armada 1" diasuransikan dan memiliki barang tanpa nilai master dengan "Jumlah" "1"
+    When user mengisi field "Nilai Barang" pada baris barang tersebut dengan "999999999999"
     Then nilai field "Nilai Barang" ditampilkan sebagai "999.999.999.999"
     When user mengklik tombol "Selanjutnya"
     Then baris rekap "Armada 1" menampilkan "Rp999.999.999.999"
@@ -1490,7 +1592,8 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem tidak menampilkan "500"
     And sistem menampilkan "Tidak ada data"
 
-  @edge @priority-medium @REQ-014 @screen-step2 @screen-step3
+  # revisi 2026-12-02 (catatan): lihat notes di scenarios.json
+  @edge @priority-medium @REQ-014 @screen-step2 @screen-step3 @REQ-035
   Scenario: OMS014-EDG-026: Menghapus centang Tambahkan Asuransi menyembunyikan kolom Nilai Barang
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
     And "Armada 1" diasuransikan dan "Nilai Barang" sudah terisi
@@ -1499,13 +1602,16 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     When user mengklik tombol "Selanjutnya"
     Then baris rekap "Armada 1" menampilkan "Tanpa Asuransi"
 
-  @edge @priority-low @REQ-014 @screen-step2
-  Scenario: OMS014-EDG-027: Mencentang ulang Tambahkan Asuransi setelah dilepas mewajibkan pengisian Nilai Barang kembali
+  # revisi 2026-12-02 — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @priority-low @REQ-014 @REQ-035 @screen-step2
+  Scenario: OMS014-EDG-027: Mencentang ulang Tambahkan Asuransi setelah dilepas tidak mewajibkan isi ulang Nilai Barang manual
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
-    And "Armada 1" pernah diasuransikan lalu centangnya dilepas
+    And "Armada 1" berisi barang tanpa nilai master dengan nilai manual "500000"
+    And centang "Tambahkan Asuransi" pada "Armada 1" pernah dicentang lalu dilepas
     When user mencentang checkbox "Tambahkan Asuransi" pada "Armada 1"
-    And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "Nilai Barang harus diisi"
+    Then nilai manual tetap "500.000"
+    When user mengklik tombol "Selanjutnya"
+    Then sistem tidak menampilkan "Nilai Barang harus diisi"
 
   @edge @priority-medium @REQ-001 @REQ-026 @screen-step4 @screen-daftar-order @screen-step1 @screen-step2 @fcl @normal
   Scenario: OMS014-EDG-028: Order minimal satu kontainer dengan satu SKU dapat disimpan
@@ -1577,6 +1683,7 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then jumlah sub-section alamat pada "Armada 1" adalah "2"
     And barang yang diisi pada "Pick Up 1" tidak muncul pada "Pick Up 2"
 
+  # revisi 2026-12-02 (catatan saja, langkah tidak berubah): lihat notes di scenarios.json
   @edge @priority-low @REQ-014 @REQ-028 @screen-step3 @screen-step4
   Scenario: OMS014-EDG-036: Order tanpa komponen harga hanya menampilkan Harga DPP dan Total Harga
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga" untuk order "FTL" tipe "Normal" tanpa unit diasuransikan
@@ -1606,6 +1713,24 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "Data Barang"
     And sistem tidak menampilkan "Visualisasi Muatan"
     And elemen "capacity-progress" memiliki jumlah "0"
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @priority-low @REQ-033 @screen-step2 @ftl
+  Scenario: OMS014-EDG-039: Observasi: Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
+    And asuransi dicentang dan "Jumlah" barang dikosongkan
+    Then sistem menampilkan teks "Rp 100.000" sebagai nilai per koli
+    And textbox "Nilai Barang" barang tanpa nilai master kosong
+
+  # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
+  @edge @priority-low @REQ-039 @screen-step2 @ftl
+  Scenario: OMS014-EDG-040: Sanitasi input Nilai Barang manual: minus dan titik dibuang
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
+    And "Armada 1" diasuransikan dan berisi barang tanpa nilai master
+    When user mengisi field "Nilai Barang" dengan "-500"
+    Then nilai field "Nilai Barang" menjadi "500"
+    When user mengisi field "Nilai Barang" dengan "12.5"
+    Then nilai field "Nilai Barang" menjadi "125"
 
   # ==========================================================================================
   # KATEGORI: STRESS
