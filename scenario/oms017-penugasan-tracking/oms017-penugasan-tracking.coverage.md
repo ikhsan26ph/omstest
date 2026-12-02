@@ -1,7 +1,7 @@
 # Coverage Review — OMS017 Penugasan Tracking
 
 Reviewer: QA Reviewer (AUTO MODE)
-Tanggal review: 2026-08-29 (addendum: 2026-09-18, 2026-09-19, 2026-11-27, 2026-12-02 ×2)
+Tanggal review: 2026-08-29 (addendum: 2026-09-18, 2026-09-19, 2026-11-27, 2026-12-02 ×3)
 Sumber: `oms017-penugasan-tracking.analysis.md` (105 REQ termasuk REQ-065a..c dan REQ-081..102, 22 layar desain + 4 layar live SP-* pada UI Inventory), `oms017-penugasan-tracking.feature` (241 skenario Gherkin), `oms017-penugasan-tracking.scenarios.json` (249 entri sidecar) — angka per addendum 2026-11-27
 
 ---
@@ -409,7 +409,7 @@ Status REQ-092 (P) tetap Partial; REQ-037/041 tetap Full; REQ-099 tetap Partial 
 
 ### Skenario
 - **Diubah (11):** TC-P-041, 042, 043, 044, 072, 082, 091 (bagian Simpan Semua), TC-E-020, TC-E-048 (ditulis ulang untuk pop-up parsial), TC-S-007, TC-S-012 → ekspektasi Simpan Semua menjadi toast + redirect tanpa pop-up, notes "bug-candidate PARSIAL-07 (live masih pop-up)". Judul berganti: TC-P-072 ("…lalu toast dan redirect tanpa pop-up"), TC-P-082 ("Simpan Semua FCL menyimpan seluruh kontainer lalu toast dan redirect tanpa pop-up"); judul JSON = `.feature`.
-- **Hanya diberi tanda "menunggu keputusan PO":** TC-E-044 (pop-up final via Simpan card terakhir; Given disesuaikan), TC-P-074, TC-S-025 — ekspektasi tidak diubah.
+- **Hanya diberi tanda "menunggu keputusan PO" (ditutup 2026-12-02, lihat addendum berikutnya):** TC-E-044 (pop-up final via Simpan card terakhir; Given disesuaikan), TC-P-074, TC-S-025 — ekspektasi tidak diubah.
 - **Baru (3):** TC-P-092 (Simpan Semua dari awal, order 2 unit → toast + redirect; PARSIAL-07 kasus A), TC-P-093 (Simpan Semua setelah parsial → toast + redirect; PARSIAL-07 kasus B), TC-E-054 (card terakhir via Simpan card setelah parsial → pop-up final, observasi menunggu PO).
 - **Total skenario: 246 → 249** (positive 91→93, negative 76, edge 53→54, stress 26).
 
@@ -424,7 +424,17 @@ Full tetap 54/105 → 54/105 (51.4%); REQ-102 Partial. (Basis Full tidak dihitun
 
 ### PARSIAL-07 dan open question
 - **PARSIAL-07:** live masih pop-up setelah Simpan Semua — skenario terkait menulis expected = toast + redirect: TC-P-041/042/043/044/072/082/091, TC-P-092/093, TC-E-020, TC-S-007/012.
-- **Open question PO:** card terakhir via tombol Simpan di card setelah parsial (live: pop-up final "Penugasan Berhasil", hanya Daftar Penugasan). Diberi tanda "menunggu keputusan PO": TC-E-054, TC-E-044, TC-P-074, TC-S-025.
+- **Open question PO (DITUTUP 2026-12-02):** card terakhir via tombol Simpan di card setelah parsial (live: pop-up final "Penugasan Berhasil", hanya Daftar Penugasan). Diberi tanda "menunggu keputusan PO": TC-E-054, TC-E-044, TC-P-074, TC-S-025.
 
 ### Validasi
 JSON valid (array, 249 objek); ID `.feature` ↔ JSON 249 = 249 dua arah, tanpa duplikat; id/judul/kategori/priority/requirements identik di kedua file.
+
+## Addendum — 2026-12-02 (open question card terakhir ditutup)
+
+**Keputusan user 2026-12-02:** card terakhir yang disimpan lewat tombol **Simpan di card** (bukan Simpan Semua) setelah simpan parsial — perilaku saat ini **sudah benar**: pop-up "Penugasan Berhasil" (hanya tombol Daftar Penugasan) tetap tampil. Open question PO pada addendum sebelumnya **ditutup**. Hanya **Simpan Semua** yang tanpa pop-up (REQ-102 / PARSIAL-07 tidak berubah).
+
+- **REQ:** REQ-085 dijadikan aturan resmi (pop-up final tampil saat card terakhir disimpan lewat Simpan card; Simpan Semua = toast + redirect). Tanda "menunggu PO" dihapus dari REQ-085/086/087, UF-07, UI Inventory SP-OK, D-31.
+- **Skenario:** tanda "menunggu keputusan PO" dihapus dari TC-E-044, TC-P-074, TC-S-025 (ekspektasi tidak berubah). **TC-E-054** menjadi skenario resmi: judul kini "Card terakhir disimpan lewat tombol Simpan card setelah parsial menampilkan pop-up Penugasan Berhasil" (JSON = `.feature`), expected pop-up final tampil tanpa toast, bukan lagi observasi/skipped. Tidak ada skenario baru; judul berubah hanya TC-E-054.
+- **Total skenario tetap 249** (positive 93, negative 76, edge 54, stress 26). REQ tetap 105; status Full/Partial tidak berubah.
+- **Gap tersisa yang masih menunggu PO:** hanya duplikasi lintas order (PARSIAL-02 kasus B, TC-E-051).
+- Validasi: JSON valid; ID `.feature` ↔ JSON 249 = 249; judul identik.

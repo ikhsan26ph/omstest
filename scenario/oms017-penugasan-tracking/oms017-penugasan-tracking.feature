@@ -2279,7 +2279,7 @@ Feature: OMS017 Penugasan Tracking
   Scenario: Menutup pop-up final dengan Esc atau klik di luar mengarah ke Daftar Penugasan
     Given order FTL "ORD-FTL-2ARM" berjumlah 2 armada dan card "Armada 1" sudah disimpan lewat Simpan per card
     And user menyimpan card terakhir "Armada 2" lewat tombol "Simpan" di card
-    And pop-up final "Penugasan Berhasil" sedang tampil (menunggu keputusan PO)
+    And pop-up final "Penugasan Berhasil" sedang tampil
     When user mengklik area di luar pop-up
     Then user diarahkan ke halaman "Penugasan Tracking"
 
@@ -2377,14 +2377,15 @@ Feature: OMS017 Penugasan Tracking
     Then server menolak POST dengan HTTP 409 "ORDER_ALREADY_ASSIGNED"
 
   @edge @priority-medium @REQ-085 @REQ-083 @screen-sp-ftl @screen-sp-ok @TC-E-054
-  Scenario: Card terakhir disimpan lewat tombol Simpan card setelah parsial menampilkan pop-up Penugasan Berhasil (menunggu keputusan PO)
+  Scenario: Card terakhir disimpan lewat tombol Simpan card setelah parsial menampilkan pop-up Penugasan Berhasil
     Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dengan card "Armada 1" dan "Armada 2" sudah disimpan lewat Simpan per card
     And user berada di halaman "Tambah Penugasan" dengan card sisa "Armada 3"
     When user melengkapi card "Armada 3"
     And user mengklik tombol "Simpan" pada card "Armada 3"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then perilaku dicatat sebagai observasi (menunggu keputusan PO)
-    And live menampilkan pop-up "Penugasan Berhasil" dengan teks "Penugasan untuk 1" dan hanya tombol "Daftar Penugasan"
+    Then sistem menampilkan pop-up "Penugasan Berhasil" dengan teks "Penugasan untuk 1"
+    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+    And sistem tidak menampilkan toast "Penugasan berhasil dibuat"
 
   @edge @priority-low @REQ-099 @screen-sp-ftl @TC-E-051
   Scenario: Penugasan armada dan sopir yang sama lintas order pada tanggal muat sama
