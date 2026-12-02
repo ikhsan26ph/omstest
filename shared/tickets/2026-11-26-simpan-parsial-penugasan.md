@@ -91,10 +91,14 @@ Catatan perilaku yang sudah dikonfirmasi sesuai (bukan bug):
 - Pop-up menyebut jenis armada order: "Penugasan untuk 1 **CDE** …".
 
 ### Pembanding (perilaku yang benar)
-1. Ulangi langkah 1–4 pada order FTL CDE lain.
-2. Pada card **Armada 1**, field **Armada** pilih radio **Isi Data Manual**, ketik No. Polisi (contoh `AT 2511 K`).
-3. Isi Sopir, klik **Simpan** → **Simpan**.
-4. Pop-up: "Penugasan untuk 1 **CDE** telah ditambahkan ke dalam sistem" — benar.
+1. Ulangi langkah 1–5 pada order FTL CDE lain.
+2. Pada card **Armada 1**, field **Armada** pilih radio **Isi Data Manual**. Muncul kolom **No. Polisi** dan dropdown wajib **Jenis Armada** (isi: CDD, CDD Long, CDE, Fuso, Pickup, Trailer 20 Feet, Trailer 40 Feet, Tronton).
+3. Ketik No. Polisi (contoh `AT 2511 K`) dan pilih **Jenis Armada** = `CDE`. (Bila **Jenis Armada** dikosongkan → error "Jenis Armada harus diisi" dan simpan diblokir.)
+4. Pada field **Sopir** isi sopir (master atau manual), klik **Simpan** → **Simpan**.
+5. Pop-up: "Penugasan untuk 1 **CDE** telah ditambahkan ke dalam sistem". (Belum dipastikan apakah teks jenis mengikuti **Jenis Armada** yang dipilih tester atau jenis order; uji dengan memilih jenis berbeda dari jenis order bila perlu.)
+
+### Catatan tambahan (Vendor)
+- Hal yang sama terjadi di portal Vendor (akun vendor PT. Intan Emas Permata): order FTL CDE, dropdown master menampilkan armada Tronton dan Trailer 40 Feet, pop-up "Penugasan untuk 1 Tronton …".
 
 ### Catatan untuk developer
 - Setelah filter diperbaiki, vendor uji ini tidak punya armada CDE sehingga dropdown akan kosong — itu perilaku yang diharapkan.
