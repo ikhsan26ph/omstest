@@ -1841,7 +1841,7 @@
     "id": "TC-E-006",
     "category": "edge",
     "priority": "medium",
-    "title": "Observasi: Jumlah kosong menampilkan nilai per koli di Buat Order",
+    "title": "Jumlah kosong menampilkan nilai per koli di Buat Order",
     "requirements": [
       "REQ-019",
       "REQ-020"
@@ -1866,10 +1866,10 @@
       }
     ],
     "expected": [
-      "Catatan observasi (bukan bug, bukan failed): saat Jumlah kosong, barang bernilai master menampilkan nilai per koli \"Rp 100.000\" dan barang tanpa nilai menampilkan kolom Rp kosong"
+      "Ekspektasi (sesuai, diputuskan user 2026-12-02): saat Jumlah kosong, barang bernilai master menampilkan nilai per koli \"Rp 100.000\" dan barang tanpa nilai menampilkan kolom Rp kosong"
     ],
     "testData": {},
-    "notes": "Bug nomor 3 pada tiket lama; belum diputuskan user. Skenario dicatat sebagai observasi, jangan ditandai failed."
+    "notes": "Diputuskan user 2026-12-02: perilaku SESUAI (ekspektasi normal); passed bila cocok."
   },
   {
     "id": "TC-E-007",

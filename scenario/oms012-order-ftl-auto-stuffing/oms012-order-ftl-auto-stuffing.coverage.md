@@ -83,7 +83,7 @@ Sumber Scenario IDs = `coverage.requirementMatrix` pada `.scenarios.json`, diver
 | REQ-050 | Ringkasan alamat: label + text link (tipe multi) | POS-068, POS-069 | NEG-054 | – | – |
 | REQ-051 | Komponen harga opsional | POS-070 | NEG-055 | EDG-050, EDG-051 | – |
 | REQ-052 (revisi 2026-12-02) | Tidak ada komponen Asuransi 0,2% di Harga | POS-071 | NEG-056 | EDG-052, EDG-053 | – |
-| REQ-079 (baru) | Nilai master teks = master x Jumlah | POS-110 | – | EDG-061 (observasi) | – |
+| REQ-079 (baru) | Nilai master teks = master x Jumlah | POS-110 | – | EDG-061 | – |
 | REQ-080 (baru) | Master kosong: manual wajib, kumulatif, 0 ditolak | POS-111 | NEG-026 | EDG-023, EDG-024, EDG-062 (eksplorasi) | – |
 | REQ-081 (baru) | Toggle asuransi: master dihitung ulang, manual dipertahankan | – | NEG-091 | EDG-025 | – |
 | REQ-082 (baru) | Rekap Total Nilai Barang; tanpa Asuransi 0,2% | POS-112, POS-113 | – | – | – |
@@ -258,12 +258,12 @@ Improvement "Nilai Barang" (Master Barang per koli → Buat Order). Sumber keben
 **REQ baru:** REQ-079 (teks master x Jumlah), REQ-080 (manual wajib/kumulatif/0 ditolak), REQ-081 (toggle), REQ-082 (rekap Total Nilai Barang), REQ-083 (Edit Order & Lanjutkan Pengisian).
 
 **Skenario diubah (isi, ID tetap) — 10:** POS-033, POS-034, POS-071 (dibalik), NEG-026, EDG-023 (dibalik: 0 ditolak), EDG-024, EDG-025 (dibalik: nilai manual dipertahankan), EDG-052 (dibalik), EDG-053 (dibalik). Ditinjau tanpa perubahan isi (catatan notes): NEG-027, NEG-056, NEG-059. Tag REQ diubah: NEG-026/EDG-023/EDG-024 → REQ-080, EDG-025 → REQ-081.
-**Skenario baru — 11:** POS-110..115, NEG-089..091, EDG-061..062. (EDG-061 = observasi "Jumlah kosong menampilkan nilai per koli", bukan bug/failed; EDG-062 = eksplorasi sanitasi angka di Buat Order, low.)
+**Skenario baru — 11:** POS-110..115, NEG-089..091, EDG-061..062. (EDG-061 = ekspektasi sesuai "Jumlah kosong menampilkan nilai per koli"; EDG-062 = eksplorasi sanitasi angka di Buat Order, low.)
 
 **Gap / tidak diverifikasi:**
 - Order Kembali diverifikasi regression 2026-12-02 (artifacts/nilai-barang-regression): setelah master berubah, Order Kembali menampilkan nilai master TERBARU sebagai teks × Jumlah (200.000 × 4 = Rp 800.000), bukan input/nilai lama. Belum dijadikan skenario terpisah.
 - Sanitasi angka (`abc`, `-500`, `12.5`) hanya terverifikasi di Master Barang; di Buat Order hanya skenario eksplorasi EDG-062.
 - Simpan di Edit Order tidak dieksekusi pada verifikasi 2026-12-02; POS-113 (Detail Order) butuh order uji yang dibuat run (izin pembuat run).
-- Perilaku "Jumlah kosong" (EDG-061) belum diputuskan user.
+- Perilaku "Jumlah kosong" (EDG-061) sudah diputuskan user 2026-12-02: perilaku SESUAI.
 - Selector teks nilai master (`text-nilai-barang-{sku}`) adalah usulan; belum diharvest.
 - Verifikasi hanya FTL; jenis lain (FCL/LTL/LCL) di oms013–oms015 berdasar pengamatan 2026-11-20/23.

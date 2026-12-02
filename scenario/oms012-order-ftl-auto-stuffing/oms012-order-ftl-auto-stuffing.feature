@@ -2742,7 +2742,7 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem tidak menampilkan checkbox "Tambahkan Asuransi"
 
   @edge @priority-low @REQ-079 @screen-step-2-data-barang
-  Scenario: OMS012-EDG-061 - Observasi: Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong
+  Scenario: OMS012-EDG-061 - Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong
     Given barang bernilai master dan barang tanpa nilai master ditambahkan dengan Jumlah kosong dan asuransi tercentang
     Then sistem menampilkan "Rp 100.000" untuk barang bernilai master
     And textbox "Nilai Barang" barang tanpa nilai master kosong

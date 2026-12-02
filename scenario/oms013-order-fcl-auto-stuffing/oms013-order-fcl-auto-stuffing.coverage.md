@@ -228,6 +228,6 @@ Improvement Nilai Barang (Master Barang per koli → Buat Order). Sumber kebenar
 **Skenario baru (11):** POS-036, POS-037, POS-038, POS-039, POS-040, POS-041, POS-042 (7 positive); NEG-016, NEG-017 (2 negative); EDG-017, EDG-018 (2 edge).
 **Total:** 75 → **86** (Positive 35→42, Negative 15→17, Edge 16→18, Stress 9). Konsistensi `.feature` ↔ `.scenarios.json`: 86/86 ID cocok, tidak ada ID ganda.
 
-**Catatan observasi (bukan bug/failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS013-EDG-017; belum diputuskan user).
+**Perilaku sesuai (diputuskan user 2026-12-02):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS013-EDG-017; sudah diputuskan user 2026-12-02: perilaku SESUAI).
 
 **Gap tersisa:** (1) Order Kembali sudah diverifikasi (FTL) — belum dijadikan skenario terpisah; (2) perilaku FCL Step 2/3 sudah diverifikasi ulang regression 2026-12-02; (3) sanitasi input di Buat Order diasumsikan sama dengan Master Barang (ASM-25); (4) angka Total Nilai Barang di Detail Order FCL belum diamati langsung.

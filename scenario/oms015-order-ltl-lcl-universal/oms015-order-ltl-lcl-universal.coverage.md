@@ -111,7 +111,7 @@ Kolom Positive/Negative/Edge/Stress diambil dari tag `@REQ-xxx` pada `.feature` 
 | REQ-059 | **[BARU 2026-09-19, direvisi 2026-09-21]** LTL — TIDAK ada Kota Asal/Tujuan; TIDAK ada Jumlah/Jenis Armada sama sekali (section rute kosong total) | POS-015,016,017 | NEG-010,011 | EDG-001,004,005 | — | UI-097 |
 | REQ-060 | **[BARU 2026-09-19, menggantikan ID lama yang dihapus]** LCL — Pelabuhan tidak dibatasi Drop Point (independensi Drop Point↔Pelabuhan; bagian lama soal kota LTL tidak berlaku lagi, field-nya tidak ada) | POS-018 | NEG-091 | — | — | UI-102 |
 
-| REQ-061 | **[BARU 2026-12-02]** Nilai master per koli → teks = master × Jumlah; Jumlah kosong = nilai per koli (observasi) | POS-115,116 | NEG-096 | EDG-073 | — | UI-098 |
+| REQ-061 | **[BARU 2026-12-02]** Nilai master per koli → teks = master × Jumlah; Jumlah kosong = nilai per koli | POS-115,116 | NEG-096 | EDG-073 | — | UI-098 |
 | REQ-062 | **[BARU 2026-12-02]** Nilai manual wajib & kumulatif (master kosong); 0 ditolak; sanitasi angka | POS-117 | NEG-095 | EDG-072 | — | UI-098 |
 | REQ-063 | **[BARU 2026-12-02]** Toggle asuransi: manual dipertahankan, master dihitung ulang | POS-118 | — | — | — | UI-098 |
 | REQ-064 | **[BARU 2026-12-02]** Rekap Total Nilai Barang Step 3/Detail; tanpa komponen Asuransi 0,2% | POS-119,120 | — | — | — | UI-099,101 |
@@ -279,8 +279,8 @@ Penelusuran judul dan langkah pada seluruh 309 skenario (khususnya klaster temat
 - NEG-031 menjadi sanitasi (minus dibuang) alih-alih "negatif ditolak"; EDG-023 menjadi format/rekap manual kumulatif.
 - NEG-052, POS-077: hanya catatan "tetap valid".
 
-**Skenario baru (12):** POS-115 (master teks × Jumlah), POS-116 (hitung ulang & kosong = per koli), POS-117 (manual kumulatif), POS-118 (toggle), POS-119 (rekap Total Nilai Barang 800.000), POS-120 (Detail Order), POS-121 (Edit Order), POS-122 (Lanjutkan Pengisian), NEG-095 (huruf ditolak), NEG-096 (tanpa textbox pada barang bernilai master), EDG-072 (sanitasi 12.5/-500), EDG-073 (observasi Jumlah kosong).
+**Skenario baru (12):** POS-115 (master teks × Jumlah), POS-116 (hitung ulang & kosong = per koli), POS-117 (manual kumulatif), POS-118 (toggle), POS-119 (rekap Total Nilai Barang 800.000), POS-120 (Detail Order), POS-121 (Edit Order), POS-122 (Lanjutkan Pengisian), NEG-095 (huruf ditolak), NEG-096 (tanpa textbox pada barang bernilai master), EDG-072 (sanitasi 12.5/-500), EDG-073 (sesuai).
 
-**Observasi (bukan bug, bukan failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (EDG-073, POS-116; ASM-044) — belum diputuskan user.
+**Perilaku sesuai (diputuskan user 2026-12-02):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (EDG-073, POS-116; ASM-044) — sudah diputuskan user 2026-12-02: perilaku SESUAI.
 
 **Gap tersisa:** (1) Edit Order/Lanjutkan Pengisian/Order Kembali LTL/LCL belum diverifikasi langsung (Step 2/3 LTL/LCL sudah); (2) Order Kembali sudah diverifikasi pada FTL; (3) pemisah ribuan pada tampilan textbox tidak diverifikasi (assertion toleran); (4) Edit Order LTL/LCL memakai `Asuransikan Semua` (MATRIKS) — kombinasi dengan nilai master teks di Edit Order LTL/LCL belum diuji; (5) tidak ada skenario untuk master bernilai 0 di Buat Order (0 hanya terverifikasi diterima di Master Barang).

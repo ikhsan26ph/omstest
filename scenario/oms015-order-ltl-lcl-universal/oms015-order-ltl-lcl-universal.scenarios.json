@@ -27289,7 +27289,7 @@
       ],
       "expected": [
         "Nilai master otomatis dihitung ulang setiap Jumlah berubah (AC-061.2)",
-        "Jumlah dikosongkan -> kembali menampilkan nilai per koli (observasi, AC-061.3)"
+        "Jumlah dikosongkan -> kembali menampilkan nilai per koli (AC-061.3)"
       ],
       "testData": {
         "jumlah": [
@@ -27317,7 +27317,7 @@
           "scope": "row AUTOTEST-20261202-NBA"
         }
       },
-      "notes": "Perilaku \"Jumlah kosong = nilai per koli\" adalah CATATAN OBSERVASI (belum diputuskan user), bukan bug dan bukan failed. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23."
+      "notes": "Perilaku \"Jumlah kosong = nilai per koli\" adalah perilaku SESUAI (diputuskan user 2026-12-02), bukan bug. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23."
     },
     {
       "id": "OMS015-POS-117",
@@ -28195,7 +28195,7 @@
         }
       ],
       "expected": [
-        "Catatan observasi: saat Jumlah kosong baris bernilai master menampilkan nilai per koli dan baris tanpa nilai master menampilkan kolom Rp kosong (AC-061.3)"
+        "Ekspektasi: saat Jumlah kosong baris bernilai master menampilkan nilai per koli dan baris tanpa nilai master menampilkan kolom Rp kosong (AC-061.3)"
       ],
       "testData": {},
       "selectorHints": {
@@ -28217,7 +28217,7 @@
           "scope": "row AUTOTEST-20261202-NBB"
         }
       },
-      "notes": "OBSERVASI, BUKAN BUG dan bukan failed (bug nomor 3 tiket lama; belum diputuskan user). Catat hasil apa adanya. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23."
+      "notes": "Perilaku SESUAI (diputuskan user 2026-12-02), bukan bug; passed bila cocok. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23."
     }
   ],
   "summary": {

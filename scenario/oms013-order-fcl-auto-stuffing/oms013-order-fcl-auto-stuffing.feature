@@ -630,7 +630,7 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
 
   # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
   @edge @REQ-051 @step2 @observasi
-  Scenario: OMS013-EDG-017 — Observasi: Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong
+  Scenario: OMS013-EDG-017 — Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong
     Given asuransi dicentang dan Jumlah barang dikosongkan
     Then nilai barang bernilai master tampil "Rp 100.000" (nilai per koli)
     And textbox Nilai Barang barang tanpa nilai master kosong

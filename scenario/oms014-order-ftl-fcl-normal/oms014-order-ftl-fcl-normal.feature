@@ -1716,7 +1716,7 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
 
   # revisi 2026-12-02 (baru) — aturan Nilai Barang baru; diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
   @edge @priority-low @REQ-033 @screen-step2 @ftl
-  Scenario: OMS014-EDG-039: Observasi: Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong
+  Scenario: OMS014-EDG-039: Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
     And asuransi dicentang dan "Jumlah" barang dikosongkan
     Then sistem menampilkan teks "Rp 100.000" sebagai nilai per koli

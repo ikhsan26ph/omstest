@@ -178,5 +178,5 @@ Modal "Pilih Barang", tabel Data Barang, checkbox "Tambahkan Asuransi", kolom Ni
 | A-07 | Nilai Barang 0 di daftar | Master menerima 0; tampilan kolom ("Rp. 0" vs "-") tidak diamati. | TC-E-004 tidak meng-assert tampilan. | Rendah |
 | A-08 | Filter lain, Reset, pengurutan, state kosong | Tidak diverifikasi. | Skenario eksplorasi low; tidak ada assertion pasti. | Gap |
 | A-09 | Jenis order di luar FTL | Dampak Buat Order hanya diverifikasi FTL 2026-12-02. | Skenario TC-P-020/021, TC-N-011/012, TC-E-006/007 menyatakan FTL; jenis lain berdasar pengamatan 2026-11-20/23. | Sedang |
-| A-10 | Jumlah kosong di Buat Order | Menampilkan nilai per koli dan kolom Rp kosong; belum diputuskan user. | Dicatat sebagai observasi (TC-E-006), bukan bug/failed. | Rendah |
+| A-10 | Jumlah kosong di Buat Order | Menampilkan nilai per koli dan kolom Rp kosong; sudah diputuskan user 2026-12-02: perilaku SESUAI. | Perilaku sesuai (TC-E-006). | Rendah |
 | A-11 | Nomor modul | Tidak diketahui. | Folder `oms-master-barang` tanpa nomor. | Rendah |

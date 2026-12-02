@@ -3333,7 +3333,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan teks "Rp 300.000" pada kolom "Nilai Barang" baris "AUTOTEST-20261202-NBA"
     And baris "AUTOTEST-20261202-NBA" tidak memiliki textbox "Nilai Barang"
 
-  # (revisi 2026-12-02) Perilaku "Jumlah kosong = nilai per koli" adalah CATATAN OBSERVASI (belum diputuskan user), bukan bug dan bukan failed. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  # (revisi 2026-12-02) Perilaku "Jumlah kosong = nilai per koli" adalah perilaku SESUAI (diputuskan user 2026-12-02), bukan bug. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @positive @priority-high @REQ-061 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-POS-116 Nilai master dihitung ulang tiap Jumlah berubah dan kembali per koli saat Jumlah dikosongkan
     Given user login sebagai "Staff Operasional (Shipper)"
@@ -3456,7 +3456,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     When user mengetik "-500" pada field "Nilai Barang"
     Then field "Nilai Barang" menampilkan "500"
 
-  # (revisi 2026-12-02) OBSERVASI, BUKAN BUG dan bukan failed (bug nomor 3 tiket lama; belum diputuskan user). Catat hasil apa adanya. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  # (revisi 2026-12-02) Perilaku SESUAI (diputuskan user 2026-12-02), bukan bug; passed bila cocok. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
   @edge @priority-low @REQ-061 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-EDG-073 Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong
     Given user login sebagai "Staff Operasional (Shipper)"

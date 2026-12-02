@@ -3442,7 +3442,7 @@
     },
     {
       "id": "OMS013-EDG-017",
-      "title": "Observasi: Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong",
+      "title": "Jumlah kosong menampilkan nilai master per koli dan kolom Rp barang tanpa nilai master kosong",
       "category": "edge",
       "tags": [
         "@edge",
@@ -3472,9 +3472,9 @@
         }
       ],
       "expectedResults": [
-        "Catatan observasi (BUKAN bug, BUKAN failed): Jumlah kosong menampilkan nilai per koli \"Rp 100.000\"; kolom Rp barang tanpa nilai master kosong. Belum diputuskan user"
+        "Ekspektasi (sesuai, diputuskan user 2026-12-02): Jumlah kosong menampilkan nilai per koli \"Rp 100.000\"; kolom Rp barang tanpa nilai master kosong. sudah diputuskan user 2026-12-02: perilaku SESUAI"
       ],
-      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. OBSERVASI (bug nomor 3 tiket lama 2026-11-23): belum diputuskan user; jangan ditandai failed."
+      "notes": "Diverifikasi FTL 2026-12-02; jenis lain (FCL) berdasar pengamatan 2026-11-20/23. OBSERVASI (bug nomor 3 tiket lama 2026-11-23): sudah diputuskan user 2026-12-02: perilaku SESUAI; jangan ditandai failed."
     },
     {
       "id": "OMS013-EDG-018",

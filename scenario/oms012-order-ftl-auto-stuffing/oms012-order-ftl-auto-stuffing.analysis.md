@@ -630,7 +630,7 @@ Sumber: aturan bisnis user (2026-11-20) + verifikasi live FTL 2026-12-02 (`artif
   - AC-079.1: Master Rp100.000, Jumlah 3 → teks `Rp 300.000` (bukan input).
   - AC-079.2: Jumlah 3 → 6 → `Rp 600.000` (otomatis); Jumlah dikosongkan → kembali `Rp 100.000`.
   - AC-079.3: Barang bernilai master tidak menampilkan textbox dan tidak memicu error `Nilai Barang harus diisi`.
-  - AC-079.4 (**observasi, bukan bug/failed**): Jumlah kosong menampilkan nilai per koli (`Rp 100.000`); textbox barang tanpa nilai master kosong (kolom `Rp` kosong). Belum diputuskan user (ASM-050).
+  - AC-079.4 (**sesuai, diputuskan user 2026-12-02**): Jumlah kosong menampilkan nilai per koli (`Rp 100.000`); textbox barang tanpa nilai master kosong (kolom `Rp` kosong). sudah diputuskan user 2026-12-02: perilaku SESUAI (ASM-050).
 - **REQ-080**
   - AC-080.1: Tanpa nilai master + `Selanjutnya` dengan textbox kosong → tetap di Step 2, error inline `Nilai Barang harus diisi`.
   - AC-080.2: Isi `0` → tetap error `Nilai Barang harus diisi` (0 ditolak di Buat Order; 0 hanya diterima di Master Barang).

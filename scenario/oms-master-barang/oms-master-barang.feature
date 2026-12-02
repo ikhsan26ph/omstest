@@ -450,12 +450,12 @@ Feature: Master Barang
     Then Field Kubikasi tidak dapat diubah manual (read-only)
 
   @edge @priority-medium @REQ-019 @REQ-020 @screen-MB-06 @TC-E-006
-  Scenario: TC-E-006 — Observasi: Jumlah kosong menampilkan nilai per koli di Buat Order
+  Scenario: TC-E-006 — Jumlah kosong menampilkan nilai per koli di Buat Order
     Given Login sebagai Admin Utama (akun env.md #1) di staging
     And Asuransi dicentang di Step 2 FTL; barang NBA (master 100000) dan NBB (tanpa nilai) dipilih; Jumlah kosong
     When user expect "Nilai Barang NBA" [teks "Rp 100.000"]
     And user expect "Nilai Barang NBB" [textbox "Nilai Barang <SKU>" dengan kolom "Rp" kosong]
-    Then Catatan observasi (bukan bug, bukan failed): saat Jumlah kosong, barang bernilai master menampilkan nilai per koli "Rp 100.000" dan barang tanpa nilai menampilkan kolom Rp kosong
+    Then Ekspektasi (sesuai, diputuskan user 2026-12-02): saat Jumlah kosong, barang bernilai master menampilkan nilai per koli "Rp 100.000" dan barang tanpa nilai menampilkan kolom Rp kosong
 
   @edge @priority-high @REQ-019 @REQ-020 @screen-MB-06 @TC-E-007
   Scenario: TC-E-007 — Dampak Buat Order: nilai manual dipertahankan dan nilai master dihitung ulang saat toggle asuransi

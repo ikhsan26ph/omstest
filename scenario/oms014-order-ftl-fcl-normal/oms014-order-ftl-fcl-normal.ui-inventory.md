@@ -191,7 +191,7 @@ Struktur identik dengan Data Pengirim, dengan label: `Drop Point Tujuan`\*, `Pen
 | Sel Kubikasi/Dimensi | Text | `0,018 m³` / `31 × 22 × 26,4 cm` | — |
 | Sel Berat | Text | `12,5 kg` | — |
 | `Jumlah` ✅ | Number input per baris | contoh `200`; kosong ditampilkan `0` | `row.getByRole('spinbutton', { name: 'Jumlah' })` / `getByTestId('qty-input-sku-ppr-001')` |
-| `Nilai Barang` ✅ (revisi 2026-12-02) | Teks `Rp 100.000` (master × Jumlah) atau textbox `Nilai Barang <SKU>` (barang tanpa nilai master; wajib, kumulatif, 0 ditolak) | prefix `Rp`; hanya angka bulat; Jumlah kosong → nilai per koli (observasi) | `getByText(/^Rp [\d.]+$/)` / `getByRole('textbox', { name: 'Nilai Barang <SKU>' })` |
+| `Nilai Barang` ✅ (revisi 2026-12-02) | Teks `Rp 100.000` (master × Jumlah) atau textbox `Nilai Barang <SKU>` (barang tanpa nilai master; wajib, kumulatif, 0 ditolak) | prefix `Rp`; hanya angka bulat; Jumlah kosong → nilai per koli | `getByText(/^Rp [\d.]+$/)` / `getByRole('textbox', { name: 'Nilai Barang <SKU>' })` |
 | Hapus baris ✅ | Button (trash merah) | — | `row.getByRole('button', { name: 'Hapus' })` |
 | `Pilih Barang` ✅ | Button (outline + icon) | `Pilih Barang` | `getByTestId('unit-card-1').getByRole('button', { name: 'Pilih Barang' })` |
 | Ringkasan kapasitas ✅ | Text | `Total Kubikasi: 19,2 / 17,86 m³` • `Total Berat: 19.200 / 24.800 kg`; unit kosong `Total Kubikasi: 0 / 17,86 m³` • `Total Berat: 0 / 24.800 kg` | `getByTestId('unit-card-1').getByText(/Total Kubikasi:/)` |

@@ -11,7 +11,7 @@
 
 > **REVISI 2026-12-02 (improvement "Nilai Barang", ground truth live staging `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`):** Nilai Barang di Master Barang kini **opsional dan per koli**. Di Buat Order Step 2 (asuransi aktif), nilai master tampil sebagai **teks** = nilai master × `Jumlah`; barang tanpa nilai master memakai textbox `Nilai Barang` **wajib** (kumulatif, tidak dikali `Jumlah`, tidak disimpan ke master). Komponen **`Asuransi (0,2%)`** pada ringkasan harga Step 3/Step 4/Detail Order **tidak ada lagi** (Nilai Barang = informasi nilai barang untuk vendor, bukan premi asuransi). REQ-021/022/027/032/035/036/039/043 direvisi; REQ-061 s.d. REQ-065 baru; ASM-041 s.d. ASM-044 baru. **Cakupan verifikasi:** hanya FTL yang diverifikasi live pada 2026-12-02; perilaku untuk LTL/LCL ditulis sama berdasar pengamatan 2026-11-20/23. Order Kembali (harus mengambil nilai master terbaru) **belum diverifikasi** (gap).
 >
-> **Catatan observasi (bukan bug, bukan failed):** saat `Jumlah` kosong, barang bernilai master menampilkan **nilai per koli** (mis. `Rp 100.000`) dan barang tanpa nilai master menampilkan kolom `Rp` kosong — belum diputuskan user (ASM-044).
+> **Perilaku sesuai (diputuskan user 2026-12-02):** saat `Jumlah` kosong, barang bernilai master menampilkan **nilai per koli** (mis. `Rp 100.000`) dan barang tanpa nilai master menampilkan kolom `Rp` kosong — sudah diputuskan user 2026-12-02: perilaku SESUAI (ASM-044).
 
 ## Ringkasan Modul
 
@@ -576,7 +576,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 - **REQ-061**
   - AC-061.1: `Jumlah` = 3, master `Rp100.000` → teks `Rp 300.000`.
   - AC-061.2: Mengubah `Jumlah` (3→6) memperbarui teks (`Rp 600.000`) tanpa aksi lain.
-  - AC-061.3: `Jumlah` dikosongkan → teks kembali `Rp 100.000` (nilai per koli); barang tanpa nilai master menampilkan textbox dengan kolom `Rp` kosong. **Catatan observasi, bukan bug** (ASM-044).
+  - AC-061.3: `Jumlah` dikosongkan → teks kembali `Rp 100.000` (nilai per koli); barang tanpa nilai master menampilkan textbox dengan kolom `Rp` kosong. **Perilaku sesuai, bukan bug** (ASM-044).
   - AC-061.4: Barang bernilai master tidak memiliki textbox `Nilai Barang` (tidak dapat ditimpa dari Buat Order).
 - **REQ-062**
   - AC-062.1: Isi `500000` → `Selanjutnya` lolos ke Step 3.
@@ -1519,4 +1519,4 @@ Kontainer menu: `getByRole('menu')` → `row-actions-menu`.
 | **ASM-041** | Nilai master × Jumlah (revisi 2026-12-02) | Aturan bisnis user: Nilai Barang master per koli; di Buat Order tampil teks = master × `Jumlah`. | Dipakai apa adanya (REQ-061). Diverifikasi live FTL 2026-12-02; LTL/LCL berdasar pengamatan 2026-11-20/23. | Rendah-Sedang: perilaku LTL/LCL (asuransi per baris) belum diuji live langsung pada 2026-12-02. |
 | **ASM-042** | Komponen Asuransi 0,2% (revisi 2026-12-02) | Bug lama tiket user 2026-11-23: komponen `Asuransi (0,2%)` dihitung dari Total Nilai Barang di Step 3/4/Detail. Pada 2026-12-02 (FTL) komponen **tidak terlihat lagi**. | REQ-032 dibalik: tidak ada baris `Asuransi`; skenario komponen Asuransi (POS-067/068/069, EDG-040/041/053, STR-015 dll.) mengekspektasikan ketiadaannya. Berlaku juga LTL/LCL (asumsi). | Sedang: bila LTL/LCL ternyata masih menampilkan komponen, skenario terkait menjadi bug-candidate. |
 | **ASM-043** | Order Kembali (revisi 2026-12-02) | Order Kembali seharusnya mengambil nilai master terbaru; **terverifikasi** (regression 2026-12-02, FTL). | Belum dijadikan skenario terpisah. | Sedang. |
-| **ASM-044** | Observasi `Jumlah` kosong (revisi 2026-12-02) | `Jumlah` kosong → barang bernilai master menampilkan nilai per koli (`Rp 100.000`) dan barang tanpa nilai master menampilkan kolom `Rp` kosong (bug nomor 3 tiket lama; **belum diputuskan user**). | Dicatat sebagai **observasi** (EDG-073, POS-116): bukan bug, bukan failed. | Rendah. |
+| **ASM-044** | `Jumlah` kosong (sesuai; revisi 2026-12-02) | `Jumlah` kosong → barang bernilai master menampilkan nilai per koli (`Rp 100.000`) dan barang tanpa nilai master menampilkan kolom `Rp` kosong (bug nomor 3 tiket lama; **sudah diputuskan user 2026-12-02: perilaku SESUAI**). | Dicatat sebagai **observasi** (EDG-073, POS-116): bukan bug, bukan failed. | Rendah. |

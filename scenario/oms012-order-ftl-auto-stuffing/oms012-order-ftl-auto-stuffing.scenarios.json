@@ -19,7 +19,7 @@
       "ASM-036 — Nomor DO per sub-section alamat untuk tipe pengiriman multi.",
       "ASM-041 — seluruh angka testData bersifat terkontrol, bukan salinan angka mockup yang inkonsisten.",
       "ASM-043/ASM-044 — layar tanpa desain & kanvas 3D di-assert via role/testid generik + teks pendamping.",
-      "ASM-050/ASM-051 (2026-12-02) — Jumlah kosong menampilkan nilai per koli = observasi (bukan bug); sanitasi angka Buat Order belum diverifikasi, hanya Master Barang."
+      "ASM-050/ASM-051 (2026-12-02) — Jumlah kosong menampilkan nilai per koli = perilaku sesuai (diputuskan user 2026-12-02); sanitasi angka Buat Order belum diverifikasi, hanya Master Barang."
     ]
   },
   "conventions": {
@@ -16949,7 +16949,7 @@
     },
     {
       "id": "OMS012-EDG-061",
-      "title": "Observasi: Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong",
+      "title": "Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong",
       "category": "edge",
       "priority": "low",
       "requirement": "REQ-079",
@@ -16971,7 +16971,7 @@
       ],
       "expected": [
         "Jumlah kosong -> teks nilai per koli 'Rp 100.000'; textbox barang tanpa nilai master kosong (AC-079.4)",
-        "OBSERVASI, bukan bug dan bukan failed: perilaku belum diputuskan user (bug nomor 3 tiket 2026-11-23); jangan tandai failed"
+        "Perilaku SESUAI (diputuskan user 2026-12-02): nilai per koli saat Jumlah kosong adalah ekspektasi normal; passed bila cocok"
       ],
       "testData": {},
       "selectorHints": {
