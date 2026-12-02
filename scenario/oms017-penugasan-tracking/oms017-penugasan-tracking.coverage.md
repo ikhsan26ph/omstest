@@ -390,3 +390,8 @@ Status REQ-092 (P) tetap Partial; REQ-037/041 tetap Full; REQ-099 tetap Partial 
 
 ### Validasi addendum
 `scenarios.json` valid (array, 246 objek); ID `.feature` ↔ JSON 246 = 246 dua arah, tanpa duplikat; id/judul/kategori/priority/requirements identik di kedua file untuk seluruh skenario.
+
+## Addendum — 2026-12-02 (eksekusi run Simpan Parsial)
+
+- Run: `results/oms017-penugasan-tracking__20261202-025316.json`, report `reports/oms017-penugasan-tracking__20261202-025316.xlsx`. 65 skenario Simpan Parsial dieksekusi: **56 passed, 6 failed (semuanya bug-candidate bertiket PARSIAL-01/02/03/04/06), 1 blocked (TC-N-068, tenant OMS+TMS), 2 skipped (TC-E-051 menunggu PO, TC-S-025 stress)**.
+- TC-P-080 + REQ-091 direvisi: jadwal kapal kini read-only di Edit Penugasan (berubah dari verifikasi 2026-11-26) — konfirmasi ke developer.

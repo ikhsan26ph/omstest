@@ -790,3 +790,10 @@ Dokumen diperbarui (`scenario/oms017-penugasan-tracking/`):
 - Selector nyata: jadwal FCL via placeholder/teks trigger tanggal (tanpa label), radio card = role radio, Mode Penugasan = button, Aksi baris = `button[title="Aksi"]:visible`.
 - Dokumen oms017 diperbarui: REQ-032/037/041/083/085/088/092/097/099 + D-27 (dikoreksi), D-28 (update), D-29, D-30; skenario diubah (TC-P-023/026/035/038/039/040/043/044/088, TC-N-030/059/070, TC-E-017/018/019/022/049, TC-S-010/011/026) + baru TC-P-090/091, TC-N-075/076, TC-E-053; total 241 → 246. Koordinator sebelumnya: REQ-007/D-04 (matriks menu Aksi), sinkron 65 judul, TC-P-003 = REQ-050, TC-E-052.
 
+
+### 2026-12-02 — oms017 Simpan Parsial: eksekusi 65 skenario (run 20261202-025316)
+
+Hasil: **56 passed, 6 failed, 1 blocked, 2 skipped**. Semua 6 failed = bug-candidate yang sudah bertiket (`shared/tickets/2026-11-26-simpan-parsial-penugasan.md`): TC-P-085 (PARSIAL-06 spasi banner), TC-P-086 (PARSIAL-03 label "Tugaskan Armada Lain" di FCL), TC-P-087 (PARSIAL-04 label WA Sopir Muat manual FCL), TC-N-072 & TC-N-073 (PARSIAL-02 duplikasi armada/sopir diterima), TC-E-049 (PARSIAL-01 teks pop-up memakai jenis armada master "Pickup", bukan jenis order CDE). Blocked: TC-N-068 (tenant staging TMS+OMS, dibiarkan atas keputusan user). Skipped: TC-E-051 (lintas order, menunggu PO), TC-S-025 (stress). Tidak ada kegagalan di luar tiket. Vendor (TC-P-089) lolos; simpan parsial Vendor FTL/FCL terverifikasi 201.
+
+Perubahan perilaku terdeteksi antara 2026-11-26 dan 2026-12-02 (kemungkinan rilis baru): (1) Edit Penugasan FCL kini menampilkan Jadwal Kapal **read-only** (sebelumnya voyage dapat diubah via PUT) → REQ-091 & TC-P-080 direvisi, perlu konfirmasi developer; (2) armada isi manual punya field wajib "Jenis Armada"; (3) Edit Penugasan FCL memuat label "No. WhatsApp (opsional)" sedangkan Tambah Penugasan FCL belum (PARSIAL-04). Dampak Dashboard: hanya "Rata Trip per Vendor" bergerak tiap assignment (6 → 6.17 → 6.33 → 6.5); Total Order/distribusi tidak berubah oleh simpan parsial.
+Skrip & bukti: `artifacts/partial-save/rb-*.js` (runner), `rb-result-*.json`, screenshot `artifacts/screenshots/partial-save/rb-*`.

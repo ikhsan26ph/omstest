@@ -949,15 +949,11 @@ Feature: OMS017 Penugasan Tracking
     And label "Berangkat (ETD)" menampilkan tanggal berangkat dan label "Tiba (ETA)" menampilkan tanggal tiba
 
   @positive @priority-medium @REQ-091 @REQ-079 @screen-149 @screen-sp-fcl @TC-P-080
-  Scenario: Perubahan jadwal kapal lewat Edit Penugasan tercermin di read-only Tambah Penugasan
-    Given order FCL Door to Door 2 kontainer dengan 1 kontainer sudah ditugaskan (jadwal tersimpan)
-    And penugasan kontainer tersebut berstatus "Belum Berangkat"
+  Scenario: Jadwal kapal tampil read-only pada Edit Penugasan FCL dan tidak dapat diubah
+    Given order FCL Door to Door dengan 1 kontainer sudah ditugaskan (jadwal tersimpan)
     When user membuka menu Aksi "Edit" pada baris penugasan order tersebut
-    And user mengubah field "Nama Kapal" menjadi "AUTOTEST-20261127-KM EDIT"
-    And user mengklik tombol "Simpan"
-    Then sistem menampilkan toast "Penugasan berhasil diperbarui"
-    When user membuka halaman "Tambah Penugasan" dan memilih order yang sama
-    Then jadwal kapal read-only menampilkan Nama Kapal "AUTOTEST-20261127-KM EDIT"
+    Then halaman "Edit Penugasan" menampilkan bagian "Jadwal Kapal" sebagai teks read-only
+    And tidak ada isian "Voyage", "Nama Kapal", maupun pilihan "Pelayaran" pada halaman tersebut
 
   @positive @priority-high @REQ-092 @REQ-044 @REQ-081 @screen-sp-fcl @screen-sp-ok @TC-P-081
   Scenario: FCL CY to Door menyimpan kontainer secara parsial tanpa armada dan sopir muat
