@@ -230,4 +230,4 @@ Improvement Nilai Barang (Master Barang per koli → Buat Order). Sumber kebenar
 
 **Perilaku sesuai (diputuskan user 2026-12-02):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS013-EDG-017; sudah diputuskan user 2026-12-02: perilaku SESUAI).
 
-**Gap tersisa:** (1) Order Kembali sudah diverifikasi (FTL) — belum dijadikan skenario terpisah; (2) perilaku FCL Step 2/3 sudah diverifikasi ulang regression 2026-12-02; (3) sanitasi input di Buat Order diasumsikan sama dengan Master Barang (ASM-25); (4) angka Total Nilai Barang di Detail Order FCL belum diamati langsung.
+**Gap tersisa:** (1) Lanjutkan Pengisian, Edit Order, Detail, snapshot, dan Order Kembali FCL sudah diverifikasi regression 2026-12-02 (semua lolos) — Order Kembali belum dijadikan skenario terpisah; (2) perilaku FCL Step 2/3 sudah diverifikasi ulang regression 2026-12-02; (3) sanitasi input di Buat Order diasumsikan sama dengan Master Barang (ASM-25); (4) angka Total Nilai Barang di Detail Order FCL belum diamati langsung.

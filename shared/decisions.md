@@ -825,3 +825,4 @@ Skrip & bukti: `artifacts/partial-save/rb-*.js` (runner), `rb-result-*.json`, sc
 **Keputusan user 2026-12-02 — Jumlah kosong:** saat Jumlah kosong dan asuransi dicentang, barang bernilai master menampilkan nilai per koli (mis. Rp 100.000) → perilaku SAAT INI SESUAI (bukan bug); skenario terkait diperlakukan sebagai ekspektasi normal, bukan observasi.
 
 Lanjutan regression 2026-12-02: LTL & LCL — Lanjutkan Pengisian, Edit Order, snapshot Detail, Order Kembali (nilai master terbaru) lolos semua. Total regression 93 PASS / 0 FAIL / 8 NOTE. Order uji dibatalkan, master uji Tidak Aktif.
+FCL ditambahkan 2026-12-02: Lanjutkan Pengisian, Edit Order, snapshot, Order Kembali lolos semua. Cakupan regression Nilai Barang kini lengkap FTL/FCL/LTL/LCL.
