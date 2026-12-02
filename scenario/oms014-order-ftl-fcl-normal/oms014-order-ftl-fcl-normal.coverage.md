@@ -32,7 +32,7 @@ Rekomendasi **#1–#5** telah diaplikasikan ke `.feature` dan `.scenarios.json` 
 | REQ-035 | Toggle asuransi: manual dipertahankan, master dihitung ulang (baru) | POS-077; EDG-026,027 | 1/0/2/0 | Covered |
 | REQ-036 | Total Nilai Barang rekap = Σ baris (baru) | POS-078 | 1/0/0/0 | Partial — tanpa negative/stress; angka Detail Order diasumsikan sama |
 | REQ-037 | Tanpa komponen Asuransi 0,2% (baru) | POS-023,079 | 2/0/0/0 | Covered |
-| REQ-038 | Edit Order & Lanjutkan Pengisian hitung ulang; Edit tanpa checkbox asuransi (baru) | POS-080,081; NEG-046 | 2/1/0/0 | Covered; Order Kembali tidak diverifikasi (gap) |
+| REQ-038 | Edit Order & Lanjutkan Pengisian hitung ulang; Edit tanpa checkbox asuransi (baru) | POS-080,081; NEG-046 | 2/1/0/0 | Covered; Order Kembali diverifikasi regression 2026-12-02 (nilai master terbaru) |
 | REQ-039 | Sanitasi input angka (baru) | NEG-011,047; EDG-040 | 0/2/1/0 | Partial — terverifikasi di Master Barang, Buat Order diasumsikan (ASM-040) |
 
 **Ringkasan status kini: Covered = 21, Partial = 11 (mayoritas rendah/by-design), Gap = 0.** Rekomendasi #6–#8 (tag NEG-027 sudah tercakup di #4; prioritas EDG-038; helper matcher kustom; negative ringan REQ-018/REQ-019) **belum** diterapkan dan tetap terbuka.
@@ -233,4 +233,4 @@ Konsistensi `.feature` ↔ `.scenarios.json`: 185/185 ID cocok, tanpa ID ganda; 
 
 **Catatan observasi (bukan bug/failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS014-EDG-039; belum diputuskan user).
 
-**Gap tersisa:** (1) Order Kembali (ambil nilai master terbaru) tidak diverifikasi — tanpa skenario pasti; (2) FCL berdasar pengamatan 2026-11-20/23 (OMS014-POS-082); (3) sanitasi di Buat Order diasumsikan sama dengan Master Barang (ASM-040); (4) angka Total Nilai Barang di Detail Order belum diamati langsung selain tidak adanya komponen Asuransi; (5) assertion `selectorHint` pada skenario baru bersifat usulan (belum diharvest).
+**Gap tersisa:** (1) Order Kembali sudah diverifikasi (FTL) — belum dijadikan skenario terpisah; (2) FCL Step 2/3 sudah diverifikasi ulang regression 2026-12-02 (OMS014-POS-082); (3) sanitasi di Buat Order diasumsikan sama dengan Master Barang (ASM-040); (4) angka Total Nilai Barang di Detail Order belum diamati langsung selain tidak adanya komponen Asuransi; (5) assertion `selectorHint` pada skenario baru bersifat usulan (belum diharvest).

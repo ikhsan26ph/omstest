@@ -188,7 +188,7 @@ Kolom **Kategori** menunjukkan kategori scenario pendukung yang tersedia (P=posi
 | REQ-053 | Toggle asuransi: manual dipertahankan, master dihitung ulang (baru) | POS-038, NEG-009 | P, N | Covered |
 | REQ-054 | Total Nilai Barang rekap = Σ baris (baru) | POS-039, STR-006 | P, S | Covered (Detail Order FCL belum diamati langsung) |
 | REQ-055 | Tanpa komponen Asuransi 0,2% di Step 3/4/Detail (baru) | POS-040, POS-015, EDG-009 | P, E | Covered |
-| REQ-056 | Edit Order & Lanjutkan Pengisian hitung ulang; Edit Order tanpa checkbox asuransi (baru) | POS-041, POS-042, NEG-016, EDG-016 | P, N, E | Covered; Order Kembali tidak diverifikasi (gap) |
+| REQ-056 | Edit Order & Lanjutkan Pengisian hitung ulang; Edit Order tanpa checkbox asuransi (baru) | POS-041, POS-042, NEG-016, EDG-016 | P, N, E | Covered; Order Kembali diverifikasi regression 2026-12-02 (nilai master terbaru) |
 | REQ-057 | Sanitasi input Nilai Barang angka bulat (baru) | NEG-017, EDG-018 | N, E | Partial — terverifikasi di Master Barang, Buat Order diasumsikan (ASM-25) |
 
 **Ringkasan status RTM**: 40 REQ Covered penuh, 10 REQ Partial (REQ-001, REQ-005, REQ-008, REQ-014, REQ-023, REQ-025†, REQ-031, REQ-038, REQ-044, REQ-046). †REQ-025 ditandai Partial ringan (catatan minor, bukan gap struktural).
@@ -230,4 +230,4 @@ Improvement Nilai Barang (Master Barang per koli → Buat Order). Sumber kebenar
 
 **Catatan observasi (bukan bug/failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS013-EDG-017; belum diputuskan user).
 
-**Gap tersisa:** (1) aksi Order Kembali (nilai master terbaru) tidak diverifikasi — tanpa skenario pasti; (2) perilaku FCL berdasar pengamatan 2026-11-20/23, belum diverifikasi ulang 2026-12-02; (3) sanitasi input di Buat Order diasumsikan sama dengan Master Barang (ASM-25); (4) angka Total Nilai Barang di Detail Order FCL belum diamati langsung.
+**Gap tersisa:** (1) Order Kembali sudah diverifikasi (FTL) — belum dijadikan skenario terpisah; (2) perilaku FCL Step 2/3 sudah diverifikasi ulang regression 2026-12-02; (3) sanitasi input di Buat Order diasumsikan sama dengan Master Barang (ASM-25); (4) angka Total Nilai Barang di Detail Order FCL belum diamati langsung.

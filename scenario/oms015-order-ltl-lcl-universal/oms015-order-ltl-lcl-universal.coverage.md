@@ -266,7 +266,7 @@ Penelusuran judul dan langkah pada seluruh 309 skenario (khususnya klaster temat
 
 ## Addendum — 2026-12-02 (Nilai Barang)
 
-**Sumber:** aturan bisnis user (2026-11-20) + verifikasi live 2026-12-02 (`artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`). Cakupan verifikasi: diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23. Order Kembali **tidak diverifikasi**.
+**Sumber:** aturan bisnis user (2026-11-20) + verifikasi live 2026-12-02 (`artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md`). Cakupan verifikasi: diverifikasi FTL 2026-12-02; LTL/LCL diverifikasi ulang regression 2026-12-02 (Step 2/3: teks × Jumlah, input manual wajib, tanpa komponen Asuransi %). Order Kembali diverifikasi (FTL).
 
 **Total skenario:** 309 → **321** (+12). Per kategori: positive 114→122, negative 94→96, edge 71→73, stress 30→30.
 
@@ -283,4 +283,4 @@ Penelusuran judul dan langkah pada seluruh 309 skenario (khususnya klaster temat
 
 **Observasi (bukan bug, bukan failed):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (EDG-073, POS-116; ASM-044) — belum diputuskan user.
 
-**Gap tersisa:** (1) perilaku LTL/LCL belum diverifikasi live langsung (hanya FTL 2026-12-02); (2) Order Kembali (nilai master terbaru) tidak diverifikasi; (3) pemisah ribuan pada tampilan textbox tidak diverifikasi (assertion toleran); (4) Edit Order LTL/LCL memakai `Asuransikan Semua` (MATRIKS) — kombinasi dengan nilai master teks di Edit Order LTL/LCL belum diuji; (5) tidak ada skenario untuk master bernilai 0 di Buat Order (0 hanya terverifikasi diterima di Master Barang).
+**Gap tersisa:** (1) Edit Order/Lanjutkan Pengisian/Order Kembali LTL/LCL belum diverifikasi langsung (Step 2/3 LTL/LCL sudah); (2) Order Kembali sudah diverifikasi pada FTL; (3) pemisah ribuan pada tampilan textbox tidak diverifikasi (assertion toleran); (4) Edit Order LTL/LCL memakai `Asuransikan Semua` (MATRIKS) — kombinasi dengan nilai master teks di Edit Order LTL/LCL belum diuji; (5) tidak ada skenario untuk master bernilai 0 di Buat Order (0 hanya terverifikasi diterima di Master Barang).

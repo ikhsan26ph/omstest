@@ -58,5 +58,5 @@ Sumber: `oms-master-barang.analysis.md` (22 REQ, 6 layar MB-01..MB-06), `.featur
 - Role selain Admin Utama (hak akses).
 - Batas Tambah Baris Input, hapus baris input, validasi panjang/range field.
 - Tampilan daftar untuk Nilai Barang 0.
-- Nilai Barang di Buat Order untuk FCL/LTL/LCL dan "Order Kembali" (ambil nilai master terbaru): belum diverifikasi rinci.
+- Nilai Barang di Buat Order untuk FCL/LTL/LCL (Step 2/3) dan "Order Kembali" (nilai master terbaru) sudah diverifikasi regression 2026-12-02 (artifacts/nilai-barang-regression).
 - Banyak REQ berstatus Partial (tanpa pasangan negative) karena bersifat tampilan/eksplorasi.

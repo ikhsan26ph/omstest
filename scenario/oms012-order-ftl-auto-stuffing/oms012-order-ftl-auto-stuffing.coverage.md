@@ -261,7 +261,7 @@ Improvement "Nilai Barang" (Master Barang per koli → Buat Order). Sumber keben
 **Skenario baru — 11:** POS-110..115, NEG-089..091, EDG-061..062. (EDG-061 = observasi "Jumlah kosong menampilkan nilai per koli", bukan bug/failed; EDG-062 = eksplorasi sanitasi angka di Buat Order, low.)
 
 **Gap / tidak diverifikasi:**
-- Order Kembali (harus mengambil nilai master terbaru) tidak diverifikasi ulang — tanpa skenario pasti.
+- Order Kembali diverifikasi regression 2026-12-02 (artifacts/nilai-barang-regression): setelah master berubah, Order Kembali menampilkan nilai master TERBARU sebagai teks × Jumlah (200.000 × 4 = Rp 800.000), bukan input/nilai lama. Belum dijadikan skenario terpisah.
 - Sanitasi angka (`abc`, `-500`, `12.5`) hanya terverifikasi di Master Barang; di Buat Order hanya skenario eksplorasi EDG-062.
 - Simpan di Edit Order tidak dieksekusi pada verifikasi 2026-12-02; POS-113 (Detail Order) butuh order uji yang dibuat run (izin pembuat run).
 - Perilaku "Jumlah kosong" (EDG-061) belum diputuskan user.

@@ -3412,7 +3412,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And rekap "Total Nilai Barang" menjadi "Rp1.100.000"
     And nilai manual baris "AUTOTEST-20261202-NBB" tetap "500000"
 
-  # (revisi 2026-12-02) Order Kembali (harus mengambil nilai master terbaru) belum diverifikasi - GAP, tidak ada skenario pasti. diverifikasi FTL 2026-12-02; jenis lain (LTL/LCL) berdasar pengamatan 2026-11-20/23.
+  # (revisi 2026-12-02) Order Kembali diverifikasi regression 2026-12-02 (FTL): ambil nilai master terbaru. LTL/LCL Step 2/3 diverifikasi regression 2026-12-02.
   @positive @priority-high @REQ-065 @REQ-039 @UI-103 @UI-098 @screen-buat-order-step2
   Scenario: OMS015-POS-122 Lanjutkan Pengisian menghitung ulang nilai master saat Jumlah berubah dan mempertahankan nilai manual
     Given user login sebagai "Staff Operasional (Shipper)"
