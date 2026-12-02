@@ -1,8 +1,8 @@
 # Coverage Review — OMS017 Penugasan Tracking
 
 Reviewer: QA Reviewer (AUTO MODE)
-Tanggal review: 2026-08-29 (addendum: 2026-09-18, 2026-09-19, 2026-11-27, 2026-12-02)
-Sumber: `oms017-penugasan-tracking.analysis.md` (104 REQ termasuk REQ-065a..c dan REQ-081..101, 22 layar desain + 4 layar live SP-* pada UI Inventory), `oms017-penugasan-tracking.feature` (241 skenario Gherkin), `oms017-penugasan-tracking.scenarios.json` (246 entri sidecar) — angka per addendum 2026-11-27
+Tanggal review: 2026-08-29 (addendum: 2026-09-18, 2026-09-19, 2026-11-27, 2026-12-02 ×2)
+Sumber: `oms017-penugasan-tracking.analysis.md` (105 REQ termasuk REQ-065a..c dan REQ-081..102, 22 layar desain + 4 layar live SP-* pada UI Inventory), `oms017-penugasan-tracking.feature` (241 skenario Gherkin), `oms017-penugasan-tracking.scenarios.json` (249 entri sidecar) — angka per addendum 2026-11-27
 
 ---
 
@@ -10,13 +10,13 @@ Sumber: `oms017-penugasan-tracking.analysis.md` (104 REQ termasuk REQ-065a..c da
 
 | Kategori | Jumlah | % dari total |
 |---|---|---|
-| Positive (TC-P-001..091) | 91 | 37.0% |
-| Negative (TC-N-001..076) | 76 | 30.9% |
-| Edge (TC-E-001..053) | 53 | 21.5% |
-| Stress (TC-S-001..026) | 26 | 10.6% |
-| **Total** | **246** | **100%** |
+| Positive (TC-P-001..093) | 93 | 37.3% |
+| Negative (TC-N-001..076) | 76 | 30.5% |
+| Edge (TC-E-001..054) | 54 | 21.7% |
+| Stress (TC-S-001..026) | 26 | 10.4% |
+| **Total** | **249** | **100%** |
 
-_Angka tabel diperbarui pada addendum 2026-11-27 dan 2026-12-02 (sebelumnya 69/61/42/24 = 196 → 241 → 246). Butir verdict di bawah merepresentasikan review 2026-08-29 kecuali disebut lain._
+_Angka tabel diperbarui pada addendum 2026-11-27 dan 2026-12-02 (sebelumnya 69/61/42/24 = 196 → 241 → 246 → 249). Butir verdict di bawah merepresentasikan review 2026-08-29 kecuali disebut lain._
 
 **Verdict keseluruhan: LULUS DENGAN CATATAN (Pass with Minor Findings).**
 
@@ -395,3 +395,36 @@ Status REQ-092 (P) tetap Partial; REQ-037/041 tetap Full; REQ-099 tetap Partial 
 
 - Run: `results/oms017-penugasan-tracking__20261202-025316.json`, report `reports/oms017-penugasan-tracking__20261202-025316.xlsx`. 65 skenario Simpan Parsial dieksekusi: **56 passed, 6 failed (semuanya bug-candidate bertiket PARSIAL-01/02/03/04/06), 1 blocked (TC-N-068, tenant OMS+TMS), 2 skipped (TC-E-051 menunggu PO, TC-S-025 stress)**.
 - TC-P-080 + REQ-091 direvisi: jadwal kapal kini read-only di Edit Penugasan (berubah dari verifikasi 2026-11-26) — konfirmasi ke developer.
+
+## Addendum — 2026-12-02 (keputusan pop-up Simpan Semua)
+
+**Keputusan user 2026-12-02:** pop-up setelah simpan hanya dipakai bila user masih bisa lanjut ke armada/kontainer berikutnya. Bila tidak ada unit selanjutnya — order 1 unit **dan Simpan Semua** (FTL & FCL, dari awal maupun setelah parsial) — **tidak ada pop-up**: toast hijau "Penugasan berhasil dibuat" lalu redirect ke `/penugasan-tracking`. Menggantikan poin spec awal "pop-up juga tampil setelah Simpan Semua".
+
+**Live (diuji ulang 2026-12-02):** aplikasi masih menampilkan pop-up "Penugasan Berhasil" (hanya Daftar Penugasan) setelah Simpan Semua → **bug-candidate PARSIAL-07** (tiket sudah ditulis di `shared/tickets/2026-11-26-simpan-parsial-penugasan.md`; kasus A Simpan Semua dari awal, kasus B Simpan Semua setelah parsial; juga FCL). Pop-up parsial dan order 1 unit (toast + redirect) tidak berubah.
+
+### REQ
+- **Diubah:** REQ-085 (pop-up hanya bila ada lanjutan + open question PO), REQ-086 (teks jumlah untuk pop-up parsial saja), REQ-082 (Simpan Semua → toast + redirect), REQ-087 (pop-up final = card terakhir via Simpan card, menunggu PO), REQ-036 (rujukan toast/pop-up). REQ-083 tidak berubah substansi.
+- **Baru:** **REQ-102** Simpan Semua tanpa pop-up: toast + redirect (bug-candidate PARSIAL-07). Total REQ 104 → **105**.
+- `analysis.md` lain: UF-03, UF-07, UI Inventory SP-OK (+ baris toast), pemetaan layar, D-23/D-27 (update), **D-31** baru.
+
+### Skenario
+- **Diubah (11):** TC-P-041, 042, 043, 044, 072, 082, 091 (bagian Simpan Semua), TC-E-020, TC-E-048 (ditulis ulang untuk pop-up parsial), TC-S-007, TC-S-012 → ekspektasi Simpan Semua menjadi toast + redirect tanpa pop-up, notes "bug-candidate PARSIAL-07 (live masih pop-up)". Judul berganti: TC-P-072 ("…lalu toast dan redirect tanpa pop-up"), TC-P-082 ("Simpan Semua FCL menyimpan seluruh kontainer lalu toast dan redirect tanpa pop-up"); judul JSON = `.feature`.
+- **Hanya diberi tanda "menunggu keputusan PO":** TC-E-044 (pop-up final via Simpan card terakhir; Given disesuaikan), TC-P-074, TC-S-025 — ekspektasi tidak diubah.
+- **Baru (3):** TC-P-092 (Simpan Semua dari awal, order 2 unit → toast + redirect; PARSIAL-07 kasus A), TC-P-093 (Simpan Semua setelah parsial → toast + redirect; PARSIAL-07 kasus B), TC-E-054 (card terakhir via Simpan card setelah parsial → pop-up final, observasi menunggu PO).
+- **Total skenario: 246 → 249** (positive 91→93, negative 76, edge 53→54, stress 26).
+
+### RTM — perubahan
+| REQ | Scenario IDs | Kategori | Status |
+|---|---|---|---|
+| REQ-102 | TC-P-072, TC-P-082, TC-P-091, TC-P-092, TC-P-093 (+ toast pada TC-P-041/042/043/044, TC-E-020, TC-S-007/012) | P | Partial (tanpa N) |
+| REQ-085 | TC-P-070, 071, 074, 075, 086, 088, 090, 093, TC-E-054, TC-S-025 | P,E,S | Partial (tanpa N) |
+| REQ-082 | + TC-P-092, TC-P-093 | P,N,E,S | Full |
+
+Full tetap 54/105 → 54/105 (51.4%); REQ-102 Partial. (Basis Full tidak dihitung ulang dari RTM, hanya diteruskan dari addendum 2026-11-27.)
+
+### PARSIAL-07 dan open question
+- **PARSIAL-07:** live masih pop-up setelah Simpan Semua — skenario terkait menulis expected = toast + redirect: TC-P-041/042/043/044/072/082/091, TC-P-092/093, TC-E-020, TC-S-007/012.
+- **Open question PO:** card terakhir via tombol Simpan di card setelah parsial (live: pop-up final "Penugasan Berhasil", hanya Daftar Penugasan). Diberi tanda "menunggu keputusan PO": TC-E-054, TC-E-044, TC-P-074, TC-S-025.
+
+### Validasi
+JSON valid (array, 249 objek); ID `.feature` ↔ JSON 249 = 249 dua arah, tanpa duplikat; id/judul/kategori/priority/requirements identik di kedua file.

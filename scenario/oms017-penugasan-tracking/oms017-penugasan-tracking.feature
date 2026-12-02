@@ -1,7 +1,7 @@
 # ============================================================================
 # OMS017 - Penugasan Tracking
 # Sumber : output/oms017-penugasan-tracking/oms017-penugasan-tracking.analysis.md
-#          (104 Requirements termasuk REQ-065a..c dan REQ-081..101, 7 User Flows, 22 layar desain + 4 layar live SP-*, A-01..A-15 / D-01..D-28)
+#          (105 Requirements termasuk REQ-065a..c dan REQ-081..102, 7 User Flows, 22 layar desain + 4 layar live SP-*, A-01..A-15 / D-01..D-31)
 #  - Revisi 2026-11-27: improvement Simpan Parsial Penugasan (UF-07). Setelah simpan tidak ada toast;
 #    dialog "Konfirmasi Penugasan" sebelum simpan dan pop-up "Penugasan Berhasil" sesudahnya.
 #    Skenario bug-candidate PARSIAL-xx menulis expected = perilaku yang benar (lihat notes JSON).
@@ -447,7 +447,7 @@ Feature: OMS017 Penugasan Tracking
   # POSITIVE - AREA 6: TAMBAH PENUGASAN FCL/LCL (REQ-039 s.d. REQ-049)
   # ==========================================================================
 
-  @positive @priority-high @REQ-039 @REQ-040 @REQ-041 @REQ-042 @REQ-043 @REQ-045 @REQ-047 @screen-134 @screen-sp-fcl @screen-sp-ok @TC-P-041
+  @positive @priority-high @REQ-039 @REQ-040 @REQ-041 @REQ-042 @REQ-043 @REQ-045 @REQ-047 @screen-134 @screen-sp-fcl @TC-P-041
   Scenario: Tambah penugasan FCL Door to Door dua kontainer dengan jadwal kapal Direct
     Given user berada di halaman "Tambah Penugasan"
     When user memilih order "LKL903902398" dengan metode pengiriman "Door to Door"
@@ -471,8 +471,9 @@ Feature: OMS017 Penugasan Tracking
     And user memilih "Aldam - 62895397310211" pada field "Sopir Muat" kontainer 2
     And user mengklik tombol "Simpan Semua"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
-    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-046 @REQ-048 @screen-135 @screen-sp-fcl @TC-P-042
   Scenario: Jenis Jadwal Kapal Connecting dapat menambahkan lebih dari satu baris kapal
@@ -493,7 +494,9 @@ Feature: OMS017 Penugasan Tracking
     When user melengkapi seluruh card kontainer
     And user mengklik tombol "Simpan Semua"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-044 @screen-137 @screen-sp-fcl @TC-P-043
   Scenario: Metode CY to Door hanya menampilkan No. Kontainer dan No. Segel
@@ -509,7 +512,9 @@ Feature: OMS017 Penugasan Tracking
     And user melengkapi card "Kontainer 2"
     And user mengklik tombol "Simpan Semua" (order 2 kontainer)
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-044 @screen-137 @screen-sp-fcl @TC-P-044
   Scenario: Metode CY to CY hanya menampilkan No. Kontainer dan No. Segel
@@ -523,7 +528,9 @@ Feature: OMS017 Penugasan Tracking
     And user melengkapi card "Kontainer 2"
     And user mengklik tombol "Simpan Semua" (order 2 kontainer)
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-044 @screen-136 @TC-P-045
   Scenario: Metode Door to CY tetap menampilkan Armada Muat dan Sopir Muat
@@ -842,8 +849,8 @@ Feature: OMS017 Penugasan Tracking
     And sistem tidak menampilkan card "Armada 1"
     And sistem menampilkan card "Armada 2" dan "Armada 3"
 
-  @positive @priority-high @REQ-082 @REQ-085 @REQ-086 @screen-sp-ftl @screen-sp-konf @screen-sp-ok @TC-P-072
-  Scenario: Simpan Semua FTL menyimpan seluruh card dan menampilkan pop-up final
+  @positive @priority-high @REQ-082 @REQ-102 @screen-sp-ftl @screen-sp-konf @TC-P-072
+  Scenario: Simpan Semua FTL menyimpan seluruh card lalu toast dan redirect tanpa pop-up
     Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
     And user berada di halaman "Tambah Penugasan"
     And user memilih order "ORD-FTL-3ARM"
@@ -851,9 +858,9 @@ Feature: OMS017 Penugasan Tracking
     And user mengklik tombol "Simpan Semua"
     Then sistem menampilkan dialog "Konfirmasi Penugasan"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
-    And pop-up menampilkan teks "Penugasan untuk 3 <jenis armada order> telah ditambahkan ke dalam sistem"
-    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-024 @REQ-029 @REQ-084 @screen-sp-ftl @TC-P-073
   Scenario: Order parsial tetap tampil di Pilih Order dan hanya menampilkan card sisa dengan nomor asli
@@ -970,8 +977,8 @@ Feature: OMS017 Penugasan Tracking
     And pop-up menampilkan teks "Penugasan untuk 1 kontainer"
     And pop-up menampilkan tombol "Daftar Penugasan" dan tombol untuk menugaskan unit lain
 
-  @positive @priority-medium @REQ-082 @REQ-086 @screen-sp-fcl @screen-sp-ok @TC-P-082
-  Scenario: Simpan Semua FCL menampilkan jumlah kontainer dan jenis kontainer pada pop-up final
+  @positive @priority-medium @REQ-082 @REQ-102 @screen-sp-fcl @TC-P-082
+  Scenario: Simpan Semua FCL menyimpan seluruh kontainer lalu toast dan redirect tanpa pop-up
     Given order FCL "ORD-FCL-2KTN" Door to Door berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
     And user berada di halaman "Tambah Penugasan"
     And user memilih order "ORD-FCL-2KTN"
@@ -979,9 +986,9 @@ Feature: OMS017 Penugasan Tracking
     When user melengkapi card "Kontainer 1" dan "Kontainer 2"
     And user mengklik tombol "Simpan Semua"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
-    And pop-up menampilkan teks "Penugasan untuk 2 kontainer <jenis kontainer order> telah ditambahkan ke dalam sistem"
-    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @positive @priority-high @REQ-095 @screen-sp-ftl @TC-P-083
   Scenario: Tenant OMS+TMS menampilkan Mode Penugasan per card dengan default Tugaskan ke Sopir
@@ -1084,7 +1091,7 @@ Feature: OMS017 Penugasan Tracking
     And sistem tidak menampilkan pop-up "Penugasan Berhasil"
     And POST /api/penugasan memuat orderKapal berisi jadwal kapal yang diisi
 
-  @positive @priority-high @REQ-092 @REQ-081 @REQ-082 @REQ-090 @screen-sp-fcl @screen-sp-ok @TC-P-091
+  @positive @priority-high @REQ-092 @REQ-081 @REQ-082 @REQ-090 @REQ-102 @screen-sp-fcl @screen-sp-ok @TC-P-091
   Scenario: FCL CY to CY menyimpan parsial dan Simpan Semua sama seperti CY to Door
     Given order FCL "ORD-FCL-CYCY2" metode "CY to CY" berjumlah 2 kontainer dan belum ada kontainer yang ditugaskan
     And user berada di halaman "Tambah Penugasan"
@@ -1101,7 +1108,36 @@ Feature: OMS017 Penugasan Tracking
     When user mengisi No. Kontainer dan No. Segel pada card "Kontainer 2"
     And user mengklik tombol "Simpan Semua"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil" yang hanya menampilkan tombol "Daftar Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+
+  @positive @priority-high @REQ-102 @REQ-082 @REQ-036 @screen-sp-ftl @screen-sp-konf @TC-P-092
+  Scenario: Simpan Semua dari awal pada order 2 unit menampilkan toast dan pindah ke Daftar Penugasan tanpa pop-up
+    Given order FTL "ORD-FTL-2ARM" berjumlah 2 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-2ARM"
+    When user melengkapi card "Armada 1" dan card "Armada 2" dengan armada dan sopir berbeda
+    And user mengklik tombol "Simpan Semua"
+    Then sistem menampilkan dialog "Konfirmasi Penugasan"
+    When user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And kedua assignment order "ORD-FTL-2ARM" tampil di daftar dengan status "Belum Berangkat"
+
+  @positive @priority-high @REQ-102 @REQ-082 @REQ-085 @screen-sp-ftl @screen-sp-ok @screen-sp-konf @TC-P-093
+  Scenario: Simpan Semua setelah simpan parsial menampilkan toast dan pindah ke Daftar Penugasan tanpa pop-up
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan belum ada unit yang ditugaskan
+    And user menyimpan card "Armada 1" lewat Simpan per card
+    And pop-up parsial "Penugasan Berhasil" tampil lalu user mengklik tombol "Tugaskan Armada Lain"
+    When user melengkapi card sisa "Armada 2" dan "Armada 3"
+    And user mengklik tombol "Simpan Semua"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
+    And order "ORD-FTL-3ARM" memiliki 3 assignment
 
   # ==========================================================================
   # NEGATIVE - HAK AKSES (REQ-001 s.d. REQ-003, REQ-050)
@@ -2014,7 +2050,9 @@ Feature: OMS017 Penugasan Tracking
     When user melengkapi seluruh card kontainer
     And user mengklik tombol "Simpan Semua"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @edge @priority-high @REQ-048 @REQ-049 @screen-135 @screen-sp-fcl @TC-E-021
   Scenario: Pelanggaran ETD pada baris connecting ketiga tetap memblokir penyimpanan
@@ -2239,8 +2277,9 @@ Feature: OMS017 Penugasan Tracking
 
   @edge @priority-medium @REQ-087 @screen-sp-ok @screen-127 @TC-E-044
   Scenario: Menutup pop-up final dengan Esc atau klik di luar mengarah ke Daftar Penugasan
-    Given user telah menyimpan seluruh card order FTL 2 armada lewat Simpan Semua
-    And pop-up final "Penugasan Berhasil" sedang tampil
+    Given order FTL "ORD-FTL-2ARM" berjumlah 2 armada dan card "Armada 1" sudah disimpan lewat Simpan per card
+    And user menyimpan card terakhir "Armada 2" lewat tombol "Simpan" di card
+    And pop-up final "Penugasan Berhasil" sedang tampil (menunggu keputusan PO)
     When user mengklik area di luar pop-up
     Then user diarahkan ke halaman "Penugasan Tracking"
 
@@ -2279,17 +2318,18 @@ Feature: OMS017 Penugasan Tracking
     Then sistem menampilkan card "Armada 1" dan "Armada 3"
     And sistem tidak menampilkan card "Armada 2"
 
-  @edge @priority-medium @REQ-086 @REQ-082 @screen-sp-ok @screen-sp-ftl @TC-E-048
+  @edge @priority-medium @REQ-086 @REQ-081 @screen-sp-ok @screen-sp-ftl @TC-E-048
   Scenario: Teks pop-up memakai jumlah unit yang disimpan pada aksi tersebut
-    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dan card "Armada 1" sudah disimpan
-    And user berada di halaman "Tambah Penugasan" dengan card sisa "Armada 2" dan "Armada 3"
-    When user melengkapi kedua card sisa
-    And user mengklik tombol "Simpan Semua"
-    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
-    And pop-up menampilkan teks "Penugasan untuk 2"
-    And pop-up tidak menampilkan teks "Penugasan untuk 3"
-    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+    Given order FTL "ORD-FTL-4ARM" berjumlah 4 armada dan belum ada unit yang ditugaskan
+    And user berada di halaman "Tambah Penugasan"
+    And user memilih order "ORD-FTL-4ARM"
+    When user melengkapi dan menyimpan card "Armada 1" lewat Simpan per card
+    Then pop-up parsial menampilkan teks "Penugasan untuk 1"
+    And pop-up parsial tidak menampilkan teks "Penugasan untuk 4"
+    When user mengklik tombol "Tugaskan Armada Lain"
+    And user melengkapi dan menyimpan card "Armada 2" lewat Simpan per card
+    Then pop-up parsial menampilkan teks "Penugasan untuk 1"
+    And pop-up parsial tidak menampilkan teks "Penugasan untuk 3"
 
   @edge @priority-medium @REQ-086 @REQ-033 @screen-sp-ok @screen-sp-ftl @TC-E-049
   Scenario: Teks pop-up FTL memakai jenis armada order untuk armada master maupun manual
@@ -2335,6 +2375,16 @@ Feature: OMS017 Penugasan Tracking
     And order "ORD-FTL-2ARM" tidak memiliki dua assignment dengan armada atau sopir yang sama
     When kapasitas order sudah penuh dan user C menyimpan dari form basi
     Then server menolak POST dengan HTTP 409 "ORDER_ALREADY_ASSIGNED"
+
+  @edge @priority-medium @REQ-085 @REQ-083 @screen-sp-ftl @screen-sp-ok @TC-E-054
+  Scenario: Card terakhir disimpan lewat tombol Simpan card setelah parsial menampilkan pop-up Penugasan Berhasil (menunggu keputusan PO)
+    Given order FTL "ORD-FTL-3ARM" berjumlah 3 armada dengan card "Armada 1" dan "Armada 2" sudah disimpan lewat Simpan per card
+    And user berada di halaman "Tambah Penugasan" dengan card sisa "Armada 3"
+    When user melengkapi card "Armada 3"
+    And user mengklik tombol "Simpan" pada card "Armada 3"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then perilaku dicatat sebagai observasi (menunggu keputusan PO)
+    And live menampilkan pop-up "Penugasan Berhasil" dengan teks "Penugasan untuk 1" dan hanya tombol "Daftar Penugasan"
 
   @edge @priority-low @REQ-099 @screen-sp-ftl @TC-E-051
   Scenario: Penugasan armada dan sopir yang sama lintas order pada tanggal muat sama
@@ -2406,9 +2456,9 @@ Feature: OMS017 Penugasan Tracking
     When user mengisi seluruh 20 card dengan data valid
     And user mengklik tombol "Simpan Semua"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
-    And pop-up menampilkan teks "Penugasan untuk 20"
-    And pop-up hanya menampilkan tombol "Daftar Penugasan"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @stress @priority-low @REQ-031 @REQ-033 @screen-143 @TC-S-008
   Scenario: Dropdown master dengan lima ribu armada tetap responsif saat dicari
@@ -2454,7 +2504,9 @@ Feature: OMS017 Penugasan Tracking
     When user mengisi No. Kontainer, No. Segel, Armada Muat, dan Sopir Muat pada seluruh card
     And user mengklik tombol "Simpan Semua"
     And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
-    Then sistem menampilkan pop-up "Penugasan Berhasil"
+    Then sistem menampilkan toast "Penugasan berhasil dibuat"
+    And user otomatis diarahkan ke halaman "Penugasan Tracking"
+    And sistem tidak menampilkan pop-up "Penugasan Berhasil"
 
   @stress @priority-low @REQ-048 @REQ-049 @screen-135 @screen-sp-fcl @TC-S-013
   Scenario: Menambahkan lima puluh baris kapal connecting tetap tervalidasi

@@ -15,6 +15,7 @@
 | PARSIAL-03 | Tombol pop-up FCL tetap "Tugaskan Armada Lain" | Low | Kosmetik |
 | PARSIAL-04 | Kolom Sopir Muat manual FCL tanpa label "No. WhatsApp (opsional)" | Low | UI / label |
 | PARSIAL-06 | Banner PIC kurang spasi ("Muatdan", "menuPenugasan") | Low | Kosmetik |
+| PARSIAL-07 | Simpan Semua menampilkan pop-up Penugasan Berhasil, seharusnya notifikasi lalu pindah ke Daftar Penugasan | Medium | Bug (selisih dengan keputusan user) |
 
 ## Spesifikasi improvement
 
@@ -248,3 +249,61 @@ Catatan perilaku yang sudah dikonfirmasi sesuai (bukan bug):
 
 ### Bukti
 - Screenshot `artifacts/screenshots/partial-save/t18-admin-fcl.png`, `t19-admin-fcl-d2d.png`.
+
+---
+
+## PARSIAL-07 — Simpan Semua menampilkan pop-up "Penugasan Berhasil"
+
+| | |
+|---|---|
+| **Severity** | Medium |
+| **Tipe** | Bug (perilaku tidak sesuai keputusan user 2026-12-02) |
+| **Terkait** | Pop-up setelah simpan; order 1 unit sebagai pembanding |
+
+### Aturan yang dimaksud
+Pop-up setelah simpan hanya dipakai bila user masih bisa melanjutkan ke armada/kontainer berikutnya. Bila tidak ada armada/kontainer selanjutnya, tidak ada pop-up: tampil notifikasi hijau "Penugasan berhasil dibuat" lalu halaman pindah ke Daftar Penugasan Tracking (seperti order 1 unit). Aturan ini berlaku juga untuk **Simpan Semua**.
+
+### Prasyarat
+- Login sebagai **Admin Utama**.
+- Ada order **FTL** berstatus **Menunggu Penugasan**, **Jumlah Armada = 2** (atau lebih), belum ada armada yang ditugaskan.
+- Master armada vendor order berisi minimal 2 armada, master sopir minimal 2 sopir.
+
+### Langkah reproduksi — kasus A (Simpan Semua dari awal)
+1. Klik menu **Penugasan Tracking** di sidebar.
+2. Klik **Tambah Penugasan**.
+3. Di **Pilih Order**, ketik kode order pada kolom "Cari order...", lalu klik kartu order tersebut. Card **Armada 1** dan **Armada 2** muncul.
+4. Di card **Armada 1**: pada **Pilih No. Polisi/Jenis Armada** pilih satu armada; pada **Pilih Sopir/No. WhatsApp** pilih satu sopir.
+5. Di card **Armada 2**: pilih armada dan sopir yang berbeda dari card 1.
+6. Hanya jika tenant berlangganan OMS + TMS: di **Mode Penugasan** tiap card pilih **Tugaskan ke Pengurus**.
+7. Klik **Simpan Semua** di footer.
+8. Pada dialog **Konfirmasi Penugasan**, klik **Simpan**.
+9. Perhatikan apa yang muncul dan halaman mana yang terbuka.
+
+### Langkah reproduksi — kasus B (Simpan Semua setelah simpan parsial)
+1. Gunakan order FTL dengan **Jumlah Armada = 3**, belum ada yang ditugaskan. Buka **Penugasan Tracking** → **Tambah Penugasan** → pilih order tersebut.
+2. Isi card **Armada 1** (armada dan sopir dari master; pada TMS pilih Pengurus), klik **Simpan** pada card tersebut, lalu **Simpan** pada dialog **Konfirmasi Penugasan**.
+3. Pada pop-up yang muncul, klik **Tugaskan Armada Lain**. Tersisa card **Armada 2** dan **Armada 3**.
+4. Isi kedua card dengan armada dan sopir yang berbeda satu sama lain.
+5. Klik **Simpan Semua** → **Simpan** pada dialog.
+6. Perhatikan apa yang muncul dan halaman mana yang terbuka.
+
+### Hasil aktual
+- Kasus A langkah 9: pop-up **"Penugasan Berhasil"**, teks "Penugasan untuk 2 {jenis armada} telah ditambahkan ke dalam sistem", tombol **Daftar Penugasan**. Halaman tetap di Tambah Penugasan sampai tombol diklik (atau pop-up ditutup).
+- Kasus B langkah 6: sama, teks "Penugasan untuk 2 ... telah ditambahkan...", tombol **Daftar Penugasan**.
+- Hal yang sama terjadi pada FCL (Simpan Semua kontainer sisa).
+
+### Hasil diharapkan
+- Kasus A dan B: setelah dialog konfirmasi disetujui tampil notifikasi hijau **"Penugasan berhasil dibuat"** dan halaman langsung pindah ke **Daftar Penugasan Tracking**. **Tanpa pop-up.**
+
+### Pembanding (perilaku yang sudah sesuai)
+1. Buka **Penugasan Tracking** → **Tambah Penugasan** → pilih order FTL dengan **Jumlah Armada = 1**.
+2. Isi **Armada 1** (armada dan sopir dari master; pada TMS pilih Pengurus). Footer hanya **Batal** dan **Simpan**.
+3. Klik **Simpan** → **Simpan** pada dialog.
+4. Hasil: notifikasi hijau "Penugasan berhasil dibuat", halaman pindah ke Daftar Penugasan Tracking, tanpa pop-up.
+
+### Catatan untuk developer
+- Pop-up **parsial** (masih ada sisa unit; tombol Daftar Penugasan + Tugaskan Armada Lain) tetap dipakai dan tidak termasuk tiket ini.
+- Belum diputuskan: bila user menyimpan **card terakhir** lewat tombol **Simpan** di card (bukan Simpan Semua) setelah simpan parsial, saat ini tampil pop-up "Penugasan Berhasil" (hanya tombol Daftar Penugasan). Perlu konfirmasi PO apakah ikut berubah menjadi notifikasi + pindah halaman.
+
+### Bukti
+- `artifacts/partial-save/t32.js`; screenshot `artifacts/screenshots/partial-save/t32-A_simpanSemua_dari_awal.png`, `t32-B_simpanSemua_setelah_parsial.png`, dan pembanding `t31-satu-unit.png`.
