@@ -1,12 +1,13 @@
 {
   "summary": {
-    "total": 24,
+    "total": 39,
     "byCategory": {
-      "positive": 8,
-      "negative": 8,
-      "edge": 4,
+      "positive": 15,
+      "negative": 11,
+      "edge": 9,
       "stress": 4
-    }
+    },
+    "revisi": "2026-11-20 — improvement filter periode (Harian=hari dlm pekan, Mingguan=pekan dlm bulan, Bulanan=bulan dlm tahun, Tahunan dihapus) + Dashboard Operasional"
   },
   "source": {
     "spec": "inputs/oms2324-dashboard/spec.txt",
@@ -17,7 +18,8 @@
     ],
     "extras": [
       "inputs/oms2324-dashboard/extras/peta-sebaran-order-indonesia.html"
-    ]
+    ],
+    "improvement": "Permintaan user 2026-11-20 (filter Periode Permintaan Muat) + verifikasi live artifacts/period-probe/"
   },
   "scenarios": [
     {
@@ -516,7 +518,7 @@
     },
     {
       "id": "OMS2324-DASHBOARD-POS-006",
-      "title": "Shipper melihat Dashboard Distribusi & Muatan dengan default Bulanan",
+      "title": "Shipper melihat Dashboard Distribusi & Muatan dengan default Mingguan",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-006",
@@ -537,8 +539,23 @@
         },
         {
           "action": "expect",
-          "target": "Bulanan",
+          "target": "Chip periode",
+          "value": "Harian, Mingguan, Bulanan, Pilih Tanggal (urut)"
+        },
+        {
+          "action": "expect",
+          "target": "Tahunan",
+          "value": "not visible"
+        },
+        {
+          "action": "expect",
+          "target": "Mingguan",
           "value": "selected"
+        },
+        {
+          "action": "expect",
+          "target": "Data periode",
+          "value": "01 – <akhir bulan berjalan>"
         },
         {
           "action": "expect",
@@ -557,33 +574,49 @@
         }
       ],
       "expected": [
-        "Dashboard tampil dengan default Bulanan sesuai spec"
+        "Filter periode berisi tepat Harian, Mingguan, Bulanan, Pilih Tanggal; Tahunan tidak ada",
+        "Default terpilih Mingguan dengan rentang tanggal 1 s.d. akhir bulan berjalan (improvement 2026-11)"
       ],
       "testData": {
-        "defaultPeriod": "Bulanan"
+        "defaultPeriod": "Mingguan",
+        "chips": [
+          "Harian",
+          "Mingguan",
+          "Bulanan",
+          "Pilih Tanggal"
+        ]
       },
       "selectorHints": {
-        "Bulanan": {
+        "Mingguan": {
           "role": "button",
-          "name": "Bulanan",
-          "testid": "period-bulanan"
+          "name": "Mingguan",
+          "exact": true,
+          "activeClass": "bg-brand-500"
+        },
+        "Tahunan": {
+          "role": "button",
+          "name": "Tahunan",
+          "exact": true,
+          "expectCount": 0
+        },
+        "Data periode": {
+          "text": "/Data periode .*/"
         },
         "Export": {
           "role": "button",
-          "name": "Export",
-          "testid": "button-export-dashboard"
+          "name": "Export"
         }
       }
     },
     {
       "id": "OMS2324-DASHBOARD-NEG-006",
-      "title": "Custom tanggal menolak tanggal akhir sebelum tanggal awal",
+      "title": "Custom tanggal yang dipilih terbalik dinormalisasi menjadi rentang valid",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-006",
       "screen": "distribusi-muatan",
       "preconditions": [
-        "Date range picker tersedia"
+        "Kalender Pilih Tanggal (flatpickr, mode range, 2 bulan) tersedia"
       ],
       "steps": [
         {
@@ -597,33 +630,46 @@
           "value": ""
         },
         {
-          "action": "fill",
-          "target": "Tanggal Mulai",
-          "value": "2026-09-14"
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "18 (bulan berjalan)"
         },
         {
-          "action": "fill",
-          "target": "Tanggal Akhir",
-          "value": "2026-09-01"
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "10 (bulan berjalan)"
         },
         {
           "action": "expect",
-          "target": "Tanggal akhir tidak boleh sebelum tanggal mulai",
-          "value": "visible"
+          "target": "Tombol Pilih Tanggal",
+          "value": "10/MM/YYYY - 18/MM/YYYY"
+        },
+        {
+          "action": "expect",
+          "target": "Data periode",
+          "value": "10 – 18 <bulan>"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "period=custom&dateFrom=YYYY-MM-10&dateTo=YYYY-MM-18"
         }
       ],
       "expected": [
-        "Range invalid ditolak dan data dashboard tidak berubah"
+        "Rentang end < start tidak pernah tersimpan: urutan otomatis ditukar menjadi tanggal awal ≤ tanggal akhir",
+        "Dashboard memuat data untuk rentang yang sudah dinormalisasi (perilaku terverifikasi live 2026-09 & 2026-11-20; API langsung dengan urutan terbalik → 400 \"Validasi gagal\")"
       ],
       "testData": {
-        "tanggalMulai": "2026-09-14",
-        "tanggalAkhir": "2026-09-01"
+        "klikPertama": 18,
+        "klikKedua": 10
       },
       "selectorHints": {
         "Pilih Tanggal": {
           "role": "button",
-          "name": "Pilih Tanggal",
-          "testid": "period-custom-date"
+          "name": "/Pilih Tanggal|\\d{2}\\/\\d{2}\\/\\d{4}/"
+        },
+        "Tanggal kalender": {
+          "css": ".flatpickr-calendar .dayContainer >> nth=0 >> .flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)"
         }
       }
     },
@@ -897,13 +943,13 @@
     },
     {
       "id": "OMS2324-DASHBOARD-EDG-002",
-      "title": "Mingguan memakai ISO week Senin sampai Minggu",
+      "title": "Harian memakai pekan ISO berjalan Senin sampai Minggu",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-006",
       "screen": "distribusi-muatan",
       "preconditions": [
-        "Tanggal berjalan berada dalam ISO week valid"
+        "Tanggal berjalan diketahui (pekan ISO Senin–Minggu yang memuatnya)"
       ],
       "steps": [
         {
@@ -913,26 +959,33 @@
         },
         {
           "action": "click",
-          "target": "Mingguan",
+          "target": "Harian",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "Periode filter",
-          "value": "Senin sampai Minggu ISO week berjalan"
+          "target": "Data periode",
+          "value": "<Senin pekan berjalan> – <Minggu pekan berjalan>"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "period=harian → window.from = Senin, window.to = Minggu pekan berjalan"
         }
       ],
       "expected": [
-        "Filter Mingguan memakai ISO week dan Tanggal Permintaan Muat"
+        "Filter Harian (perilaku baru, dulu milik Mingguan) memakai pekan ISO Senin–Minggu berdasarkan Tanggal Permintaan Muat",
+        "Contoh 2026-11-20 (Jumat): Data periode 16 – 22 Nov 2026"
       ],
       "testData": {
-        "period": "Mingguan"
+        "period": "Harian"
       },
       "selectorHints": {
-        "Mingguan": {
+        "Harian": {
           "role": "button",
-          "name": "Mingguan",
-          "testid": "period-mingguan"
+          "name": "Harian",
+          "exact": true,
+          "activeClass": "bg-brand-500"
         }
       }
     },
@@ -1113,7 +1166,8 @@
         }
       ],
       "expected": [
-        "Export selesai tanpa menghilangkan data dashboard"
+        "Export selesai tanpa menghilangkan data dashboard",
+        "Isi PDF mengikuti periode yang sedang terpilih"
       ],
       "testData": {
         "validOrderCount": 10000
@@ -1222,6 +1276,876 @@
           "role": "text",
           "name": "Lainnya",
           "testid": "bar-lainnya"
+        }
+      }
+    },
+    {
+      "id": "OMS2324-DASHBOARD-POS-009",
+      "title": "Admin melihat Dashboard Operasional dengan filter periode baru dan default Mingguan",
+      "category": "positive",
+      "priority": "high",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin memiliki akses Dashboard Operasional"
+      ],
+      "steps": [
+        {
+          "action": "navigate",
+          "target": "Operasional",
+          "value": "/dashboard-operasional"
+        },
+        {
+          "action": "expect",
+          "target": "Periode Permintaan Muat",
+          "value": "visible"
+        },
+        {
+          "action": "expect",
+          "target": "Chip periode",
+          "value": "Harian, Mingguan, Bulanan, Pilih Tanggal (urut)"
+        },
+        {
+          "action": "expect",
+          "target": "Tahunan",
+          "value": "not visible"
+        },
+        {
+          "action": "expect",
+          "target": "Mingguan",
+          "value": "selected"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order sumbu X",
+          "value": "Minggu 1 … Minggu N (pekan ISO yang menyentuh bulan berjalan)"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "period=mingguan → window 01 s.d. akhir bulan berjalan"
+        }
+      ],
+      "expected": [
+        "Filter periode berisi tepat Harian, Mingguan, Bulanan, Pilih Tanggal",
+        "Default Mingguan; Tren Volume Order per pekan dalam bulan berjalan"
+      ],
+      "testData": {
+        "defaultPeriod": "Mingguan"
+      },
+      "selectorHints": {
+        "Mingguan": {
+          "role": "button",
+          "name": "Mingguan",
+          "exact": true,
+          "activeClass": "bg-brand-500"
+        },
+        "Tren Volume Order": {
+          "role": "heading",
+          "name": "Tren Volume Order"
+        }
+      }
+    },
+    {
+      "id": "OMS2324-DASHBOARD-POS-010",
+      "title": "Filter Harian Operasional menampilkan hari Senin–Minggu dalam pekan berjalan",
+      "category": "positive",
+      "priority": "high",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "Harian",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order sumbu X",
+          "value": "Senin, Selasa, Rabu, Kamis, Jumat, Sabtu, Minggu"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "period=harian → window Senin–Minggu pekan berjalan; previousWindow = pekan sebelumnya"
+        },
+        {
+          "action": "expect",
+          "target": "Total Order",
+          "value": "= jumlah nilai 7 titik Tren Volume Order"
+        }
+      ],
+      "expected": [
+        "Harian = hari dalam 1 pekan (dulu perilaku chip Mingguan)",
+        "Perhitungan Harian lama (hanya hari berjalan) tidak ada lagi"
+      ],
+      "testData": {
+        "period": "Harian"
+      },
+      "selectorHints": {
+        "Harian": {
+          "role": "button",
+          "name": "Harian",
+          "exact": true,
+          "activeClass": "bg-brand-500"
+        }
+      }
+    },
+    {
+      "id": "OMS2324-DASHBOARD-POS-011",
+      "title": "Filter Mingguan dan Bulanan Operasional menampilkan pekan dalam bulan dan bulan dalam tahun",
+      "category": "positive",
+      "priority": "high",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "Mingguan",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order sumbu X",
+          "value": "Minggu 1 … Minggu N"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "window 01 s.d. akhir bulan berjalan; previousWindow = bulan lalu penuh"
+        },
+        {
+          "action": "click",
+          "target": "Bulanan",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order sumbu X",
+          "value": "Jan, Feb, … , Des"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "window 01 Jan s.d. 31 Des tahun berjalan; previousWindow = tahun lalu"
+        }
+      ],
+      "expected": [
+        "Mingguan = pekan dalam 1 bulan (dulu chip Bulanan)",
+        "Bulanan = bulan dalam 1 tahun (dulu chip Tahunan)",
+        "Total Order = jumlah titik Tren pada tiap chip"
+      ],
+      "testData": {
+        "periods": [
+          "Mingguan",
+          "Bulanan"
+        ]
+      },
+      "selectorHints": {
+        "Mingguan": {
+          "role": "button",
+          "name": "Mingguan",
+          "exact": true,
+          "activeClass": "bg-brand-500"
+        },
+        "Bulanan": {
+          "role": "button",
+          "name": "Bulanan",
+          "exact": true,
+          "activeClass": "bg-brand-500"
+        }
+      }
+    },
+    {
+      "id": "OMS2324-DASHBOARD-POS-012",
+      "title": "Chip periode Distribusi & Muatan mengubah rentang data sesuai aturan baru",
+      "category": "positive",
+      "priority": "high",
+      "requirement": "REQ-006",
+      "screen": "distribusi-muatan",
+      "preconditions": [
+        "Shipper/Admin berada di Dashboard Distribusi & Muatan"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "Harian",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Data periode",
+          "value": "Senin – Minggu pekan berjalan"
+        },
+        {
+          "action": "click",
+          "target": "Mingguan",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Data periode",
+          "value": "01 – akhir bulan berjalan"
+        },
+        {
+          "action": "click",
+          "target": "Bulanan",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Data periode",
+          "value": "01 Jan – 31 Des tahun berjalan"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "/api/dashboard-distribusi?period=harian|mingguan|bulanan"
+        }
+      ],
+      "expected": [
+        "Rentang tiap chip Distribusi sama dengan chip Operasional (window API identik)"
+      ],
+      "testData": {
+        "contoh20261120": {
+          "Harian": "16 – 22 Nov 2026",
+          "Mingguan": "01 – 30 Nov 2026",
+          "Bulanan": "01 Jan – 31 Des 2026"
+        }
+      },
+      "selectorHints": {
+        "Data periode": {
+          "text": "/Data periode .*/"
+        }
+      }
+    },
+    {
+      "id": "OMS2324-DASHBOARD-POS-013",
+      "title": "Desain filter waktu Distribusi & Muatan sama dengan Dashboard Operasional",
+      "category": "positive",
+      "priority": "medium",
+      "requirement": "REQ-006",
+      "screen": "distribusi-muatan",
+      "preconditions": [
+        "Admin dapat membuka kedua dashboard"
+      ],
+      "steps": [
+        {
+          "action": "navigate",
+          "target": "Operasional",
+          "value": "/dashboard-operasional"
+        },
+        {
+          "action": "capture",
+          "target": "Filter waktu Operasional",
+          "value": "label, urutan chip, class aktif/non-aktif, kalender Pilih Tanggal"
+        },
+        {
+          "action": "navigate",
+          "target": "Distribusi & Muatan",
+          "value": "/dashboard-distribusi"
+        },
+        {
+          "action": "capture",
+          "target": "Filter waktu Distribusi",
+          "value": "label, urutan chip, class aktif/non-aktif, kalender Pilih Tanggal"
+        },
+        {
+          "action": "expect",
+          "target": "Perbandingan",
+          "value": "identik"
+        }
+      ],
+      "expected": [
+        "Label \"Periode Permintaan Muat\", chip Harian/Mingguan/Bulanan/Pilih Tanggal, style aktif (bg-brand-500) & non-aktif, serta kalender range 2 bulan identik di kedua dashboard",
+        "Dropdown Tipe Order tetap hanya di Operasional (di luar cakupan \"filter waktu\"; API Distribusi tidak mendukung serviceType)"
+      ],
+      "testData": {},
+      "selectorHints": {
+        "Chip": {
+          "role": "button",
+          "names": [
+            "Harian",
+            "Mingguan",
+            "Bulanan",
+            "Pilih Tanggal"
+          ]
+        }
+      }
+    },
+    {
+      "id": "OMS2324-DASHBOARD-POS-014",
+      "title": "Export PDF mengikuti periode yang terpilih",
+      "category": "positive",
+      "priority": "medium",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional atau Distribusi & Muatan"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "Harian",
+          "value": ""
+        },
+        {
+          "action": "click",
+          "target": "Export",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "File PDF",
+          "value": "terunduh (dashboard-<operasional|distribusi>-YYYYMMDD.pdf)"
+        },
+        {
+          "action": "expect",
+          "target": "Isi PDF",
+          "value": "Tren Volume Order sumbu Senin–Minggu / data pekan berjalan"
+        },
+        {
+          "action": "click",
+          "target": "Bulanan",
+          "value": ""
+        },
+        {
+          "action": "click",
+          "target": "Export",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Isi PDF",
+          "value": "sumbu Jan–Des / data tahun berjalan"
+        }
+      ],
+      "expected": [
+        "PDF dibuat di sisi klien dan isinya sesuai periode terpilih di kedua dashboard"
+      ],
+      "testData": {
+        "periods": [
+          "Harian",
+          "Bulanan"
+        ]
+      },
+      "selectorHints": {
+        "Export": {
+          "role": "button",
+          "name": "Export"
+        }
+      },
+      "notes": "Terverifikasi 2026-11-20. PDF tidak memuat judul/label periode & nama file sama untuk semua periode → DASH-PER-05 (tiket)."
+    },
+    {
+      "id": "OMS2324-DASHBOARD-POS-015",
+      "title": "Pilih Tanggal custom menampilkan data sesuai rentang di kedua dashboard",
+      "category": "positive",
+      "priority": "high",
+      "requirement": "REQ-010",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "Pilih Tanggal",
+          "value": ""
+        },
+        {
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "3"
+        },
+        {
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "25"
+        },
+        {
+          "action": "expect",
+          "target": "Tombol Pilih Tanggal",
+          "value": "03/MM/YYYY - 25/MM/YYYY"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "period=custom&dateFrom=…-03&dateTo=…-25"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order sumbu X",
+          "value": "per pekan (rentang 23 hari)"
+        },
+        {
+          "action": "expect",
+          "target": "previousWindow",
+          "value": "rentang 23 hari tepat sebelum tanggal 3"
+        },
+        {
+          "action": "navigate",
+          "target": "Distribusi & Muatan",
+          "value": "/dashboard-distribusi"
+        },
+        {
+          "action": "click",
+          "target": "Pilih Tanggal",
+          "value": ""
+        },
+        {
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "3"
+        },
+        {
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "25"
+        },
+        {
+          "action": "expect",
+          "target": "Data periode",
+          "value": "03 – 25 <bulan>"
+        }
+      ],
+      "expected": [
+        "Custom tetap tersedia dengan aturan sama: rentang bebas, data = rentang terpilih, pembanding = rentang sama panjang sebelumnya"
+      ],
+      "testData": {
+        "from": 3,
+        "to": 25
+      },
+      "selectorHints": {
+        "Pilih Tanggal": {
+          "role": "button",
+          "name": "/Pilih Tanggal|\\d{2}\\/\\d{2}\\/\\d{4}/"
+        }
+      }
+    },
+    {
+      "id": "OMS2324-DASHBOARD-NEG-009",
+      "title": "Chip Tahunan dan perhitungan Harian lama tidak tersedia lagi",
+      "category": "negative",
+      "priority": "high",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin dapat membuka kedua dashboard"
+      ],
+      "steps": [
+        {
+          "action": "navigate",
+          "target": "Operasional",
+          "value": "/dashboard-operasional"
+        },
+        {
+          "action": "expect",
+          "target": "Tahunan",
+          "value": "not visible"
+        },
+        {
+          "action": "click",
+          "target": "Harian",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order",
+          "value": "7 titik Senin–Minggu, bukan 1 hari berjalan"
+        },
+        {
+          "action": "navigate",
+          "target": "Distribusi & Muatan",
+          "value": "/dashboard-distribusi"
+        },
+        {
+          "action": "expect",
+          "target": "Tahunan",
+          "value": "not visible"
+        },
+        {
+          "action": "click",
+          "target": "Harian",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Data periode",
+          "value": "bukan rentang 1 hari"
+        }
+      ],
+      "expected": [
+        "Tidak ada chip Tahunan di kedua dashboard",
+        "Harian tidak lagi berarti \"hari berjalan saja\""
+      ],
+      "testData": {},
+      "selectorHints": {
+        "Tahunan": {
+          "role": "button",
+          "name": "Tahunan",
+          "exact": true,
+          "expectCount": 0
+        }
+      },
+      "notes": "Info: API masih menerima period=tahunan dan memetakannya diam-diam ke bulanan (tidak terlihat dari UI)."
+    },
+    {
+      "id": "OMS2324-DASHBOARD-NEG-010",
+      "title": "Order Dibatalkan tidak dihitung pada Total Order Operasional di setiap chip",
+      "category": "negative",
+      "priority": "medium",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Run membuat sendiri 2 order FTL AUTOTEST dengan Tanggal Permintaan Muat = Minggu pekan berjalan, lalu membatalkannya (ALLOW_WRITE=1)"
+      ],
+      "steps": [
+        {
+          "action": "capture",
+          "target": "Baseline",
+          "value": "Total Order Operasional & Distribusi tiap chip"
+        },
+        {
+          "action": "create",
+          "target": "Order FTL AUTOTEST",
+          "value": "2 order, Tanggal Muat dalam pekan berjalan"
+        },
+        {
+          "action": "expect",
+          "target": "Total Order",
+          "value": "+2 di Harian/Mingguan/Bulanan (order aktif terhitung)"
+        },
+        {
+          "action": "cancel",
+          "target": "Order uji",
+          "value": "Batalkan Order (PATCH /cancel 200)"
+        },
+        {
+          "action": "expect",
+          "target": "Total Order",
+          "value": "kembali sama dengan baseline di semua chip & kedua dashboard"
+        }
+      ],
+      "expected": [
+        "Order Dibatalkan tidak masuk Total Order maupun Tren Volume Order pada semua periode"
+      ],
+      "testData": {},
+      "selectorHints": {},
+      "notes": "Terverifikasi 2026-11-20 (2 run, 4 order uji semua sudah Dibatalkan). Implementasi: artifacts/oms2324-neg010.js."
+    },
+    {
+      "id": "OMS2324-DASHBOARD-NEG-011",
+      "title": "Pilih Tanggal terbalik di Operasional dinormalisasi menjadi rentang valid",
+      "category": "negative",
+      "priority": "medium",
+      "requirement": "REQ-010",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "Pilih Tanggal",
+          "value": ""
+        },
+        {
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "18"
+        },
+        {
+          "action": "click",
+          "target": "Tanggal kalender",
+          "value": "10"
+        },
+        {
+          "action": "expect",
+          "target": "Tombol Pilih Tanggal",
+          "value": "10/MM/YYYY - 18/MM/YYYY"
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "dateFrom=…-10&dateTo=…-18"
+        }
+      ],
+      "expected": [
+        "Rentang terbalik tidak pernah terkirim; dashboard memuat rentang yang sudah diurutkan"
+      ],
+      "testData": {
+        "klikPertama": 18,
+        "klikKedua": 10
+      },
+      "selectorHints": {}
+    },
+    {
+      "id": "OMS2324-DASHBOARD-EDG-005",
+      "title": "Ambang granularitas custom: 8 hari per hari, 9 hari per pekan",
+      "category": "edge",
+      "priority": "medium",
+      "requirement": "REQ-010",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional"
+      ],
+      "steps": [
+        {
+          "action": "select",
+          "target": "Pilih Tanggal",
+          "value": "rentang 8 hari"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order",
+          "value": "8 titik berlabel \"DD Mmm\""
+        },
+        {
+          "action": "select",
+          "target": "Pilih Tanggal",
+          "value": "rentang 9 hari"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order",
+          "value": "titik per pekan berlabel \"Minggu N\""
+        }
+      ],
+      "expected": [
+        "1–8 hari → per hari; 9–31 hari → per pekan ISO"
+      ],
+      "testData": {
+        "rentang": [
+          8,
+          9
+        ]
+      },
+      "selectorHints": {},
+      "notes": "Batas 8 hari (bukan 7) dikonfirmasi user 2026-11-20 sebagai aturan resmi sementara; ditanyakan ke developer di DASH-PER-04."
+    },
+    {
+      "id": "OMS2324-DASHBOARD-EDG-006",
+      "title": "Ambang granularitas custom: 31 hari per pekan, 32 hari per bulan, ≥366 hari berlabel tahun",
+      "category": "edge",
+      "priority": "medium",
+      "requirement": "REQ-010",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional"
+      ],
+      "steps": [
+        {
+          "action": "select",
+          "target": "Pilih Tanggal",
+          "value": "rentang 31 hari"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order",
+          "value": "per pekan"
+        },
+        {
+          "action": "select",
+          "target": "Pilih Tanggal",
+          "value": "rentang 32 hari"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order",
+          "value": "per bulan berlabel \"Mmm\""
+        },
+        {
+          "action": "select",
+          "target": "Pilih Tanggal",
+          "value": "rentang 366 hari"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order",
+          "value": "per bulan berlabel \"Mmm YY\" (mis. \"Jan 26\")"
+        }
+      ],
+      "expected": [
+        "9–31 hari per pekan; 32–365 hari per bulan; ≥366 hari per bulan dengan tahun"
+      ],
+      "testData": {
+        "rentang": [
+          31,
+          32,
+          366
+        ]
+      },
+      "selectorHints": {}
+    },
+    {
+      "id": "OMS2324-DASHBOARD-EDG-007",
+      "title": "Pekan di batas bulan hanya menghitung tanggal di dalam rentang",
+      "category": "edge",
+      "priority": "medium",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Admin berada di Dashboard Operasional; pekan pertama/terakhir bulan memotong bulan lain"
+      ],
+      "steps": [
+        {
+          "action": "select",
+          "target": "Pilih Tanggal",
+          "value": "01–30 Sep 2026"
+        },
+        {
+          "action": "expect",
+          "target": "Minggu 1",
+          "value": "nilai = order 1–6 Sep saja (31 Agu tidak ikut)"
+        },
+        {
+          "action": "expect",
+          "target": "Minggu 5",
+          "value": "nilai = order 28–30 Sep saja (1–4 Okt tidak ikut)"
+        },
+        {
+          "action": "hover",
+          "target": "Titik Minggu 1",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Tooltip",
+          "value": "keterangan tanggal dipotong sesuai rentang (mis. \"01–06 Sep\")"
+        }
+      ],
+      "expected": [
+        "Nilai pekan batas hanya dari tanggal di dalam rentang (SESUAI live)",
+        "Keterangan tanggal tooltip seharusnya mengikuti rentang yang dihitung"
+      ],
+      "testData": {
+        "acuan20261120": {
+          "Minggu 1": 15,
+          "31 Agu": 8,
+          "Minggu 5": 71
+        }
+      },
+      "selectorHints": {},
+      "notes": "Bug-candidate DASH-PER-01: tooltip menampilkan pekan penuh (\"Minggu 1 (31 Agu-06 Sep)\", \"Minggu 1 (26 Okt-01 Nov)\") padahal nilainya hanya bagian di dalam rentang."
+    },
+    {
+      "id": "OMS2324-DASHBOARD-EDG-008",
+      "title": "Periode mencakup tanggal mendatang sampai akhir periode",
+      "category": "edge",
+      "priority": "medium",
+      "requirement": "REQ-009",
+      "screen": "operasional",
+      "preconditions": [
+        "Ada order dengan Tanggal Permintaan Muat setelah hari ini di periode berjalan"
+      ],
+      "steps": [
+        {
+          "action": "click",
+          "target": "Bulanan",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "window.to = 31 Des tahun berjalan"
+        },
+        {
+          "action": "expect",
+          "target": "Tren Volume Order",
+          "value": "bulan mendatang ikut berisi data (mis. Des = 5 per 2026-11-20)"
+        },
+        {
+          "action": "click",
+          "target": "Mingguan",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "window.to = akhir bulan berjalan"
+        },
+        {
+          "action": "click",
+          "target": "Harian",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Request API",
+          "value": "window.to = Minggu pekan berjalan"
+        }
+      ],
+      "expected": [
+        "Rentang preset berakhir di akhir periode, bukan hari ini (keputusan user 2026-11-20)",
+        "\"vs periode lalu\" membandingkan periode berjalan dengan periode lalu penuh"
+      ],
+      "testData": {},
+      "selectorHints": {}
+    },
+    {
+      "id": "OMS2324-DASHBOARD-EDG-009",
+      "title": "Pilihan periode kembali ke default Mingguan setelah reload atau pindah dashboard",
+      "category": "edge",
+      "priority": "low",
+      "requirement": "REQ-006",
+      "screen": "distribusi-muatan",
+      "preconditions": [
+        "Admin dapat membuka kedua dashboard"
+      ],
+      "steps": [
+        {
+          "action": "navigate",
+          "target": "Distribusi & Muatan",
+          "value": "/dashboard-distribusi"
+        },
+        {
+          "action": "click",
+          "target": "Bulanan",
+          "value": ""
+        },
+        {
+          "action": "reload",
+          "target": "halaman",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "Mingguan",
+          "value": "selected"
+        },
+        {
+          "action": "click",
+          "target": "Bulanan",
+          "value": ""
+        },
+        {
+          "action": "navigate",
+          "target": "Operasional",
+          "value": "/dashboard-operasional"
+        },
+        {
+          "action": "expect",
+          "target": "Mingguan",
+          "value": "selected"
+        }
+      ],
+      "expected": [
+        "Pilihan periode tidak dipersist (tidak di URL/storage); selalu kembali ke default Mingguan — perilaku diterima user 2026-11-20"
+      ],
+      "testData": {},
+      "selectorHints": {
+        "Mingguan": {
+          "role": "button",
+          "name": "Mingguan",
+          "exact": true,
+          "activeClass": "bg-brand-500"
         }
       }
     }

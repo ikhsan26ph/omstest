@@ -230,9 +230,9 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then informasi No. Perjalanan per kontainer tampil pada Detail Order
 
   @positive @REQ-043 @daftar-order
-  Scenario: OMS013-POS-027 — Riwayat Pembatalan menampilkan seluruh order yang pernah dibatalkan
+  Scenario: OMS013-POS-027 — Order Tidak Aktif menampilkan seluruh order yang pernah dibatalkan
     Given terdapat minimal 1 order berstatus "Dibatalkan"
-    When saya klik button "Riwayat Pembatalan" pada toolbar Daftar Order
+    When saya klik button "Order Tidak Aktif" pada toolbar Daftar Order
     Then daftar seluruh order yang pernah dibatalkan tampil
 
   @positive @REQ-042 @daftar-order

@@ -521,7 +521,7 @@ Karakteristik inti:
   - AC-068.1: Form/pop up pembatalan memuat field `Alasan Pembatalan` bertanda wajib.
   - AC-068.2: Submit dengan `Alasan Pembatalan` kosong ditolak dan menampilkan pesan validasi.
   - AC-068.3: Setelah alasan diisi, pembatalan dapat diproses.
-  - AC-068.4: Alasan pembatalan tersimpan dan dapat dilihat pada `Riwayat Pembatalan`/Detail Order.
+  - AC-068.4: Alasan pembatalan tersimpan dan dapat dilihat pada `Order Tidak Aktif`/Detail Order.
 
 ---
 
@@ -531,7 +531,7 @@ Karakteristik inti:
 |---|---|---|---|
 | **REQ-069** | **Aksi per baris menyesuaikan status order** sesuai matriks di bawah. | L99–L102 | high |
 | **REQ-070** | Pada status `Ditugaskan`, aksi **`Edit` TIDAK tersedia**, namun tersedia aksi **`Lihat No. Perjalanan`**. | L102 | high |
-| **REQ-071** | Tombol **`Riwayat Pembatalan`** pada **toolbar** halaman Daftar Order menampilkan **daftar seluruh order yang pernah dibatalkan** — **terpisah** dari aksi per-baris **`Riwayat Perubahan`** yang menampilkan histori perubahan order tertentu. | L103 | medium |
+| **REQ-071** | Tombol **`Order Tidak Aktif`** pada **toolbar** halaman Daftar Order menampilkan **daftar seluruh order yang pernah dibatalkan** — **terpisah** dari aksi per-baris **`Riwayat Perubahan`** yang menampilkan histori perubahan order tertentu. | L103 | medium |
 
 **Matriks Status → Aksi**
 
@@ -560,10 +560,10 @@ Karakteristik inti:
   - AC-070.2: Order berstatus `Ditugaskan` — menu aksi memuat `Lihat No. Perjalanan`.
   - AC-070.3: Order berstatus `Menunggu Penugasan` — menu aksi memuat `Edit` namun **tidak** memuat `Lihat No. Perjalanan`.
 - **REQ-071**
-  - AC-071.1: Tombol `Riwayat Pembatalan` berada pada **toolbar** halaman Daftar Order (bukan di menu aksi baris).
-  - AC-071.2: Klik `Riwayat Pembatalan` menampilkan daftar **seluruh** order yang pernah dibatalkan.
+  - AC-071.1: Tombol `Order Tidak Aktif` berada pada **toolbar** halaman Daftar Order (bukan di menu aksi baris).
+  - AC-071.2: Klik `Order Tidak Aktif` menampilkan daftar **seluruh** order yang pernah dibatalkan.
   - AC-071.3: Aksi `Riwayat Perubahan` pada baris menampilkan histori perubahan **order tersebut saja**.
-  - AC-071.4: Order yang baru dibatalkan langsung muncul pada `Riwayat Pembatalan`.
+  - AC-071.4: Order yang baru dibatalkan langsung muncul pada `Order Tidak Aktif`.
 
 ---
 
@@ -653,7 +653,7 @@ Karakteristik inti:
 | L88–L90 (button Edit Order) | REQ-065 |
 | L94–L96 (pembatalan) | REQ-066, REQ-067, REQ-068 |
 | L99–L102 (aksi per status) | REQ-069, REQ-070 |
-| L103 (Riwayat Pembatalan vs Perubahan) | REQ-071 |
+| L103 (Order Tidak Aktif vs Perubahan) | REQ-071 |
 | L106–L112 (No. Perjalanan) | REQ-072 s.d. REQ-078 |
 | Inferensi | REQ-013 (minimal baris), matriks status→aksi baris INF |
 
@@ -779,7 +779,7 @@ Karakteristik inti:
 | `Diasuransikan` | Label per armada | Step 4 | L66 |
 | `Data No. Perjalanan` | Judul pop up | Daftar/Detail Order | L110 |
 | `Lihat No. Perjalanan` | Aksi menu | Daftar Order | L102, L109 |
-| `Riwayat Pembatalan` | Button toolbar | Daftar Order | L103 |
+| `Order Tidak Aktif` | Button toolbar | Daftar Order | L103 |
 | `Riwayat Perubahan` | Aksi per baris | Daftar Order | L100–L103 |
 | `Lanjutkan Pengisian` | Aksi per baris | Daftar Order | L100 |
 | `Batalkan Order` | Aksi per baris | Daftar Order | L100–L102 |
@@ -794,7 +794,7 @@ Karakteristik inti:
 
 | Role | Konteks | Hak Akses pada Modul OMS-012 |
 |---|---|---|
-| **Shipper — Staff Operasional** | Pengguna utama modul (pembuat order) | Akses `Daftar Order`; `Buat Order` (wizard 4 step FTL, semua tipe pengiriman) & `Batch Order`; gunakan modal `Pilih Barang`; jalankan `Hitung Ulang Armada` & `Visualisasi Terbaru`; `Terapkan ke Order`; `Simpan ke Draf` & `Lanjutkan Pengisian`; `Edit` order (status yang diizinkan); lihat `Detail Order`, `Riwayat Perubahan`, `Riwayat Pembatalan`, `Data No. Perjalanan`. |
+| **Shipper — Staff Operasional** | Pengguna utama modul (pembuat order) | Akses `Daftar Order`; `Buat Order` (wizard 4 step FTL, semua tipe pengiriman) & `Batch Order`; gunakan modal `Pilih Barang`; jalankan `Hitung Ulang Armada` & `Visualisasi Terbaru`; `Terapkan ke Order`; `Simpan ke Draf` & `Lanjutkan Pengisian`; `Edit` order (status yang diizinkan); lihat `Detail Order`, `Riwayat Perubahan`, `Order Tidak Aktif`, `Data No. Perjalanan`. |
 | **Admin Shipper** | Pengelola order di sisi shipper | Seluruh hak Staff Operasional **+ `Batalkan Order`** (satu-satunya pihak yang berwenang membatalkan, REQ-067) dan pengelolaan master (Master Barang, Master Droppoint, Master Armada, Master Vendor). |
 | **System Admin / Super Admin** | Pengelola konfigurasi & entitlement | Mengaktifkan/menonaktifkan **entitlement add-on Auto Stuffing** pada tenant (REQ-005). Perubahan ini berlaku global terhadap Step 2, drawer, dan Step 4. |
 | **Vendor / Transporter** | Pihak eksternal penerima penugasan | Melakukan **penugasan armada** (memicu status `Ditugaskan`) dan memperbarui status perjalanan (`Dalam Perjalanan` → `Selesai`). **TIDAK** dapat membatalkan order (REQ-067) dan **tidak** memiliki akses ke wizard pembuatan order OMS. |
@@ -927,9 +927,9 @@ Perbedaan terhadap F1:
 | **ALT-06** | Hapus baris barang | Klik icon hapus pada baris → baris terhapus; `Total Kubikasi`/`Total Berat` armada ter-update (REQ-027). |
 | **ALT-07** | Lepas centang asuransi | Melepas `Tambahkan Asuransi` → kolom `Nilai Barang` hilang beserta validasi wajibnya; komponen `Asuransi` di Step 3 tidak lagi dihitung (REQ-024, REQ-052). |
 | **ALT-08** | Edit Order | Daftar/Detail Order → `Edit` (hanya status draft s.d. `Menunggu Penugasan`) → ubah `Jenis/Jumlah Armada`, `Data Pengirim/Penerima`, `Data Barang`, `Vendor & Harga` (`Jenis Pengiriman` & `Tipe Pengiriman` **locked**) → `Simpan` → **pop up konfirmasi** (REQ-061 s.d. REQ-065). |
-| **ALT-09** | Batalkan Order | Aksi `Batalkan Order` (status draft s.d. `Ditugaskan`, oleh **admin shipper**) → isi **`Alasan Pembatalan` (wajib)** → konfirmasi → status `Dibatalkan`; order tercatat di `Riwayat Pembatalan` (REQ-066 s.d. REQ-068). |
+| **ALT-09** | Batalkan Order | Aksi `Batalkan Order` (status draft s.d. `Ditugaskan`, oleh **admin shipper**) → isi **`Alasan Pembatalan` (wajib)** → konfirmasi → status `Dibatalkan`; order tercatat di `Order Tidak Aktif` (REQ-066 s.d. REQ-068). |
 | **ALT-10** | Lihat No. Perjalanan | Setelah status `Ditugaskan` → menu `...` → `Lihat No. Perjalanan` → pop up `Data No. Perjalanan` (No. Perjalanan + `Nopol`/`No. Kontainer` + `Jenis Armada`) → **icon copy** untuk menyalin (REQ-075 s.d. REQ-077). |
-| **ALT-11** | Riwayat Pembatalan (toolbar) | Daftar Order → `Riwayat Pembatalan` → daftar **seluruh** order yang pernah dibatalkan (REQ-071). |
+| **ALT-11** | Order Tidak Aktif (toolbar) | Daftar Order → `Order Tidak Aktif` → daftar **seluruh** order yang pernah dibatalkan (REQ-071). |
 | **ALT-12** | Riwayat Perubahan (baris) | Menu `...` → `Riwayat Perubahan` → histori perubahan **order tersebut saja** (REQ-071). |
 | **ALT-13** | Public tracking | Pengirim/penerima memasukkan `No. Perjalanan` pada halaman public tracking → melihat progress perjalanan armada (REQ-072). |
 | **ALT-14** | Batch Order | Daftar Order → `Batch Order` → unggah/isi data batch → order terbentuk dan muncul di Daftar Order (REQ-003). |
@@ -999,7 +999,7 @@ Perbedaan terhadap F1:
 | Judul halaman | Heading | `Daftar Order` | — | `role=heading name="Daftar Order"` · `testid=page-title` |
 | Buat Order | Button (primary, ikon +) | `Buat Order` | enabled | `role=button name="Buat Order"` · `testid=btn-buat-order` |
 | Batch Order | Button (outline, ikon unduh) | `Batch Order` | enabled | `role=button name="Batch Order"` · `testid=btn-batch-order` |
-| Riwayat Pembatalan | Button (outline, ikon jam) | `Riwayat Pembatalan` | enabled | `role=button name="Riwayat Pembatalan"` · `testid=btn-riwayat-pembatalan` |
+| Order Tidak Aktif | Button (outline, ikon jam) | `Order Tidak Aktif` | enabled | `role=button name="Order Tidak Aktif"` · `testid=btn-riwayat-pembatalan` |
 | Filter | Button (outline) | `Filter` | enabled (toggle panel UI-02) | `role=button name="Filter"` · `testid=btn-filter` |
 | Jumlah data | Select | `Tampilkan [20] data` | value `20` | `role=combobox name=/tampilkan/i` · `testid=select-page-size` · label `Tampilkan` |
 | Tabel order | Table (header 2 baris) | Kol: `ID Order`/`Vendor`, `Kota Asal`/`Warehouse Asal`, `Kota Tujuan`/`Warehouse Tujuan`, `Total Harga`⇅/`Status` | populated (9 baris) | `role=table` · `testid=table-daftar-order` |
@@ -1508,6 +1508,6 @@ Perbedaan terhadap F1:
 | **ASM-040** | Modal `Batalkan Order` | Spec tidak merinci struktur modal. | Ditetapkan dari desain `032`: memuat `ID Order`, `Vendor`, textarea `Alasan Pembatalan *` (placeholder `Tuliskan alasan pembatalan order`), satu tombol `Batalkan Order`, **tanpa** tombol sekunder `Batal` (penutupan via `✕`). State error validasi **tidak ada** di desain. | **Sedang.** Skenario EX-19 harus mengasumsikan pesan error yang belum diketahui teksnya. |
 | **ASM-041** | Konsistensi data mock | Beberapa desain tidak konsisten secara aritmetika: `020`/`021` menampilkan **Armada 3** padahal `Data Unit → Jumlah Armada = 2`; `033` menampilkan `Jumlah Armada = 1` dengan **2** blok Data Barang; `039`/`046`/`053` menampilkan **3 baris** ringkasan dengan label `Armada 1`, `Armada 2`, `Armada 2`; `043` memakai judul `Data Barang - Kontainer 1/2` pada order FTL. | Seluruh anomali diperlakukan sebagai **cacat data mock**, **bukan** perilaku sistem. Ekspektasi jumlah blok armada tetap mengikuti AC-045.3 (`= Jumlah Armada`) dan istilah tetap `Armada` untuk FTL. | **Sedang.** Bila skenario menyalin angka dari mockup, ekspektasi akan salah. |
 | **ASM-042** | Menu aktif sidebar | Pada `036`–`057a`, item sidebar yang ter-highlight adalah **`Simulasi Muatan`** meski breadcrumb & konten adalah `Daftar Order`/`Buat Order`/`Edit Order`/`Detail Order`. | Diasumsikan **galat mockup**; menu aktif yang benar untuk seluruh layar modul ini adalah **`Order`**. Assertion menu aktif **tidak** dijadikan kriteria. | Rendah. |
-| **ASM-043** | Layar tanpa desain | Tidak ada PNG untuk: `Riwayat Pembatalan`, `Riwayat Perubahan`, `Batch Order`, modal `Pilih Jenis Armada`, hasil pencarian kosong pada modal `Pilih Barang`, seluruh **loading state**, seluruh **toast/notifikasi sukses** (termasuk `Tersalin` setelah copy No. Perjalanan), blok **No. Perjalanan pada Detail Order**, serta state error inline Step 1 & Step 3. | Elemen-elemen tersebut diinventarisasi **hanya dari spec**; selector-nya ditandai **tentatif** dan wajib memakai `role`/`testid` generik, bukan teks persis. | **Sedang–Tinggi.** Sumber utama selector rapuh pada tahap test-generator. |
+| **ASM-043** | Layar tanpa desain | Tidak ada PNG untuk: `Order Tidak Aktif`, `Riwayat Perubahan`, `Batch Order`, modal `Pilih Jenis Armada`, hasil pencarian kosong pada modal `Pilih Barang`, seluruh **loading state**, seluruh **toast/notifikasi sukses** (termasuk `Tersalin` setelah copy No. Perjalanan), blok **No. Perjalanan pada Detail Order**, serta state error inline Step 1 & Step 3. | Elemen-elemen tersebut diinventarisasi **hanya dari spec**; selector-nya ditandai **tentatif** dan wajib memakai `role`/`testid` generik, bukan teks persis. | **Sedang–Tinggi.** Sumber utama selector rapuh pada tahap test-generator. |
 | **ASM-044** | Verifikasi kanvas 3D | Visualisasi muatan dirender sebagai kanvas gelap (tidak dapat di-query DOM secara bermakna). | Assertion diarahkan ke **container + teks pendamping**: `1306 koli • … dialokasikan ke unit ini`, `Berat Terpakai`/`Ruang Terpakai` beserta persentase, tab `Armada n`, legenda SKU, dan badge `… koli melebihi kapasitas (outline merah)`. Interaksi drag/zoom/reset **tidak** diotomasi (memperkuat ASM-020). | **Sedang.** |
 | **ASM-045** | State disabled | Satu-satunya state **disabled** yang terlihat di desain adalah tombol `Selanjutnya` pada Step 1 sebelum form lengkap (`018`). Desain **tidak** menampilkan `Hitung Ulang Armada` dalam keadaan disabled (REQ-036/AC-036.1), dan filter `Tipe Pengiriman`/`Metode Pengiriman` tampil ber-placeholder abu (indikasi disabled, tidak pasti). | REQ-036 tetap diuji dari spec dengan assertion `toBeDisabled()`/`not.toBeVisible()` yang toleran; status disabled filter dicatat sebagai **belum terkonfirmasi**. | **Sedang.** EX-06 bersandar pada perilaku yang belum tervisualisasi. |

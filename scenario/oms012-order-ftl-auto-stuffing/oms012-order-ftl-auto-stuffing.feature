@@ -958,11 +958,11 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem tidak menampilkan "Edit"
 
   @positive @priority-medium @REQ-071 @screen-riwayat-pembatalan
-  Scenario: OMS012-POS-093 - Riwayat Pembatalan pada toolbar menampilkan seluruh order yang dibatalkan
+  Scenario: OMS012-POS-093 - Order Tidak Aktif pada toolbar menampilkan seluruh order yang dibatalkan
     Given user berada di halaman "Daftar Order"
     And terdapat 3 order berstatus "Dibatalkan"
-    When user mengklik tombol "Riwayat Pembatalan"
-    Then sistem menampilkan "Riwayat Pembatalan"
+    When user mengklik tombol "Order Tidak Aktif"
+    Then sistem menampilkan "Order Tidak Aktif"
     And sistem menampilkan "3 baris order dibatalkan"
     And sistem menampilkan "Alasan Pembatalan"
 
@@ -2615,12 +2615,12 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "halaman selesai dirender di bawah 5 detik"
 
   @stress @priority-medium @REQ-071 @screen-riwayat-pembatalan
-  Scenario: OMS012-STR-025 - Riwayat Pembatalan berisi lima ribu order
+  Scenario: OMS012-STR-025 - Order Tidak Aktif berisi lima ribu order
     Given user berada di halaman "Daftar Order"
     And terdapat 5000 order berstatus "Dibatalkan"
-    When user mengklik tombol "Riwayat Pembatalan"
-    Then sistem menampilkan "Riwayat Pembatalan"
-    And sistem menampilkan "paginasi daftar riwayat pembatalan"
+    When user mengklik tombol "Order Tidak Aktif"
+    Then sistem menampilkan "Order Tidak Aktif"
+    And sistem menampilkan "paginasi daftar order tidak aktif"
     And sistem menampilkan "halaman selesai dirender di bawah 5 detik"
 
   @stress @priority-low @REQ-071 @screen-riwayat-perubahan

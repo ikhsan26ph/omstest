@@ -28,7 +28,7 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "Daftar Order"
     And sistem menampilkan "Buat Order"
     And sistem menampilkan "Batch Order"
-    And sistem menampilkan "Riwayat Pembatalan"
+    And sistem menampilkan "Order Tidak Aktif"
     And sistem menampilkan "Filter"
     And sistem menampilkan "Kuota Order"
     And sistem menampilkan "Menampilkan 1 - 20 data dari 30 data"
@@ -579,11 +579,11 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And sistem tidak menampilkan "Edit Order"
 
   @positive @priority-medium @REQ-021 @screen-daftar-order
-  Scenario: OMS014-POS-053: Order yang dibatalkan tercatat pada Riwayat Pembatalan
+  Scenario: OMS014-POS-053: Order yang dibatalkan tercatat pada Order Tidak Aktif
     Given terdapat order "FTL" berstatus "Dibatalkan" dengan alasan "Permintaan customer dibatalkan"
     And user berada di halaman "Daftar Order"
-    When user mengklik tombol "Riwayat Pembatalan"
-    Then sistem menampilkan "Riwayat Pembatalan"
+    When user mengklik tombol "Order Tidak Aktif"
+    Then sistem menampilkan "Order Tidak Aktif"
     And sistem menampilkan "Permintaan customer dibatalkan"
 
   @positive @priority-medium @REQ-022 @screen-daftar-order

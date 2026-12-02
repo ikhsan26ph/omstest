@@ -99,7 +99,7 @@ Kolom Positive/Negative/Edge/Stress diambil dari tag `@REQ-xxx` pada `.feature` 
 | REQ-047 | Alasan Pembatalan wajib diisi | POS-100 | NEG-074,075 | EDG-057,058,060 | STR-022 | UI-D04 |
 | REQ-048 | Aksi per baris menyesuaikan status (matriks) | POS-101,102,103,104 | NEG-078,079,080 | EDG-063,064 | STR-025,029 | UI-103 |
 | REQ-049 | Edit tidak tersedia pada status Ditugaskan | — *(lihat §4.1)* | NEG-076,077 | — | — | UI-103,101 |
-| REQ-050 | Riwayat Pembatalan (toolbar, seluruh order) | POS-105 | NEG-082 | EDG-061 | STR-024 | UI-D05,096 |
+| REQ-050 | Order Tidak Aktif (toolbar, seluruh order) | POS-105 | NEG-082 | EDG-061 | STR-024 | UI-D05,096 |
 | REQ-051 | Riwayat Perubahan (per baris, order terpilih) | POS-106 | NEG-081 | EDG-062 | STR-030 | UI-D06,103 |
 | REQ-052 | No. Resi untuk public tracking | POS-107 | NEG-083 | EDG-071 | STR-028 | UI-D08 |
 | REQ-053 | No. Resi auto-generate, melekat pada barang | POS-108 | NEG-084 | EDG-065,066,067 | — | UI-098,104 |

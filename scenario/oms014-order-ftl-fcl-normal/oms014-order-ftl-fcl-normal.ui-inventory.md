@@ -62,7 +62,7 @@
 | Judul halaman | Heading | `Daftar Order` | `getByRole('heading', { name: 'Daftar Order' })` |
 | Buat Order ✅ | Button (primary, + icon) | `Buat Order` | `getByRole('button', { name: 'Buat Order' })` |
 | Batch Order ✅ | Button (outline) | `Batch Order` | `getByRole('button', { name: 'Batch Order' })` |
-| Riwayat Pembatalan ✅ | Button (outline) | `Riwayat Pembatalan` | `getByRole('button', { name: 'Riwayat Pembatalan' })` |
+| Order Tidak Aktif ✅ | Button (outline) | `Order Tidak Aktif` | `getByRole('button', { name: 'Order Tidak Aktif' })` |
 | Filter ✅ | Button (outline, toggle panel) | `Filter` | `getByRole('button', { name: 'Filter' })` |
 | Tampilkan n data | Select | `Tampilkan` `20` `data` | `getByTestId('page-size-select')` |
 | Filter: ID Order | Text input | ph `Masukkan ID Order` | `getByLabel('ID Order')` |

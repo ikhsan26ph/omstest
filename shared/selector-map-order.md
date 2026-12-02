@@ -4,7 +4,7 @@
 - **Modul pemicu**: `oms012-order-ftl-auto-stuffing`, `oms013-order-fcl-auto-stuffing`, `oms014-order-ftl-fcl-normal`, `oms015-order-ltl-lcl-universal` — dipicu revisi struktural wizard Buat Order yang diverifikasi 2026-09-19 (lihat `shared/decisions.md` entri 2026-09-19 dan `scenario/oms014-order-ftl-fcl-normal/oms014-order-ftl-fcl-normal.ui-inventory.md`).
 - **Base URL**: `https://oms-staging.prahu-hub.com`
 - **Akun**: Admin Utama (`finance.roro1@gmail.com`, akun #1 `config/env.md`), satu sesi browser berkelanjutan (sudah login dari sesi sebelumnya, tidak perlu login ulang).
-- **Cakupan live 2026-09-20**: Daftar Order + Panel Filter, Buat Order Step 1 (FTL/FCL/LTL/LCL, termasuk tambah baris Multipickup), Buat Order Step 2 (Data Barang FTL termasuk Pilih Barang + Auto Stuffing drawer terisi), Buat Order Step 3 (Vendor dan Harga + modal "Lihat Detail"/Data Pengirim), Detail Order (FTL Multipickup, LCL CY to Door), Edit Order (FTL Multipickup, FCL Multipickup, LTL Normal), Popup Data No. Resi (LCL), Batch Order, Riwayat Pembatalan.
+- **Cakupan live 2026-09-20**: Daftar Order + Panel Filter, Buat Order Step 1 (FTL/FCL/LTL/LCL, termasuk tambah baris Multipickup), Buat Order Step 2 (Data Barang FTL termasuk Pilih Barang + Auto Stuffing drawer terisi), Buat Order Step 3 (Vendor dan Harga + modal "Lihat Detail"/Data Pengirim), Detail Order (FTL Multipickup, LCL CY to Door), Edit Order (FTL Multipickup, FCL Multipickup, LTL Normal), Popup Data No. Resi (LCL), Batch Order, Order Tidak Aktif (dulu Riwayat Pembatalan).
 - **Skipped live 2026-09-20**: Modal Batalkan Order (diblokir classifier auto-mode 2x berturut — lihat catatan di bawah), Modal konfirmasi "Simpan ke Draf" (tidak dipicu karena itu aksi tulis), Popup Data No. Perjalanan FTL/FCL (tidak sempat, tapi struktur historis 2026-09-14 masih relevan karena tidak termasuk cakupan revisi), Step 4 Review wizard (tidak diklik langsung — representasi read-only-nya sudah tercakup lewat Detail Order yang diverifikasi terpisah pada order nyata), LCL/FCL Edit Order untuk field kontainer disabled-state pembanding lengkap (sudah cukup terwakili oleh 1 order FCL Multipickup).
 
 ## Temuan Struktural Penting (perbedaan vs ground truth/dokumen lama — DILAPORKAN APA ADANYA, TIDAK diselaraskan diam-diam)
@@ -35,7 +35,7 @@
 | SCR-00 | Logout | `getByRole('button', { name: 'Logout' })` | role+name | Teks persis "Logout" (koreksi lama: "Keluar" salah-match ke tombol dashboard lain). |
 | S-01 | Buat Order | `getByRole('button', { name: 'Buat Order' })` | role+name | Navigasi `/order/buat`. Berfungsi normal (bug lama sudah resolved). |
 | S-01 | Batch Order | `getByRole('button', { name: 'Batch Order' })` | role+name | Navigasi `/order/batch`. |
-| S-01 | Riwayat Pembatalan | `getByRole('button', { name: 'Riwayat Pembatalan' })` | role+name | Navigasi `/order/riwayat-pembatalan`. |
+| S-01 | Order Tidak Aktif (dulu "Riwayat Pembatalan", diganti 2026-11-23) | `getByRole('button', { name: 'Order Tidak Aktif' })` | role+name | Ikon `lucide-history`. Navigasi tetap `/order/riwayat-pembatalan` (URL sengaja tidak diganti). |
 | S-01 | Dropdown jumlah data | `locator('select').first()` | TIDAK STABIL | Native select tanpa label; opsi `10/20/50/100`. |
 | S-01 | Salin ID Order baris | `getByRole('button', { name: /^Salin ORD/ })` | role+name | Dinamis per order. |
 | S-01 | Chip Multipickup/Multidrop | `getByRole('button', { name: 'Multipickup' })` / `'Multidrop'` scoped ke row | role+name | Baik di kolom Kota Asal maupun Kota Tujuan. |
@@ -161,8 +161,8 @@
 | S-BATCH | Batch Order — kartu FTL/FCL/LTL/LCL | `getByRole('button', { name: /FTL\|FCL\|LTL\|LCL/ })` scoped ke halaman batch | role+name | Live 2026-09-20: LTL bertuliskan "LTL Less Than Truckload" (satu kata, beda dari wizard Buat Order "Less Than Truck Load" dua kata) — konsisten temuan lama. |
 | S-BATCH | Batch Order — Download Template Excel | `getByRole('button', { name: 'Download Template Excel' })` | role+name | Muncul setelah kartu jenis order dipilih. |
 | S-BATCH | Batch Order — Import Batch Order | `getByRole('button', { name: 'Import Batch Order' })` | role+name | Aksi tulis/import; jangan diklik saat harvest. |
-| S-25 | Riwayat Pembatalan — row by ID Order | `getByRole('button', { name: /^Salin ORD/ })` scoped ke row | role+name | Terkonfirmasi ulang render normal 2026-09-20. |
-| S-25 | Riwayat Pembatalan — chip Multipickup | `getByRole('button', { name: 'Multipickup' })` scoped ke row | role+name | — |
+| S-25 | Order Tidak Aktif — row by ID Order | `getByRole('button', { name: /^Salin ORD/ })` scoped ke row | role+name | Terkonfirmasi ulang render normal 2026-09-20. |
+| S-25 | Order Tidak Aktif — chip Multipickup | `getByRole('button', { name: 'Multipickup' })` scoped ke row | role+name | — |
 
 ## Layar Skipped pada Harvest Live 2026-09-20
 
@@ -189,7 +189,7 @@
 
 ## Ringkasan Harvest 2026-09-20
 
-- Layar/komponen berhasil dipetakan live: **Daftar Order + Filter, Buat Order Step 1 (FTL/FCL/LTL/LCL + multi-baris), Buat Order Step 2 (Data Barang + Modal Pilih Barang + Auto Stuffing drawer terisi & kosong), Buat Order Step 3 (Vendor dan Harga + Modal Data Pengirim), Detail Order (FTL Multipickup, LCL), Edit Order (FTL Multipickup, FCL Multipickup, LTL Normal), Popup Data No. Resi (LCL), Batch Order, Riwayat Pembatalan** — total **17 layar/komponen** berhasil live.
+- Layar/komponen berhasil dipetakan live: **Daftar Order + Filter, Buat Order Step 1 (FTL/FCL/LTL/LCL + multi-baris), Buat Order Step 2 (Data Barang + Modal Pilih Barang + Auto Stuffing drawer terisi & kosong), Buat Order Step 3 (Vendor dan Harga + Modal Data Pengirim), Detail Order (FTL Multipickup, LCL), Edit Order (FTL Multipickup, FCL Multipickup, LTL Normal), Popup Data No. Resi (LCL), Batch Order, Order Tidak Aktif (dulu Riwayat Pembatalan)** — total **17 layar/komponen** berhasil live.
 - Layar di-skip: **3** (Modal Batalkan Order — classifier denial; Modal konfirmasi Simpan ke Draf — aksi tulis; Step 4 Review langsung — dihindari demi keamanan submit) + **1** dianggap masih valid dari harvest lama tanpa reverifikasi (Popup Data No. Perjalanan FTL/FCL).
 - Jumlah baris selector pada tabel akhir: **~95**.
 - Selector stabil (role+name, placeholder, text-partial yang terverifikasi, atau id `#cancelReason`): **~78**.

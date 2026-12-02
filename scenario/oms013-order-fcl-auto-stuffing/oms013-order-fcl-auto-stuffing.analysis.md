@@ -85,7 +85,7 @@ Modul juga mencakup: siklus 9 status order, hak edit order, pembatalan order, ak
 
 #### Aksi pada Daftar Order FCL
 - **REQ-042** — Aksi per-baris menyesuaikan status order: (a) Isi Data Pengiriman/Muatan/Vendor & Review Order → Detail, Lanjutkan Pengisian, Batalkan Order, Riwayat Perubahan; (b) Menunggu Penugasan → Detail, Edit, Batalkan Order, Riwayat Perubahan; (c) Ditugaskan → Detail, Batalkan Order, Riwayat Perubahan, Lihat No. Perjalanan (Edit tidak tersedia).
-- **REQ-043** — Tombol "Riwayat Pembatalan" pada toolbar Daftar Order menampilkan daftar seluruh order yang pernah dibatalkan (terpisah dari aksi per-baris "Riwayat Perubahan" yang menampilkan histori perubahan order tertentu).
+- **REQ-043** — Tombol "Order Tidak Aktif" pada toolbar Daftar Order menampilkan daftar seluruh order yang pernah dibatalkan (terpisah dari aksi per-baris "Riwayat Perubahan" yang menampilkan histori perubahan order tertentu).
 
 #### No. Perjalanan
 - **REQ-044** — No. Perjalanan digunakan untuk pengecekan pada public tracking oleh pengirim/penerima.
@@ -125,7 +125,7 @@ Modul juga mencakup: siklus 9 status order, hak edit order, pembatalan order, ak
 
 **Flow C — Edit Order:** Daftar Order → order berstatus draft–Menunggu Penugasan → aksi Edit → Jenis & Tipe Pengiriman locked; field lain dapat diubah → Simpan (pop up konfirmasi) / Batal (pop up konfirmasi).
 
-**Flow D — Pembatalan Order:** Daftar Order → order berstatus draft–Ditugaskan → aksi Batalkan Order → isi "Alasan Pembatalan" (wajib) → konfirmasi → status "Dibatalkan" → order muncul di "Riwayat Pembatalan".
+**Flow D — Pembatalan Order:** Daftar Order → order berstatus draft–Ditugaskan → aksi Batalkan Order → isi "Alasan Pembatalan" (wajib) → konfirmasi → status "Dibatalkan" → order muncul di "Order Tidak Aktif".
 
 **Flow E — Lihat No. Perjalanan:** Order berstatus "Ditugaskan" → aksi "Lihat No. Perjalanan" → pop up "Data No. Perjalanan" (per armada/kontainer: No. Perjalanan, Nopol/No. Kontainer, Jenis Armada/Kontainer) → klik icon copy untuk menyalin → nomor dipakai pengirim/penerima pada public tracking. Alternatif: lihat di halaman Detail Order.
 
@@ -144,7 +144,7 @@ Modul juga mencakup: siklus 9 status order, hak edit order, pembatalan order, ak
 - **AC-09** (REQ-033) — Ketika "Simpan ke Draf" diklik pada step manapun — maka order tersimpan dengan status draft yang sesuai step (Isi Data Pengiriman / Isi Data Muatan / Isi Data Vendor / Review Order).
 - **AC-10** (REQ-034..038) — Order "Menunggu Penugasan" dapat diedit dengan Jenis & Tipe Pengiriman locked; order "Ditugaskan" tidak menampilkan aksi Edit; Simpan/Batal pada Edit menampilkan pop up konfirmasi.
 - **AC-11** (REQ-039..041) — Order "Ditugaskan" masih dapat dibatalkan dengan Alasan Pembatalan wajib; order "Proses Pengiriman" tidak menampilkan aksi Batalkan Order.
-- **AC-12** (REQ-042, REQ-043) — Action menu per-baris sesuai matriks status; toolbar "Riwayat Pembatalan" menampilkan seluruh order yang pernah dibatalkan.
+- **AC-12** (REQ-042, REQ-043) — Action menu per-baris sesuai matriks status; toolbar "Order Tidak Aktif" menampilkan seluruh order yang pernah dibatalkan.
 - **AC-13** (REQ-045..050) — Order "Ditugaskan" menampilkan aksi "Lihat No. Perjalanan"; pop up menampilkan No. Perjalanan per armada/kontainer beserta Nopol/No. Kontainer dan Jenis Armada/Kontainer; icon copy menyalin nomor; jumlah No. Perjalanan = jumlah armada/kontainer; nomor juga tampil di Detail Order.
 - **AC-14** (REQ-008) — Form Step 1 OMS tidak menampilkan field Metode Pengiriman.
 
@@ -173,7 +173,7 @@ Modul juga mencakup: siklus 9 status order, hak edit order, pembatalan order, ak
 |---|---|---|---|---|
 | Buat Order | Button (primary) | Navigasi ke wizard Buat Order | "+ Buat Order" | role=button name="Buat Order" / testid=btn-buat-order |
 | Batch Order | Button | Entry batch order | "Batch Order" | role=button name="Batch Order" |
-| Riwayat Pembatalan | Button (toolbar) | Buka daftar order yang pernah dibatalkan | "Riwayat Pembatalan" | role=button name="Riwayat Pembatalan" |
+| Order Tidak Aktif | Button (toolbar) | Buka daftar order yang pernah dibatalkan | "Order Tidak Aktif" | role=button name="Order Tidak Aktif" |
 | Filter | Button → panel | Toggle panel filter (069): ID Order, Jenis Order, Vendor, Kota Asal, Kota Tujuan, Total Harga, Tipe Pengiriman, Metode Pengiriman, Drop Point Asal, Drop Point Tujuan, Status + tombol Reset / Terapkan | "Filter" | role=button name="Filter"; panel: testid=filter-panel; role=button name="Terapkan"/"Reset" |
 | Tampilkan N data | Select | Page size (default 20) | "Tampilkan 20 data" | role=combobox name="Tampilkan" |
 | Tabel order | Table | Kolom: ID Order+badge jenis (FCL/FTL/LTL/LCL), Vendor, Kota Asal/Warehouse Asal, Kota Tujuan/Warehouse Tujuan, Total Harga, Status; sort pada Total Harga | — | role=table; row: testid=order-row-{idOrder} |
@@ -302,7 +302,7 @@ Slide-over panel dari kanan; dua judul: **"Hitung Ulang Kontainer"** (062, mode 
 
 1. **Modal "Pilih Barang"** (REQ-009..014): pencarian, checkbox multi-select, label "Sudah Ditambahkan", counter, Batal/Simpan — tidak ada layarnya; selector disusun hipotetis dari spec.
 2. **Pop up konfirmasi Batal/Simpan Edit Order** (REQ-038) dan **dialog Pembatalan Order + field "Alasan Pembatalan"** (REQ-041).
-3. **Halaman/pop up "Riwayat Pembatalan"** (REQ-043) dan **"Riwayat Perubahan"**.
+3. **Halaman/pop up "Order Tidak Aktif"** (REQ-043) dan **"Riwayat Perubahan"**.
 4. Layar **Batch Order** (REQ-001) — hanya tombolnya yang terlihat.
 5. Tampilan **public tracking** (REQ-044) — di luar cakupan OMS UI.
 

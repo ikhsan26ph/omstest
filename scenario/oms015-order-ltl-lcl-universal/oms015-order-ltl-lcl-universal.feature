@@ -174,7 +174,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user berada di halaman "Daftar Order"
     Then sistem menampilkan tombol "Buat Order"
     And sistem menampilkan tombol "Batch Order"
-    And sistem menampilkan tombol "Riwayat Pembatalan"
+    And sistem menampilkan tombol "Order Tidak Aktif"
     And sistem menampilkan tombol "Filter"
 
   @positive @priority-medium @REQ-003 @UI-D08 @UI-103 @screen-batch-order
@@ -1191,11 +1191,11 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan menu "Batalkan Order"
 
   @positive @priority-high @REQ-047 @REQ-050 @UI-D05 @screen-riwayat-pembatalan
-  Scenario: OMS015-POS-100 Alasan Pembatalan tersimpan dan terlihat pada Riwayat Pembatalan
+  Scenario: OMS015-POS-100 Alasan Pembatalan tersimpan dan terlihat pada Order Tidak Aktif
     Given user login sebagai "Admin Shipper"
     And terdapat order LTL berstatus "Menunggu Penugasan" dengan ID "ORD-LTL-0001"
     When user membatalkan order "ORD-LTL-0001" dengan alasan "Stok barang belum siap"
-    And user mengklik tombol "Riwayat Pembatalan"
+    And user mengklik tombol "Order Tidak Aktif"
     Then sistem menampilkan "ORD-LTL-0001"
     And sistem menampilkan "Stok barang belum siap"
 
@@ -1250,13 +1250,13 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan step "Vendor dan Harga" dalam state "active"
 
   @positive @priority-medium @REQ-050 @UI-D05 @screen-riwayat-pembatalan
-  Scenario: OMS015-POS-105 Riwayat Pembatalan menampilkan seluruh order yang pernah dibatalkan
+  Scenario: OMS015-POS-105 Order Tidak Aktif menampilkan seluruh order yang pernah dibatalkan
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat 3 order berstatus "Dibatalkan"
     And user berada di halaman "Daftar Order"
-    When user mengklik tombol "Riwayat Pembatalan"
-    Then sistem menampilkan "Riwayat Pembatalan"
-    And sistem menampilkan 3 baris pada daftar "Riwayat Pembatalan"
+    When user mengklik tombol "Order Tidak Aktif"
+    Then sistem menampilkan "Order Tidak Aktif"
+    And sistem menampilkan 3 baris pada daftar "Order Tidak Aktif"
     And sistem menampilkan kolom "Alasan Pembatalan"
 
   @positive @priority-medium @REQ-051 @UI-D06 @screen-riwayat-perubahan
@@ -2138,15 +2138,15 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Daftar Order"
     Then sistem tidak menampilkan tombol "Riwayat Perubahan" pada toolbar
-    And sistem menampilkan tombol "Riwayat Pembatalan" pada toolbar
+    And sistem menampilkan tombol "Order Tidak Aktif" pada toolbar
 
   @negative @priority-medium @REQ-050 @UI-D05 @screen-riwayat-pembatalan
-  Scenario: OMS015-NEG-082 Riwayat Pembatalan tanpa data menampilkan empty state
+  Scenario: OMS015-NEG-082 Order Tidak Aktif tanpa data menampilkan empty state
     Given user login sebagai "Staff Operasional (Shipper)"
     And tidak terdapat order berstatus "Dibatalkan"
     And user berada di halaman "Daftar Order"
-    When user mengklik tombol "Riwayat Pembatalan"
-    Then sistem menampilkan "Riwayat Pembatalan"
+    When user mengklik tombol "Order Tidak Aktif"
+    Then sistem menampilkan "Order Tidak Aktif"
     And sistem menampilkan "Belum ada data"
     And sistem tidak menampilkan pesan error sistem
 
@@ -2805,7 +2805,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     When user mengisi field "Alasan Pembatalan" dengan "Batal 🚚 <script>alert(1)</script> & 100% \"urgent\""
     And user mengklik tombol "Konfirmasi"
     Then sistem menampilkan "Order berhasil dibatalkan"
-    When user mengklik tombol "Riwayat Pembatalan"
+    When user mengklik tombol "Order Tidak Aktif"
     Then sistem menampilkan "Batal 🚚 <script>alert(1)</script> & 100% \"urgent\""
     And sistem tidak mengeksekusi skrip pada halaman
 
@@ -2824,20 +2824,20 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user membuka dialog "Batalkan Order" untuk order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan"
     When user mengisi field "Alasan Pembatalan" dengan "   Barang belum siap   "
     And user mengklik tombol "Konfirmasi"
-    And user mengklik tombol "Riwayat Pembatalan"
+    And user mengklik tombol "Order Tidak Aktif"
     Then sistem menampilkan "Barang belum siap"
 
   @edge @priority-medium @REQ-050 @UI-D05 @screen-riwayat-pembatalan
-  Scenario: OMS015-EDG-061 Order yang baru dibatalkan langsung muncul di Riwayat Pembatalan
+  Scenario: OMS015-EDG-061 Order yang baru dibatalkan langsung muncul di Order Tidak Aktif
     Given user login sebagai "Admin Shipper"
     And terdapat order LTL berstatus "Menunggu Penugasan" dengan ID "ORD-LTL-0009"
     When user membatalkan order "ORD-LTL-0009" dengan alasan "Perubahan rencana distribusi"
-    And user mengklik tombol "Riwayat Pembatalan"
-    Then sistem menampilkan "ORD-LTL-0009" pada baris teratas daftar "Riwayat Pembatalan"
+    And user mengklik tombol "Order Tidak Aktif"
+    Then sistem menampilkan "ORD-LTL-0009" pada baris teratas daftar "Order Tidak Aktif"
     And sistem menampilkan "Perubahan rencana distribusi"
 
   @edge @priority-medium @REQ-051 @UI-D06 @screen-riwayat-perubahan
-  Scenario: OMS015-EDG-062 Isi Riwayat Perubahan berbeda dengan isi Riwayat Pembatalan
+  Scenario: OMS015-EDG-062 Isi Riwayat Perubahan berbeda dengan isi Order Tidak Aktif
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL "ORD-LTL-0001" yang pernah diedit dan order LTL "ORD-LTL-0008" yang pernah dibatalkan
     And user berada di halaman "Daftar Order"
@@ -2846,7 +2846,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan kolom histori perubahan field
     And sistem tidak menampilkan kolom "Alasan Pembatalan"
     When user menutup panel "Riwayat Perubahan"
-    And user mengklik tombol "Riwayat Pembatalan"
+    And user mengklik tombol "Order Tidak Aktif"
     Then sistem menampilkan kolom "Alasan Pembatalan"
     And sistem tidak menampilkan "ORD-LTL-0001"
 
@@ -3165,16 +3165,16 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user membuka dialog "Batalkan Order" untuk order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan"
     When user mengisi field "Alasan Pembatalan" dengan "Dibatalkan customer"
     And user mengklik tombol "Konfirmasi" dua kali dalam 200 ms
-    Then sistem mencatat tepat 1 entri pada "Riwayat Pembatalan" untuk order "ORD-LTL-0001"
+    Then sistem mencatat tepat 1 entri pada "Order Tidak Aktif" untuk order "ORD-LTL-0001"
     And sistem menampilkan badge status "Dibatalkan" pada baris "ORD-LTL-0001"
 
   @stress @priority-low @REQ-050 @UI-D05 @screen-riwayat-pembatalan
-  Scenario: OMS015-STR-024 Riwayat Pembatalan dengan 1.000 entri
+  Scenario: OMS015-STR-024 Order Tidak Aktif dengan 1.000 entri
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat 1000 order berstatus "Dibatalkan"
     And user berada di halaman "Daftar Order"
-    When user mengklik tombol "Riwayat Pembatalan"
-    Then sistem menampilkan daftar "Riwayat Pembatalan" dalam waktu kurang dari 10 detik
+    When user mengklik tombol "Order Tidak Aktif"
+    Then sistem menampilkan daftar "Order Tidak Aktif" dalam waktu kurang dari 10 detik
     And sistem menampilkan kontrol paginasi
     And sistem tidak menampilkan pesan error sistem
 

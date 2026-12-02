@@ -175,7 +175,7 @@ Kolom **Kategori** menunjukkan kategori scenario pendukung yang tersedia (P=posi
 | REQ-040 | Pembatalan hanya oleh admin shipper, bukan vendor | POS-022, NEG-014 | P, N | Covered (NEG-014 memerlukan lingkungan lintas-aplikasi — asumsi #21) |
 | REQ-041 | Alasan Pembatalan wajib | POS-022, POS-023, NEG-005 | P, N | Covered |
 | REQ-042 | Aksi per-baris sesuai matriks status | POS-020, POS-028, POS-034, NEG-007 | P, N | Covered |
-| REQ-043 | Riwayat Pembatalan (toolbar) vs Riwayat Perubahan (per-baris) | POS-027, POS-028 | P | Covered |
+| REQ-043 | Order Tidak Aktif (toolbar) vs Riwayat Perubahan (per-baris) | POS-027, POS-028 | P | Covered |
 | REQ-044 | No. Perjalanan untuk public tracking | POS-025 | P | **Partial** — sisi OMS saja; konsumsi di public tracking di luar cakupan (UI Inventory #5) |
 | REQ-045 | No. Perjalanan auto-generate, jumlah = jumlah kontainer | POS-024, EDG-007, STR-003 | P, E, S | Covered |
 | REQ-046 | No. Perjalanan hanya untuk FTL & FCL | POS-024 | P | **Partial** — tidak ada verifikasi lintas jenis pengiriman (LTL/LCL tidak menampilkan) |

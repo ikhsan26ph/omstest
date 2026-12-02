@@ -123,7 +123,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 | **REQ-019** | **Status Order** tetap berlaku — order melalui rangkaian status standar dan status ditampilkan pada Daftar Order & Detail Order. | L9 | medium |
 | **REQ-020** | **Hak Edit** tetap berlaku — order hanya dapat diedit pada status yang diizinkan; aksi `Edit`/`Edit Order` tidak tersedia di luar status tersebut. | L9 | high |
 | **REQ-021** | **Pembatalan** order tetap berlaku — `Batalkan Order` tersedia pada status yang diizinkan dan mengubah status menjadi `Dibatalkan`. | L9 | medium |
-| **REQ-022** | **Aksi Daftar Order** tetap berlaku — `Buat Order`, `Batch Order`, `Riwayat Pembatalan`, `Filter`, serta aksi baris `Detail`, `Lanjutkan Pengisian`, `Edit`, `Batalkan Order`, `Riwayat Perubahan`. | L9 | medium |
+| **REQ-022** | **Aksi Daftar Order** tetap berlaku — `Buat Order`, `Batch Order`, `Order Tidak Aktif`, `Filter`, serta aksi baris `Detail`, `Lanjutkan Pengisian`, `Edit`, `Batalkan Order`, `Riwayat Perubahan`. | L9 | medium |
 | **REQ-023** | Informasi **"Data Unit"** (Jenis & Jumlah Armada/Kontainer) pada Step 2 **tetap tampil bersifat informatif** hasil turunan Step 1, **tanpa mekanisme hitung ulang**. | L10 | high |
 | **REQ-024** | **Simpan ke Draf** tetap berlaku pada Step 1–3; order tersimpan sebagai draft dengan status pengisian dan dapat dilanjutkan via aksi `Lanjutkan Pengisian`. | INF | medium |
 
@@ -187,9 +187,9 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
   - AC-021.1: Aksi `Batalkan Order` tersedia pada baris Daftar Order dan sebagai tombol pada Detail Order untuk status yang diizinkan.
   - AC-021.2: Aksi memunculkan konfirmasi sebelum pembatalan dieksekusi.
   - AC-021.3: Setelah dikonfirmasi, status order berubah menjadi `Dibatalkan` dan order tidak lagi dapat di-edit.
-  - AC-021.4: Order yang dibatalkan tercatat pada `Riwayat Pembatalan`.
+  - AC-021.4: Order yang dibatalkan tercatat pada `Order Tidak Aktif`.
 - **REQ-022**
-  - AC-022.1: Halaman `Daftar Order` menyediakan tombol `Buat Order`, `Batch Order`, `Riwayat Pembatalan`, dan `Filter`.
+  - AC-022.1: Halaman `Daftar Order` menyediakan tombol `Buat Order`, `Batch Order`, `Order Tidak Aktif`, dan `Filter`.
   - AC-022.2: Panel `Filter` menyediakan minimal: `ID Order`, `Jenis Order`, `Vendor`, `Kota Asal`, `Kota Tujuan`, `Total Harga`, `Tipe Pengiriman`, `Metode Pengiriman`, `Drop Point Asal`, `Drop Point Tujuan`, `Status`, dengan tombol `Reset` dan `Terapkan`.
   - AC-022.3: Tabel menampilkan kolom `ID Order` (+badge jenis order), `Vendor`, `Kota Asal`/`Warehouse Asal`, `Kota Tujuan`/`Warehouse Tujuan`, `Total Harga`, `Status`.
   - AC-022.4: Kontrol `Tampilkan <n> data`, informasi `Menampilkan x - y data dari z data`, sorting `Total Harga`, dan paginasi berfungsi.
@@ -400,7 +400,7 @@ Sistem dibangun dengan Auto Stuffing aktif sebagai perilaku default. Sebuah **to
 
 | Role | Konteks | Hak Akses pada Modul OMS-014 |
 |---|---|---|
-| **Staff Operasional (Shipper)** | Pengguna utama modul | Akses `Daftar Order`; `Buat Order` (wizard 4 step FTL/FCL, semua tipe pengiriman); `Simpan ke Draf`; `Lanjutkan Pengisian`; `Edit Order` (sesuai Hak Edit / status yang diizinkan); `Batalkan Order`; lihat `Detail Order`, `Riwayat Perubahan`, `Riwayat Pembatalan`, `Data No. Perjalanan`; gunakan `Filter`. **Tidak** memiliki akses mengubah toggle Auto Stuffing. |
+| **Staff Operasional (Shipper)** | Pengguna utama modul | Akses `Daftar Order`; `Buat Order` (wizard 4 step FTL/FCL, semua tipe pengiriman); `Simpan ke Draf`; `Lanjutkan Pengisian`; `Edit Order` (sesuai Hak Edit / status yang diizinkan); `Batalkan Order`; lihat `Detail Order`, `Riwayat Perubahan`, `Order Tidak Aktif`, `Data No. Perjalanan`; gunakan `Filter`. **Tidak** memiliki akses mengubah toggle Auto Stuffing. |
 | **Admin Shipper / Supervisor** | Atasan operasional | Seluruh hak Staff Operasional + persetujuan/override pembatalan dan pengelolaan master (Master Barang, Master Wilayah, Master Operasional, Manajemen Vendor). |
 | **System Admin / Super Admin** | Pengelola konfigurasi | Akses menu `Pengaturan Sistem` untuk **mengaktifkan/menonaktifkan toggle add-on Auto Stuffing** (REQ-003). Perubahan toggle berlaku global terhadap Step 2, Step 4, dan Detail Order. |
 | **Vendor / Transporter** | Pihak eksternal | *Di luar cakupan modul ini.* Tidak memiliki akses ke wizard pembuatan order OMS. |
@@ -529,7 +529,7 @@ Perbedaan terhadap F1:
 | **ALT-03** | Navigasi mundur | User klik `Sebelumnya` dari Step 2/3/4 → kembali ke step sebelumnya dengan data terisi; perubahan `Jumlah Armada` di Step 1 menyesuaikan blok unit di Step 2 (unit baru **kosong**, tidak terisi otomatis). |
 | **ALT-04** | Batal buat order | User klik `Batal` di step manapun → konfirmasi → wizard ditutup dan kembali ke `Daftar Order` tanpa menyimpan. |
 | **ALT-05** | Edit Order | Dari Daftar Order/Detail Order, aksi `Edit`/`Edit Order` (hanya pada status yang diizinkan) → halaman `Edit Order` satu-halaman berisi seluruh section → ubah data → `Simpan`. |
-| **ALT-06** | Batalkan Order | Aksi `Batalkan Order` → dialog konfirmasi → status menjadi `Dibatalkan`, order tercatat di `Riwayat Pembatalan`, aksi Edit tidak lagi tersedia. |
+| **ALT-06** | Batalkan Order | Aksi `Batalkan Order` → dialog konfirmasi → status menjadi `Dibatalkan`, order tercatat di `Order Tidak Aktif`, aksi Edit tidak lagi tersedia. |
 | **ALT-07** | Lihat No. Perjalanan | Dari Daftar Order/Detail Order → modal `Data No. Perjalanan` → daftar nomor perjalanan + identitas unit/kontainer, dengan aksi copy. |
 | **ALT-08** | Riwayat Perubahan | Menu `...` → `Riwayat Perubahan` → menampilkan log perubahan order. |
 | **ALT-09** | Filter Daftar Order | Klik `Filter` → isi kriteria → `Terapkan` (tabel terfilter) / `Reset` (kriteria dikosongkan). |
@@ -608,7 +608,7 @@ Perbedaan terhadap F1:
 | Judul halaman | Heading | `Daftar Order` | `getByRole('heading', { name: 'Daftar Order' })` |
 | Buat Order ✅ | Button (primary, + icon) | `Buat Order` | `getByRole('button', { name: 'Buat Order' })` |
 | Batch Order ✅ | Button (outline) | `Batch Order` | `getByRole('button', { name: 'Batch Order' })` |
-| Riwayat Pembatalan ✅ | Button (outline) | `Riwayat Pembatalan` | `getByRole('button', { name: 'Riwayat Pembatalan' })` |
+| Order Tidak Aktif ✅ | Button (outline) | `Order Tidak Aktif` | `getByRole('button', { name: 'Order Tidak Aktif' })` |
 | Filter ✅ | Button (outline, toggle panel) | `Filter` | `getByRole('button', { name: 'Filter' })` |
 | Tampilkan n data | Select | `Tampilkan` `20` `data` | `getByTestId('page-size-select')` |
 | Filter: ID Order | Text input | ph `Masukkan ID Order` | `getByLabel('ID Order')` |

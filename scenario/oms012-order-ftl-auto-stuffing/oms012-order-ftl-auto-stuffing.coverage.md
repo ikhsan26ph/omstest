@@ -101,7 +101,7 @@ Sumber Scenario IDs = `coverage.requirementMatrix` pada `.scenarios.json`, diver
 | REQ-068 | Alasan Pembatalan wajib diisi | POS-089 | NEG-074, NEG-075 | EDG-054 | STR-009 |
 | REQ-069 | Aksi per baris menyesuaikan status order | POS-090, POS-091, POS-102†, POS-103†, POS-104† | NEG-076, NEG-088† | – | STR-013†, STR-014†, STR-029† |
 | REQ-070 | Status Ditugaskan: Edit hilang, Lihat No. Perjalanan ada | POS-092 | NEG-077 | – | – |
-| REQ-071 | Riwayat Pembatalan (toolbar) vs Riwayat Perubahan (baris) | POS-093, POS-094 | NEG-078 | – | STR-025, STR-026 |
+| REQ-071 | Order Tidak Aktif (toolbar) vs Riwayat Perubahan (baris) | POS-093, POS-094 | NEG-078 | – | STR-025, STR-026 |
 | REQ-072 | No. Perjalanan untuk public tracking | POS-095 | NEG-079 | – | STR-022 |
 | REQ-073 | No. Perjalanan auto-generate, jumlah = jumlah armada | POS-096 | NEG-080 | EDG-056 | – |
 | REQ-074 | No. Perjalanan hanya untuk FTL & FCL | POS-097 | NEG-081 | – | – |

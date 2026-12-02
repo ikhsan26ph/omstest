@@ -123,8 +123,8 @@
         {
           "step": 5,
           "action": "assert",
-          "target": "Tombol Riwayat Pembatalan",
-          "selectorHint": "getByRole('button', { name: 'Riwayat Pembatalan' })",
+          "target": "Tombol Order Tidak Aktif",
+          "selectorHint": "getByRole('button', { name: 'Order Tidak Aktif' })",
           "expected": "toBeVisible()"
         },
         {
@@ -154,7 +154,7 @@
         "judul": "getByRole('heading', { name: 'Daftar Order' })",
         "buatOrder": "getByRole('button', { name: 'Buat Order' })",
         "batchOrder": "getByRole('button', { name: 'Batch Order' })",
-        "riwayatPembatalan": "getByRole('button', { name: 'Riwayat Pembatalan' })",
+        "riwayatPembatalan": "getByRole('button', { name: 'Order Tidak Aktif' })",
         "filter": "getByRole('button', { name: 'Filter' })",
         "tabelOrder": "getByTestId('order-table')",
         "kuotaOrder": "getByTestId('kuota-order')",
@@ -3414,7 +3414,7 @@
     },
     {
       "id": "OMS014-POS-053",
-      "title": "Order yang dibatalkan tercatat pada Riwayat Pembatalan",
+      "title": "Order yang dibatalkan tercatat pada Order Tidak Aktif",
       "category": "positive",
       "priority": "P2",
       "requirements": [
@@ -3432,14 +3432,14 @@
         {
           "step": 1,
           "action": "click",
-          "target": "Tombol Riwayat Pembatalan",
-          "selectorHint": "getByRole('button', { name: 'Riwayat Pembatalan' })"
+          "target": "Tombol Order Tidak Aktif",
+          "selectorHint": "getByRole('button', { name: 'Order Tidak Aktif' })"
         },
         {
           "step": 2,
           "action": "assert",
-          "target": "Halaman/panel Riwayat Pembatalan",
-          "selectorHint": "getByRole('heading', { name: 'Riwayat Pembatalan' })",
+          "target": "Halaman/panel Order Tidak Aktif",
+          "selectorHint": "getByRole('heading', { name: 'Order Tidak Aktif' })",
           "expected": "toBeVisible()"
         },
         {
@@ -3450,9 +3450,9 @@
           "expected": "toBeVisible()"
         }
       ],
-      "expectedResult": "Order dibatalkan beserta alasannya tercatat pada Riwayat Pembatalan",
+      "expectedResult": "Order dibatalkan beserta alasannya tercatat pada Order Tidak Aktif",
       "selectorHints": {
-        "riwayatPembatalan": "getByRole('button', { name: 'Riwayat Pembatalan' })"
+        "riwayatPembatalan": "getByRole('button', { name: 'Order Tidak Aktif' })"
       }
     },
     {

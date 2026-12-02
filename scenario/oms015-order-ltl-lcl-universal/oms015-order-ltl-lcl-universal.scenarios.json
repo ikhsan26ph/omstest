@@ -30,7 +30,7 @@
     "UI-D02": "Pop Up Konfirmasi Batal (hipotesis — ASM-032)",
     "UI-D03": "Pop Up Konfirmasi Simpan / Simpan ke Draf (hipotesis — ASM-014, ASM-032)",
     "UI-D04": "Pop Up Batalkan Order (hipotesis — ASM-032)",
-    "UI-D05": "Riwayat Pembatalan (hipotesis — ASM-032)",
+    "UI-D05": "Order Tidak Aktif (hipotesis — ASM-032)",
     "UI-D06": "Riwayat Perubahan (hipotesis — ASM-032)",
     "UI-D07": "Edit Order (hipotesis — ASM-032)",
     "UI-D08": "Batch Order & Public Tracking (hipotesis — ASM-032)"
@@ -1263,7 +1263,7 @@
         },
         {
           "action": "expect",
-          "target": "Riwayat Pembatalan",
+          "target": "Order Tidak Aktif",
           "value": "visible"
         },
         {
@@ -1273,7 +1273,7 @@
         }
       ],
       "expected": [
-        "Empat tombol toolbar tersedia: Buat Order, Batch Order, Riwayat Pembatalan, Filter"
+        "Empat tombol toolbar tersedia: Buat Order, Batch Order, Order Tidak Aktif, Filter"
       ],
       "testData": {},
       "selectorHints": {
@@ -1292,9 +1292,9 @@
           "name": "Batch Order",
           "testid": "order-list-batch"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
         "Filter": {
@@ -9800,7 +9800,7 @@
     },
     {
       "id": "OMS015-POS-100",
-      "title": "Alasan Pembatalan tersimpan dan terlihat pada Riwayat Pembatalan",
+      "title": "Alasan Pembatalan tersimpan dan terlihat pada Order Tidak Aktif",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-047",
@@ -9845,7 +9845,7 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
@@ -9859,7 +9859,7 @@
         }
       ],
       "expected": [
-        "Alasan pembatalan tersimpan dan dapat dilihat pada Riwayat Pembatalan (AC-047.4, AC-050.3)"
+        "Alasan pembatalan tersimpan dan dapat dilihat pada Order Tidak Aktif (AC-047.4, AC-050.3)"
       ],
       "testData": {
         "idOrder": "ORD-LTL-0001",
@@ -9888,9 +9888,9 @@
           "testid": "dialog-batalkan-confirm",
           "scope": "role=dialog"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
         "Teks ID Order Riwayat": {
@@ -10338,7 +10338,7 @@
     },
     {
       "id": "OMS015-POS-105",
-      "title": "Riwayat Pembatalan menampilkan seluruh order yang pernah dibatalkan",
+      "title": "Order Tidak Aktif menampilkan seluruh order yang pernah dibatalkan",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-050",
@@ -10369,16 +10369,16 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
-          "target": "Heading Riwayat Pembatalan",
+          "target": "Heading Order Tidak Aktif",
           "value": "visible"
         },
         {
           "action": "expect",
-          "target": "Baris Riwayat Pembatalan",
+          "target": "Baris Order Tidak Aktif",
           "value": "count=3"
         },
         {
@@ -10388,7 +10388,7 @@
         }
       ],
       "expected": [
-        "Riwayat Pembatalan menampilkan daftar lintas order yang pernah dibatalkan (AC-050.2)"
+        "Order Tidak Aktif menampilkan daftar lintas order yang pernah dibatalkan (AC-050.2)"
       ],
       "testData": {
         "jumlahDibatalkan": 3
@@ -10399,17 +10399,17 @@
           "name": "Daftar Order",
           "testid": "order-list-title"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
-        "Heading Riwayat Pembatalan": {
+        "Heading Order Tidak Aktif": {
           "role": "heading",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "riwayat-pembatalan-title"
         },
-        "Baris Riwayat Pembatalan": {
+        "Baris Order Tidak Aktif": {
           "role": "row",
           "name": "/ORD-/",
           "testid": "riwayat-pembatalan-row"
@@ -17473,7 +17473,7 @@
         },
         {
           "action": "expect",
-          "target": "Riwayat Pembatalan",
+          "target": "Order Tidak Aktif",
           "value": "visible"
         }
       ],
@@ -17493,16 +17493,16 @@
           "testid": "order-list-change-history",
           "scope": "toolbar"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         }
       }
     },
     {
       "id": "OMS015-NEG-082",
-      "title": "Riwayat Pembatalan tanpa data menampilkan empty state",
+      "title": "Order Tidak Aktif tanpa data menampilkan empty state",
       "category": "negative",
       "priority": "medium",
       "requirement": "REQ-050",
@@ -17533,11 +17533,11 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
-          "target": "Heading Riwayat Pembatalan",
+          "target": "Heading Order Tidak Aktif",
           "value": "visible"
         },
         {
@@ -17552,7 +17552,7 @@
         }
       ],
       "expected": [
-        "Riwayat Pembatalan dapat diakses meski tidak ada data dan menampilkan empty state (AC-050.4)"
+        "Order Tidak Aktif dapat diakses meski tidak ada data dan menampilkan empty state (AC-050.4)"
       ],
       "testData": {},
       "selectorHints": {
@@ -17561,14 +17561,14 @@
           "name": "Daftar Order",
           "testid": "order-list-title"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
-        "Heading Riwayat Pembatalan": {
+        "Heading Order Tidak Aktif": {
           "role": "heading",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "riwayat-pembatalan-title"
         },
         "Empty State Riwayat": {
@@ -23005,7 +23005,7 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
@@ -23041,9 +23041,9 @@
           "name": "/berhasil/i",
           "testid": "toast-success"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
         "Teks Alasan Riwayat": {
@@ -23174,7 +23174,7 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
@@ -23201,9 +23201,9 @@
           "testid": "dialog-batalkan-confirm",
           "scope": "role=dialog"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
         "Teks Alasan Riwayat": {
@@ -23215,7 +23215,7 @@
     },
     {
       "id": "OMS015-EDG-061",
-      "title": "Order yang baru dibatalkan langsung muncul di Riwayat Pembatalan",
+      "title": "Order yang baru dibatalkan langsung muncul di Order Tidak Aktif",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-050",
@@ -23247,7 +23247,7 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
@@ -23273,9 +23273,9 @@
           "name": "helper: buka menu aksi > Batalkan Order > isi alasan > konfirmasi",
           "testid": "-"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
         "Baris Teratas Riwayat": {
@@ -23293,7 +23293,7 @@
     },
     {
       "id": "OMS015-EDG-062",
-      "title": "Isi Riwayat Perubahan berbeda dengan isi Riwayat Pembatalan",
+      "title": "Isi Riwayat Perubahan berbeda dengan isi Order Tidak Aktif",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-051",
@@ -23347,7 +23347,7 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
@@ -23361,7 +23361,7 @@
         }
       ],
       "expected": [
-        "Isi Riwayat Perubahan berbeda dari Riwayat Pembatalan (AC-051.3)"
+        "Isi Riwayat Perubahan berbeda dari Order Tidak Aktif (AC-051.3)"
       ],
       "testData": {},
       "selectorHints": {
@@ -23396,9 +23396,9 @@
           "name": "/close|tutup|kembali/i",
           "testid": "riwayat-perubahan-close"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
         "Teks ID Order Diedit": {
@@ -26444,7 +26444,7 @@
         },
         {
           "action": "expect",
-          "target": "Entri Riwayat Pembatalan ORD-LTL-0001",
+          "target": "Entri Order Tidak Aktif ORD-LTL-0001",
           "value": "count=1"
         },
         {
@@ -26472,7 +26472,7 @@
           "testid": "dialog-batalkan-confirm",
           "scope": "role=dialog"
         },
-        "Entri Riwayat Pembatalan ORD-LTL-0001": {
+        "Entri Order Tidak Aktif ORD-LTL-0001": {
           "role": "row",
           "name": "/ORD-LTL-0001/",
           "testid": "riwayat-pembatalan-row"
@@ -26487,7 +26487,7 @@
     },
     {
       "id": "OMS015-STR-024",
-      "title": "Riwayat Pembatalan dengan 1.000 entri",
+      "title": "Order Tidak Aktif dengan 1.000 entri",
       "category": "stress",
       "priority": "low",
       "requirement": "REQ-050",
@@ -26517,7 +26517,7 @@
         },
         {
           "action": "click",
-          "target": "Riwayat Pembatalan"
+          "target": "Order Tidak Aktif"
         },
         {
           "action": "expect",
@@ -26548,9 +26548,9 @@
           "name": "Daftar Order",
           "testid": "order-list-title"
         },
-        "Riwayat Pembatalan": {
+        "Order Tidak Aktif": {
           "role": "button",
-          "name": "Riwayat Pembatalan",
+          "name": "Order Tidak Aktif",
           "testid": "order-list-cancel-history"
         },
         "Durasi Render Riwayat": {

@@ -42,7 +42,7 @@
       "Modal Batalkan Order": "@screen-modal-batalkan-order (UI-18)",
       "Edit Order": "@screen-edit-order (UI-19)",
       "Batch Order": "@screen-batch-order (tanpa desain, ASM-023/ASM-043)",
-      "Riwayat Pembatalan": "@screen-riwayat-pembatalan (tanpa desain, ASM-043)",
+      "Order Tidak Aktif": "@screen-riwayat-pembatalan (tanpa desain, ASM-043)",
       "Riwayat Perubahan": "@screen-riwayat-perubahan (tanpa desain, ASM-043)",
       "Public Tracking": "@screen-public-tracking (di luar OMS, REQ-072)"
     }
@@ -2407,7 +2407,7 @@
       ],
       "expected": [
         "Pembatalan yang berhasil mengubah status menjadi Dibatalkan (AC-066.3)",
-        "Alasan pembatalan tersimpan & dapat dilihat pada Riwayat Pembatalan/Detail Order (AC-068.4)"
+        "Alasan pembatalan tersimpan & dapat dilihat pada Order Tidak Aktif/Detail Order (AC-068.4)"
       ],
       "testData": { "alasan": "Permintaan customer dibatalkan" },
       "selectorHints": {
@@ -2551,28 +2551,28 @@
     },
     {
       "id": "OMS012-POS-093",
-      "title": "Riwayat Pembatalan pada toolbar menampilkan seluruh order yang dibatalkan",
+      "title": "Order Tidak Aktif pada toolbar menampilkan seluruh order yang dibatalkan",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-071",
-      "screen": "Riwayat Pembatalan",
+      "screen": "Order Tidak Aktif",
       "preconditions": ["Terdapat 3 order berstatus Dibatalkan"],
       "steps": [
         { "action": "click", "target": "btn-riwayat-pembatalan", "value": "" },
-        { "action": "expect", "target": "page-title", "value": "Riwayat Pembatalan" },
+        { "action": "expect", "target": "page-title", "value": "Order Tidak Aktif" },
         { "action": "expect", "target": "table-riwayat-pembatalan", "value": "rowCount=3" },
         { "action": "expect", "target": "table-riwayat-pembatalan", "value": "Alasan Pembatalan" }
       ],
       "expected": [
-        "Tombol Riwayat Pembatalan berada pada toolbar Daftar Order (AC-071.1)",
+        "Tombol Order Tidak Aktif berada pada toolbar Daftar Order (AC-071.1)",
         "Menampilkan daftar seluruh order yang pernah dibatalkan (AC-071.2, AC-071.4)",
         "Layar tidak memiliki desain — selector tentatif (ASM-043)"
       ],
       "testData": { "jumlahOrderDibatalkan": 3 },
       "selectorHints": {
-        "btn-riwayat-pembatalan": { "role": "button", "name": "Riwayat Pembatalan", "testid": "btn-riwayat-pembatalan" },
-        "page-title": { "role": "heading", "name": "Riwayat Pembatalan", "testid": "page-title" },
-        "table-riwayat-pembatalan": { "role": "table", "name": "Riwayat Pembatalan", "testid": "table-riwayat-pembatalan" }
+        "btn-riwayat-pembatalan": { "role": "button", "name": "Order Tidak Aktif", "testid": "btn-riwayat-pembatalan" },
+        "page-title": { "role": "heading", "name": "Order Tidak Aktif", "testid": "page-title" },
+        "table-riwayat-pembatalan": { "role": "table", "name": "Order Tidak Aktif", "testid": "table-riwayat-pembatalan" }
       }
     },
     {
@@ -6740,23 +6740,23 @@
     },
     {
       "id": "OMS012-STR-025",
-      "title": "Riwayat Pembatalan berisi lima ribu order",
+      "title": "Order Tidak Aktif berisi lima ribu order",
       "category": "stress",
       "priority": "medium",
       "requirement": "REQ-071",
-      "screen": "Riwayat Pembatalan",
+      "screen": "Order Tidak Aktif",
       "preconditions": ["Terdapat 5.000 order berstatus Dibatalkan"],
       "steps": [
         { "action": "click", "target": "btn-riwayat-pembatalan", "value": "" },
-        { "action": "expect", "target": "page-title", "value": "Riwayat Pembatalan" },
+        { "action": "expect", "target": "page-title", "value": "Order Tidak Aktif" },
         { "action": "expect", "target": "table-riwayat-pembatalan", "value": "paginasi tersedia" },
         { "action": "expect", "target": "page-body", "value": "render < 5 detik" }
       ],
       "expected": ["Daftar seluruh order yang dibatalkan tetap dapat dimuat dengan paginasi (AC-071.2)"],
       "testData": { "jumlahOrderDibatalkan": 5000 },
       "selectorHints": {
-        "btn-riwayat-pembatalan": { "role": "button", "name": "Riwayat Pembatalan", "testid": "btn-riwayat-pembatalan" },
-        "table-riwayat-pembatalan": { "role": "table", "name": "Riwayat Pembatalan", "testid": "table-riwayat-pembatalan" }
+        "btn-riwayat-pembatalan": { "role": "button", "name": "Order Tidak Aktif", "testid": "btn-riwayat-pembatalan" },
+        "table-riwayat-pembatalan": { "role": "table", "name": "Order Tidak Aktif", "testid": "table-riwayat-pembatalan" }
       }
     },
     {
@@ -6986,7 +6986,7 @@
       "ASM-013 — pemisahan hak Batalkan Order antara Staff Operasional & Admin Shipper bersifat inferensi (NEG-073).",
       "ASM-016 — aksi untuk status Proses Pengiriman/Selesai/Dibatalkan bersifat inferensi (NEG-065, NEG-070, NEG-071).",
       "ASM-023 — mekanisme Batch Order tidak dirinci spec; POS-005, NEG-003, STR-017 memakai selector tentatif.",
-      "ASM-043 — layar tanpa desain (Riwayat Pembatalan/Perubahan, Batch Order, modal Pilih Jenis Armada, loading & toast) memakai selector generik."
+      "ASM-043 — layar tanpa desain (Order Tidak Aktif/Perubahan, Batch Order, modal Pilih Jenis Armada, loading & toast) memakai selector generik."
     ]
   }
 }

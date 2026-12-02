@@ -1262,7 +1262,7 @@
     },
     {
       "id": "OMS013-POS-027",
-      "title": "Riwayat Pembatalan menampilkan seluruh order yang pernah dibatalkan",
+      "title": "Order Tidak Aktif menampilkan seluruh order yang pernah dibatalkan",
       "category": "positive",
       "tags": [
         "@positive",
@@ -1279,8 +1279,8 @@
       "steps": [
         {
           "action": "click",
-          "target": "Button Riwayat Pembatalan",
-          "selectorHint": "role=button name=\"Riwayat Pembatalan\""
+          "target": "Button Order Tidak Aktif",
+          "selectorHint": "role=button name=\"Order Tidak Aktif\""
         },
         {
           "action": "expect",
@@ -1290,7 +1290,7 @@
         }
       ],
       "expectedResults": [
-        "Riwayat pembatalan global tampil"
+        "Order tidak aktif global tampil"
       ]
     },
     {

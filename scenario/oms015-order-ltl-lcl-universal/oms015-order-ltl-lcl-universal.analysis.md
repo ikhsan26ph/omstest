@@ -419,17 +419,17 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
   - AC-045.2: Aksi `Batalkan Order` **tidak** tersedia pada status `Proses Pengiriman`, `Selesai`, dan `Dibatalkan`.
   - AC-045.3: Setelah pembatalan dikonfirmasi, status order berubah menjadi `Dibatalkan`.
   - AC-045.4: Order berstatus `Dibatalkan` tidak lagi dapat diedit maupun dibatalkan ulang.
-  - AC-045.5: Order yang dibatalkan tercatat pada `Riwayat Pembatalan` (REQ-050).
+  - AC-045.5: Order yang dibatalkan tercatat pada `Order Tidak Aktif` (REQ-050).
   - AC-045.6: Percobaan pembatalan via akses langsung pada order `Proses Pengiriman` ditolak sistem.
 - **REQ-046**
   - AC-046.1: Aksi `Batalkan Order` tersedia bagi akun shipper (admin shipper / staff operasional shipper).
   - AC-046.2: Akun vendor **tidak** memiliki aksi `Batalkan Order` pada order LTL/LCL.
-  - AC-046.3: Riwayat pembatalan mencatat pembatalan sebagai tindakan pihak shipper.
+  - AC-046.3: Order tidak aktif mencatat pembatalan sebagai tindakan pihak shipper.
 - **REQ-047**
   - AC-047.1: Pop up pembatalan menampilkan field `Alasan Pembatalan` bertanda wajib.
   - AC-047.2: Menekan tombol konfirmasi dengan `Alasan Pembatalan` kosong menampilkan pesan validasi dan **tidak** membatalkan order.
   - AC-047.3: Input hanya berisi spasi diperlakukan sebagai kosong (lihat ASM-016).
-  - AC-047.4: Setelah diisi dan dikonfirmasi, alasan tersimpan dan dapat dilihat pada `Riwayat Pembatalan`.
+  - AC-047.4: Setelah diisi dan dikonfirmasi, alasan tersimpan dan dapat dilihat pada `Order Tidak Aktif`.
 
 ---
 
@@ -439,8 +439,8 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 |---|---|---|---|
 | **REQ-048** | **Aksi per baris menyesuaikan status order** sesuai matriks di bawah. | L76–L78 | high |
 | **REQ-049** | Aksi **`Edit` tidak tersedia** pada order berstatus **`Ditugaskan`**. | L78 | high |
-| **REQ-050** | Tombol **`Riwayat Pembatalan`** pada toolbar `Daftar Order` menampilkan **daftar seluruh order yang pernah dibatalkan**. | L79 | medium |
-| **REQ-051** | Aksi per-baris **`Riwayat Perubahan`** menampilkan **histori perubahan order tertentu** — terpisah dan berbeda dari `Riwayat Pembatalan`. | L79 | medium |
+| **REQ-050** | Tombol **`Order Tidak Aktif`** pada toolbar `Daftar Order` menampilkan **daftar seluruh order yang pernah dibatalkan**. | L79 | medium |
+| **REQ-051** | Aksi per-baris **`Riwayat Perubahan`** menampilkan **histori perubahan order tertentu** — terpisah dan berbeda dari `Order Tidak Aktif`. | L79 | medium |
 
 **Matriks Status → Aksi Baris**
 
@@ -465,14 +465,14 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
   - AC-049.2: `Detail Order` untuk order `Ditugaskan` **tidak** menampilkan tombol `Edit Order`.
   - AC-049.3: Baris `Ditugaskan` tetap memuat `Detail`, `Batalkan Order`, dan `Riwayat Perubahan`.
 - **REQ-050**
-  - AC-050.1: Toolbar `Daftar Order` menampilkan tombol `Riwayat Pembatalan` di samping `Buat Order`, `Batch Order`, dan `Filter`.
-  - AC-050.2: Klik `Riwayat Pembatalan` menampilkan daftar **seluruh** order yang pernah dibatalkan (lintas order, bukan per baris).
+  - AC-050.1: Toolbar `Daftar Order` menampilkan tombol `Order Tidak Aktif` di samping `Buat Order`, `Batch Order`, dan `Filter`.
+  - AC-050.2: Klik `Order Tidak Aktif` menampilkan daftar **seluruh** order yang pernah dibatalkan (lintas order, bukan per baris).
   - AC-050.3: Order yang baru saja dibatalkan muncul pada daftar tersebut beserta alasan pembatalannya.
-  - AC-050.4: Tombol `Riwayat Pembatalan` tetap dapat diakses meskipun tidak ada order yang dibatalkan (menampilkan empty state).
+  - AC-050.4: Tombol `Order Tidak Aktif` tetap dapat diakses meskipun tidak ada order yang dibatalkan (menampilkan empty state).
 - **REQ-051**
   - AC-051.1: Aksi `Riwayat Perubahan` hanya tersedia pada menu aksi **per baris**, bukan pada toolbar.
   - AC-051.2: `Riwayat Perubahan` menampilkan histori perubahan **order yang dipilih saja**.
-  - AC-051.3: Isi `Riwayat Perubahan` berbeda dari isi `Riwayat Pembatalan` (histori perubahan vs daftar order dibatalkan).
+  - AC-051.3: Isi `Riwayat Perubahan` berbeda dari isi `Order Tidak Aktif` (histori perubahan vs daftar order dibatalkan).
   - AC-051.4: Perubahan hasil `Edit Order` muncul sebagai entri baru pada `Riwayat Perubahan`.
 
 ---
@@ -718,7 +718,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 
 | Role | Konteks | Hak Akses pada Modul OMS-015 |
 |---|---|---|
-| **Staff Operasional (Shipper)** | Pengguna utama modul; badge peran pada header aplikasi | Akses `Daftar Order`; `Buat Order` (wizard 4 step LTL/LCL) & `Batch Order`; `Simpan ke Draf`; `Lanjutkan Pengisian`; `Edit Order` (draft s.d. `Menunggu Penugasan`); `Batalkan Order` (draft s.d. `Ditugaskan`); `Detail Order`; `Lihat No. Resi`; `Riwayat Perubahan`; `Riwayat Pembatalan`; `Filter`. |
+| **Staff Operasional (Shipper)** | Pengguna utama modul; badge peran pada header aplikasi | Akses `Daftar Order`; `Buat Order` (wizard 4 step LTL/LCL) & `Batch Order`; `Simpan ke Draf`; `Lanjutkan Pengisian`; `Edit Order` (draft s.d. `Menunggu Penugasan`); `Batalkan Order` (draft s.d. `Ditugaskan`); `Detail Order`; `Lihat No. Resi`; `Riwayat Perubahan`; `Order Tidak Aktif`; `Filter`. |
 | **Admin Shipper** | Aktor pembatalan yang disebut eksplisit pada spec (L56, L71) | Seluruh hak Staff Operasional + **kewenangan membatalkan order** (`Batalkan Order` + mengisi `Alasan Pembatalan`). |
 | **Vendor / Transporter** | Pihak eksternal | **Melakukan penugasan** (memicu status `Ditugaskan`) dan memperbarui status penugasan armada (`Dalam Perjalanan` → `Proses Pengiriman`; `Selesai` → `Selesai`). **Tidak** memiliki hak membatalkan order (L71) dan **tidak** memiliki akses ke wizard pembuatan/pengeditan order OMS. |
 | **Pengirim / Penerima (public)** | Pihak yang melacak kiriman | Hanya akses **public tracking** menggunakan `No. Resi` untuk melihat progress pengiriman (L82). Tidak memiliki akses ke OMS. |
@@ -737,7 +737,7 @@ Modul ini bersifat **turunan** dari spesifikasi Order LTL & LCL di TMS. Seluruh 
 | `Batalkan Order` (`Proses Pengiriman` ke atas) | ✘ | ✘ | ✘ | ✘ | ✘ |
 | Melakukan penugasan vendor | ✘ | ✘ | ✔ | ✘ | ✘ |
 | Lihat `Detail Order` & `Lihat No. Resi` | ✔ | ✔ | ✘ | ✘ | ✘ |
-| `Riwayat Perubahan` / `Riwayat Pembatalan` | ✔ | ✔ | ✘ | ✘ | ✘ |
+| `Riwayat Perubahan` / `Order Tidak Aktif` | ✔ | ✔ | ✘ | ✘ | ✘ |
 | Public tracking via `No. Resi` | ✔ | ✔ | — | ✔ | ✔ |
 
 ---
@@ -821,8 +821,8 @@ Perbedaan terhadap F1:
 | **ALT-07** | Hapus barang | User klik ikon hapus pada baris barang → baris hilang; label `Sudah Ditambahkan` pada modal ikut hilang (REQ-026). |
 | **ALT-08** | Edit Order | Dari `Daftar Order`/`Detail Order` (status draft s.d. `Menunggu Penugasan`), aksi `Edit`/`Edit Order` → ubah data (kecuali `Jenis Pengiriman` & `Tipe Pengiriman` yang terkunci) → `Simpan` → pop up konfirmasi → tersimpan (REQ-040, REQ-042, REQ-044). |
 | **ALT-09** | Batal Edit Order | Pada `Edit Order`, user klik `Batal` → pop up konfirmasi → perubahan dibuang, kembali ke halaman sebelumnya. |
-| **ALT-10** | Batalkan Order | Aksi `Batalkan Order` (status draft s.d. `Ditugaskan`) → pop up berisi `Alasan Pembatalan` (wajib) → konfirmasi → status menjadi `Dibatalkan` dan tercatat pada `Riwayat Pembatalan` (REQ-045, REQ-047). |
-| **ALT-11** | Riwayat Pembatalan | Toolbar `Daftar Order` → `Riwayat Pembatalan` → daftar seluruh order yang pernah dibatalkan (REQ-050). |
+| **ALT-10** | Batalkan Order | Aksi `Batalkan Order` (status draft s.d. `Ditugaskan`) → pop up berisi `Alasan Pembatalan` (wajib) → konfirmasi → status menjadi `Dibatalkan` dan tercatat pada `Order Tidak Aktif` (REQ-045, REQ-047). |
+| **ALT-11** | Order Tidak Aktif | Toolbar `Daftar Order` → `Order Tidak Aktif` → daftar seluruh order yang pernah dibatalkan (REQ-050). |
 | **ALT-12** | Riwayat Perubahan | Menu `...` per baris → `Riwayat Perubahan` → histori perubahan order tersebut saja (REQ-051). |
 | **ALT-13** | Lihat No. Resi | Menu `...` → `Lihat No. Resi` (sejak `Menunggu Penugasan`) → pop up `Data No. Resi` → salin resi via ikon copy (REQ-055 s.d. REQ-057). |
 | **ALT-14** | Public tracking | Pengirim/penerima memasukkan `No. Resi` pada halaman public tracking → progress pengiriman barang ditampilkan (REQ-052). |
@@ -879,7 +879,7 @@ Perbedaan terhadap F1:
 | **UI-104** | `104.png` | Pop up `Data No. Resi` — badge **LTL** | Dialog | **Bersih** |
 | **UI-105** | `105.png` | Pop up `Data No. Resi` — badge **LCL** | Dialog | **Bersih** (data dummy identik dengan UI-104 — ASM-030) |
 
-**Tidak ada aset desain** untuk: modal `Pilih Barang`, pop up konfirmasi (`Batal`/`Simpan ke Draf`/`Simpan`), pop up `Batalkan Order`, `Riwayat Pembatalan`, `Riwayat Perubahan`, `Edit Order`, `Batch Order`, dan public tracking → diturunkan pada bagian **Layar Turunan (UI-D01…UI-D08)**, ditandai **ASM-032**.
+**Tidak ada aset desain** untuk: modal `Pilih Barang`, pop up konfirmasi (`Batal`/`Simpan ke Draf`/`Simpan`), pop up `Batalkan Order`, `Order Tidak Aktif`, `Riwayat Perubahan`, `Edit Order`, `Batch Order`, dan public tracking → diturunkan pada bagian **Layar Turunan (UI-D01…UI-D08)**, ditandai **ASM-032**.
 
 ---
 
@@ -913,7 +913,7 @@ Perbedaan terhadap F1:
 | Judul halaman | `Daftar Order` | Heading (h1) | `getByRole('heading', { name: 'Daftar Order', level: 1 })` | `order-list-title` |
 | Tombol buat order | `+ Buat Order` | Button primer (biru solid) | `getByRole('button', { name: 'Buat Order' })` | `order-list-create` |
 | Tombol batch | `Batch Order` (ikon unduh) | Button sekunder (outline) | `getByRole('button', { name: 'Batch Order' })` | `order-list-batch` |
-| Tombol riwayat batal | `Riwayat Pembatalan` (ikon jam-mundur) | Button sekunder | `getByRole('button', { name: 'Riwayat Pembatalan' })` | `order-list-cancel-history` |
+| Tombol riwayat batal | `Order Tidak Aktif` (ikon jam-mundur) | Button sekunder | `getByRole('button', { name: 'Order Tidak Aktif' })` | `order-list-cancel-history` |
 | Tombol filter | `Filter` (ikon slider) | Button *toggle* — **collapsed** | `getByRole('button', { name: 'Filter' })` | `order-list-filter-toggle` |
 | Ukuran halaman | `Tampilkan` `20` `data` | Dropdown | `getByLabel(/Tampilkan/)` **atau** `getByRole('combobox').first()` | `order-list-page-size` |
 | Header kolom 1 | `ID Order` / sub `Vendor` | Column header | `getByRole('columnheader', { name: /ID Order/ })` | `col-id-order` |
@@ -1337,7 +1337,7 @@ Kontainer menu: `getByRole('menu')` → `row-actions-menu`.
 | **UI-D02** | Pop up konfirmasi `Batal` (wizard/Edit) | Dialog konfirmasi + aksi ya/tidak | `getByRole('dialog')` → `getByRole('button', { name: /Ya|Batalkan|Keluar/i })` | AC-012.3, REQ-044 |
 | **UI-D03** | Pop up konfirmasi `Simpan ke Draf` / `Simpan` | Dialog konfirmasi + notifikasi sukses (toast) | `getByRole('dialog')`; `getByRole('status')` | ASM-014, AC-044.5/044.6 |
 | **UI-D04** | Pop up `Batalkan Order` | Field **`Alasan Pembatalan`** (wajib, textarea) + button konfirmasi + pesan validasi | `getByRole('dialog')`; `getByLabel(/Alasan Pembatalan/)`; `getByText(/harus diisi/)` | REQ-047, V6 |
-| **UI-D05** | `Riwayat Pembatalan` (toolbar) | Daftar seluruh order dibatalkan + alasan + empty state | `getByRole('dialog') \| getByRole('heading', { name: 'Riwayat Pembatalan' })` | REQ-050 |
+| **UI-D05** | `Order Tidak Aktif` (toolbar) | Daftar seluruh order dibatalkan + alasan + empty state | `getByRole('dialog') \| getByRole('heading', { name: 'Order Tidak Aktif' })` | REQ-050 |
 | **UI-D06** | `Riwayat Perubahan` (per baris) | Histori perubahan order terpilih | `getByRole('heading', { name: 'Riwayat Perubahan' })` | REQ-051 |
 | **UI-D07** | `Edit Order` | Struktur = wizard, dengan `Jenis Pengiriman` & `Tipe Pengiriman` **locked**; button `Batal` & `Simpan` | `getByRole('heading', { name: /Edit Order/ })`; assertion `toBeDisabled()` pada kartu jenis order | REQ-042, REQ-044 |
 | **UI-D08** | `Batch Order` & public tracking | Unggah batch; input `No. Resi` pada halaman tracking publik | `getByRole('button', { name: 'Batch Order' })` | REQ-003, REQ-052 |
@@ -1348,7 +1348,7 @@ Kontainer menu: `getByRole('menu')` → `row-actions-menu`.
 
 | Teks persis | Jenis | Layar |
 |---|---|---|
-| `Buat Order` / `Batch Order` / `Riwayat Pembatalan` / `Filter` | Label button toolbar | UI-096, UI-103 |
+| `Buat Order` / `Batch Order` / `Order Tidak Aktif` / `Filter` | Label button toolbar | UI-096, UI-103 |
 | `Tampilkan` … `data` | Label kontrol page size | UI-096, UI-103 |
 | `Warehouse Asal` / `Warehouse Tujuan` | Sub-label kolom tabel | UI-096, UI-103 |
 | `Isi Data Dasar` / `Terkirim` | Badge status *(vs spec `Isi Data Pengiriman` / `Selesai`)* | UI-096, UI-103 |
@@ -1464,7 +1464,7 @@ Kontainer menu: `getByRole('menu')` → `row-actions-menu`.
 | **ASM-029** | Aksi `Order Kembali` | Desain `103.png` menampilkan item menu **`Order Kembali`** pada status `Ditugaskan`, yang **sama sekali tidak disebut** pada spec. | **Tidak dijadikan requirement** karena di luar cakupan spec modul ini. Dicatat sebagai temuan agar design-analyzer tidak menjadikannya assertion wajib, dan agar tidak dianggap sebagai *bug* saat elemen tersebut muncul. | Rendah–Sedang. |
 | **ASM-030** | Nilai `No. Resi` berulang pada desain | Pada `104.png`/`105.png`, beberapa barang berbeda berbagi No. Resi yang sama (mis. `LKL2567828992` pada baris 2, 4, dan 6). Spec L83 menyatakan resi **melekat pada barang**. | Diperlakukan sebagai **data dummy desain**, bukan rule. Diasumsikan **satu No. Resi per barang** (unik per baris). Assertion tidak menguji keunikan secara ketat sampai dikonfirmasi. | **Sedang.** Bila resi memang dapat dibagi antar barang, AC-053.3 perlu direvisi. |
 | **ASM-031** | Selector `data-testid` | Aset desain berupa PNG statis — tidak ada informasi DOM, atribut, maupun accessible name yang sesungguhnya. | Seluruh nilai `data-testid` pada UI Inventory adalah **usulan hipotesis** dengan konvensi `<konteks>-<elemen>[-<varian>]` (kebab-case). Selector primer skenario tetap `getByRole`/`getByLabel`/`getByText`; `data-testid` hanya *fallback* opsional. | **Sedang.** Bila FE memakai konvensi berbeda, seluruh fallback tidak resolve — skenario harus tetap lulus lewat selector ARIA. |
-| **ASM-032** | Layar tanpa aset desain | Delapan layar/komponen yang disyaratkan spec **tidak memiliki PNG**: modal `Pilih Barang` (REQ-013…018), pop up konfirmasi `Batal`/`Simpan ke Draf`/`Simpan`, pop up `Batalkan Order` + `Alasan Pembatalan`, `Riwayat Pembatalan`, `Riwayat Perubahan`, `Edit Order`, `Batch Order`, dan public tracking. | Inventaris diturunkan dari spec pada bagian **UI-D01…UI-D08** dengan selector berbasis `role=dialog` + accessible name dari teks spec; seluruhnya ditandai hipotesis. | **Tinggi** khusus modal `Pilih Barang` — pembeda inti modul (REQ-004) justru tidak tergambar. Wajib meminta aset/klarifikasi ke desainer sebelum skenario R3 difinalkan. |
+| **ASM-032** | Layar tanpa aset desain | Delapan layar/komponen yang disyaratkan spec **tidak memiliki PNG**: modal `Pilih Barang` (REQ-013…018), pop up konfirmasi `Batal`/`Simpan ke Draf`/`Simpan`, pop up `Batalkan Order` + `Alasan Pembatalan`, `Order Tidak Aktif`, `Riwayat Perubahan`, `Edit Order`, `Batch Order`, dan public tracking. | Inventaris diturunkan dari spec pada bagian **UI-D01…UI-D08** dengan selector berbasis `role=dialog` + accessible name dari teks spec; seluruhnya ditandai hipotesis. | **Tinggi** khusus modal `Pilih Barang` — pembeda inti modul (REQ-004) justru tidak tergambar. Wajib meminta aset/klarifikasi ke desainer sebelum skenario R3 difinalkan. |
 | **ASM-033** | Menu sidebar `Simulasi Muatan` | Item sidebar `Simulasi Muatan` hanya muncul pada `098.png`, `099.png`, `100.png`, `101.png` (aset carry-over FTL) dan **tidak** muncul pada `096.png`, `097.png`, `102.png`, `103.png`. | Diperlakukan sebagai **fitur FTL-only**; tidak dijadikan assertion (positif maupun negatif) pada skenario LTL/LCL. Menguatkan ASM-007 bahwa 098–101 adalah build FTL. | Rendah–Sedang. |
 | **ASM-034** | Action menu pada `103.png` | Menu aksi ter-*anchor* pada baris **FTL berstatus `Ditugaskan`**, namun memuat item `Lihat No. Resi` — bertentangan dengan REQ-054 (No. Resi eksklusif LTL/LCL). Menu juga memuat `Order Kembali` (ASM-029). | Diperlakukan sebagai **ketidaktepatan mock** (menu digambar generik). Isi menu dipakai sebagai referensi **label**, bukan referensi **matriks per jenis order**; matriks tetap mengikuti REQ-048/REQ-049/REQ-054. | **Sedang–Tinggi.** Bila diambil mentah, skenario akan salah mengharapkan `Lihat No. Resi` pada order FTL. |
 | **ASM-035** | No. Resi pada `Detail Order` | `101.png` (Detail Order, status `Menunggu Penugasan`) **tidak menampilkan** section/field No. Resi, padahal REQ-058/AC-058.1 mensyaratkannya untuk LTL/LCL sejak status tersebut. | Dianggap **gap desain** (aset carry-over FTL yang memang tidak punya No. Resi). Requirement tetap berlaku; skenario REQ-058 ditulis berbasis spec dengan selector generik `getByText(/No\. Resi/)` pada scope halaman dan diberi tag risiko. | **Sedang–Tinggi.** Lokasi/label elemen belum diketahui → skenario berpotensi rapuh sampai desain/implementasi dikonfirmasi. |

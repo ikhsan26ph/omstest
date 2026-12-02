@@ -9,20 +9,24 @@
 | REQ-003 | Monitoring | Daftar Armada Berjalan dapat difilter berdasarkan status. | Filter tersedia untuk Semua Tahapan, Selesai Muat, Selesai Bongkar, Melewati SLA, dan Belum Ada Pencatatan; Belum Ada Pencatatan hanya menampilkan order yang sudah ditugaskan dan belum Selesai Muat pada H-1 tanggal pemuatan. |
 | REQ-004 | Monitoring | Daftar Armada Berjalan dapat dicari dan dimuat ulang. | Search dapat mencari berdasarkan nopol, sopir, ID order, vendor, dan kota; tombol muat ulang memperbarui daftar dan informasi pembaruan terakhir. |
 | REQ-005 | Monitoring | Aksi Detail pada card membuka detail penugasan untuk ID order dan nopol terkait. | Klik Detail pada card membawa user ke halaman detail penugasan dengan konteks ID order dan nopol yang sama. |
-| REQ-006 | Distribusi & Muatan | Sistem menampilkan Dashboard Distribusi & Muatan dengan filter periode dan export PDF. | Dashboard memiliki filter Harian, Mingguan, Bulanan, Tahunan, Pilih Tanggal; default periode adalah Bulanan; data berdasarkan Tanggal Permintaan Muat; order batal tidak dihitung; Export menghasilkan PDF dashboard. |
+| REQ-006 | Distribusi & Muatan | Sistem menampilkan Dashboard Distribusi & Muatan dengan filter periode dan export PDF. **(Direvisi 2026-11-20.)** | Filter waktu "Periode Permintaan Muat" desainnya identik dengan Dashboard Operasional: chip Harian, Mingguan, Bulanan, Pilih Tanggal (tanpa Tahunan); default periode Mingguan; rentang tiap chip mengikuti tabel "Aturan Validasi & Perhitungan"; data berdasarkan Tanggal Permintaan Muat; order batal tidak dihitung; Export menghasilkan PDF dashboard sesuai periode terpilih. |
 | REQ-007 | Jangkauan Distribusi | Sistem menampilkan Jangkauan Distribusi dengan 3 score card dan peta choropleth. | Score card menghitung Kota Terjangkau, Jumlah Pengirim Aktif, dan Jumlah Penerima Aktif; peta menampilkan gradasi provinsi/kota, label jumlah pengiriman, zoom detail kota, dan filter Kota Asal/Kota Tujuan dengan default Kota Tujuan. |
 | REQ-008 | Utilitas Armada | Sistem menampilkan Utilitas Armada. | Score card menghitung rata-rata barang per pengiriman, pengiriman < 50% kapasitas, dan kelebihan muatan; Profil Barang Terkirim menampilkan 3-10 bar sampai 80% volume dan sisanya Lainnya; Tingkat Keterisian Armada menghitung ruang dan berat, menentukan bar pembatas, warna, keterangan, dan total armada/kontainer. |
+| REQ-009 | Dashboard Operasional | Dashboard Operasional memakai filter periode baru. **(Baru 2026-11-20.)** | Chip Harian, Mingguan, Bulanan, Pilih Tanggal (tanpa Tahunan) + dropdown Tipe Order + Export; default Mingguan; Tren Volume Order: Harian = 7 titik Senin–Minggu pekan berjalan, Mingguan = titik per pekan ISO dalam bulan berjalan ("Minggu 1…N"), Bulanan = 12 titik Jan–Des tahun berjalan; Total Order = jumlah titik tren dan tidak menghitung order Dibatalkan; "vs periode lalu" membandingkan periode sebanding sebelumnya; seluruh section (Volume, Produktivitas Vendor, Performa Pengiriman, Daftar Keterlambatan) ikut periode terpilih; Export PDF mengikuti periode terpilih. |
+| REQ-010 | Pilih Tanggal (kedua dashboard) | Filter waktu custom tetap tersedia dengan aturan sama. **(Baru 2026-11-20.)** | Rentang bebas lewat kalender range 2 bulan; klik tanggal terbalik otomatis diurutkan (rentang terbalik tidak pernah terkirim); data = rentang terpilih; pembanding = rentang dengan panjang sama tepat sebelum tanggal awal; granularitas Tren Volume Order: 1–8 hari per hari, 9–31 hari per pekan ISO, 32–365 hari per bulan, ≥366 hari per bulan berlabel tahun. |
 
 ### Aturan Validasi & Perhitungan
 
 | Topik | Aturan |
 |---|---|
-| Order valid | Semua perhitungan Dashboard Distribusi & Muatan hanya memakai order selain yang dibatalkan. |
-| Periode default | Dashboard Distribusi & Muatan default terfilter Bulanan, dari tanggal 1 bulan berjalan sampai tanggal berjalan. |
-| Harian | Menggunakan tanggal berjalan berdasarkan Tanggal Permintaan Muat. |
-| Mingguan | Menggunakan ISO week berjalan, Senin sampai Minggu. |
-| Tahunan | Menggunakan tahun berjalan. |
-| Custom tanggal | Range tanggal bebas melalui calendar; tanggal akhir tidak boleh sebelum tanggal awal. |
+| Order valid | Semua perhitungan Dashboard Distribusi & Muatan dan Dashboard Operasional hanya memakai order selain yang dibatalkan. |
+| Periode default | **(Revisi 2026-11-20)** Kedua dashboard default terfilter **Mingguan** = tanggal 1 sampai akhir bulan berjalan. Pilihan periode tidak dipersist: reload/pindah dashboard kembali ke Mingguan. |
+| Harian | **(Revisi 2026-11-20)** Hari dalam 1 pekan: pekan ISO berjalan Senin–Minggu (perilaku chip Mingguan lama). Perhitungan Harian lama (hanya tanggal berjalan) ditiadakan. Pembanding = pekan sebelumnya. |
+| Mingguan | **(Revisi 2026-11-20)** Pekan dalam 1 bulan: tanggal 1 s.d. akhir bulan berjalan, dikelompokkan per pekan ISO "Minggu 1…N" (perilaku chip Bulanan lama). Pekan yang memotong bulan lain hanya menghitung tanggal di dalam bulan. Pembanding = bulan lalu penuh. |
+| Bulanan | **(Revisi 2026-11-20)** Bulan dalam 1 tahun: 01 Jan s.d. 31 Des tahun berjalan, 12 titik Jan–Des (perilaku chip Tahunan lama). Pembanding = tahun lalu. |
+| Tahunan | **Ditiadakan 2026-11-20** — chip tidak ada di kedua dashboard. |
+| Rentang preset | Rentang berakhir di akhir periode (Minggu pekan berjalan / akhir bulan / 31 Des), **bukan** tanggal berjalan; order dengan Tanggal Permintaan Muat mendatang ikut dihitung (keputusan user 2026-11-20). |
+| Custom tanggal | Range tanggal bebas melalui kalender (flatpickr range, 2 bulan, tanpa batas min/max); klik terbalik otomatis diurutkan sehingga tanggal akhir tidak pernah sebelum tanggal awal; granularitas & pembanding lihat REQ-010. |
 | Melewati SLA | Selesai bongkar terakhir - selesai muat pertama > target master waktu perjalanan. Format kelebihan waktu memakai h, j, m. |
 | Belum Ada Pencatatan | Order sudah ditugaskan, belum berubah ke Selesai Muat, dan H-1 dari tanggal pemuatan. |
 | Keterisian ruang | SUM(volume_muatan_m3) / SUM(kapasitas_volume_m3) x 100. |
@@ -36,6 +40,7 @@
 | Aktor | Hak Akses |
 |---|---|
 | Admin / Staff Operasional | Mengakses Dashboard Monitoring, melihat score card dan daftar armada berjalan, filter, search, refresh, dan membuka Detail penugasan. |
+| Admin / Staff Operasional (Operasional) | Mengakses Dashboard Operasional, mengubah periode (Harian/Mingguan/Bulanan/Pilih Tanggal) dan Tipe Order, melihat Volume dan Aktivitas, Produktivitas Vendor, Performa Pengiriman, dan export PDF. |
 | Shipper / Staff Operasional | Mengakses Dashboard Distribusi & Muatan, mengubah periode, memilih Kota Asal/Kota Tujuan, zoom peta, melihat grafik, dan export PDF. |
 | User tanpa akses dashboard | Tidak dapat melihat halaman dashboard terkait dan diarahkan/ditolak oleh sistem. |
 
@@ -46,9 +51,12 @@
 3. User memfilter status, mencari data, memuat ulang daftar, atau membuka Detail card.
 4. User membuka Dashboard > Distribusi & Muatan.
 5. Sistem menampilkan filter periode, Jangkauan Distribusi, peta choropleth, Utilitas Armada, Profil Barang Terkirim, dan Tingkat Keterisian Armada.
-6. User memilih periode, memilih range custom, mengganti filter peta Kota Asal/Kota Tujuan, zoom peta sampai detail kota, melihat tooltip chart, atau export PDF.
+6. User memilih periode (Harian/Mingguan/Bulanan), memilih range custom, mengganti filter peta Kota Asal/Kota Tujuan, zoom peta sampai detail kota, melihat tooltip chart, atau export PDF.
+7. User membuka Dashboard > Operasional, memilih periode/Tipe Order, membaca Tren Volume Order sesuai granularitas periode, atau export PDF.
 
 ## UI Inventory
+
+> Catatan 2026-11-20: chip periode live di kedua dashboard = Harian, Mingguan, Bulanan, Pilih Tanggal (default Mingguan, state aktif hanya via class `bg-brand-500`). Selector live lihat `shared/selector-map-dashboard.md` (SCR-03 Operasional, SCR-04 Distribusi). Baris "Chip Tahunan" dan "default Bulanan" di tabel desain di bawah sudah **tidak berlaku**.
 
 ### Layar Monitoring
 
@@ -87,8 +95,8 @@ Sumber desain: `inputs/oms2324-dashboard/designs/129-admin-dahsboard-distribusi.
 | Judul Distribusi & Muatan | heading | `getByRole('heading', { name: 'Distribusi & Muatan' })` | `page-title-distribusi-muatan` |
 | Chip Harian | button/chip active pada desain | `getByRole('button', { name: 'Harian' })` | `period-harian` |
 | Chip Mingguan | button/chip | `getByRole('button', { name: 'Mingguan' })` | `period-mingguan` |
-| Chip Bulanan | button/chip default menurut spec | `getByRole('button', { name: 'Bulanan' })` | `period-bulanan` |
-| Chip Tahunan | button/chip | `getByRole('button', { name: 'Tahunan' })` | `period-tahunan` |
+| Chip Bulanan | button/chip (bulan dalam tahun; bukan default lagi sejak 2026-11) | `getByRole('button', { name: 'Bulanan' })` | `period-bulanan` |
+| ~~Chip Tahunan~~ | **dihapus 2026-11-20** | `getByRole('button', { name: 'Tahunan' })` | `period-tahunan` |
 | Pilih Tanggal | date range picker button | `getByRole('button', { name: /Pilih Tanggal/ })` | `period-custom-date` |
 | Export | button | `getByRole('button', { name: 'Export' })` | `button-export-dashboard` |
 | Score Kota Terjangkau | metric card | `getByText('Kota Terjangkau')` | `score-kota-terjangkau` |
@@ -127,7 +135,7 @@ Sumber desain: `inputs/oms2324-dashboard/designs/130-admin-dahsboard-distribusi.
 | Empty Monitoring | Menampilkan pesan daftar kosong ketika tidak ada order berjalan untuk filter/search. |
 | Loading refresh | Tombol refresh menampilkan state loading dan tidak menduplikasi card. |
 | Error export | Menampilkan pesan gagal export bila PDF gagal dibuat. |
-| Custom date invalid | Menampilkan validasi ketika tanggal akhir sebelum tanggal awal. |
+| Custom date terbalik | Kalender otomatis mengurutkan tanggal; state invalid tidak tercapai (terverifikasi 2026-09 & 2026-11-20). |
 | Unauthorized | User tanpa akses dashboard tidak melihat data dashboard dan diarahkan/ditolak. |
 
 ## Assumptions Log
@@ -136,3 +144,4 @@ Sumber desain: `inputs/oms2324-dashboard/designs/130-admin-dahsboard-distribusi.
 - Ekstra `peta-sebaran-order-indonesia.html` dibaca sebagai konteks peta: terdapat tombol Perbesar, Perkecil, Reset, Unduh PNG, peta provinsi/kota, label jumlah order, gradasi warna, dan legend. Karena dashboard spec meminta export PDF, scenario memakai tombol Export dashboard, sementara tombol unduh PNG diperlakukan sebagai kemampuan peta pendukung.
 - Nama aktor di desain memperlihatkan Admin dan Shipper dengan label Staff Operasional; hak akses diasumsikan mengikuti submenu yang tampil pada masing-masing desain.
 - Tidak ada spesifikasi API, route URL, atau pesan error final; scenario memakai ekspektasi UI berbasis teks yang umum dan selector hint sebagai usulan.
+- **2026-11-20 — Improvement filter periode (permintaan user):** Harian = hari dalam 1 pekan, Mingguan = pekan dalam 1 bulan, Bulanan = bulan dalam 1 tahun; Tahunan dan Harian lama ditiadakan; custom tetap. Distribusi & Muatan disamakan desain filter waktunya dengan Operasional. Verifikasi live (staging, Admin, read-only + Export atas izin user): perubahan sudah ter-deploy. Keputusan user atas 7 klarifikasi: default Mingguan diterima; rentang preset s.d. akhir periode diterima; tooltip pekan batas, label "Minggu N", kalender Sunday-first/Inggris, dan ambang custom 8 hari dicatat sebagai temuan minor (`shared/tickets/2026-11-20-dashboard-periode-improvement.md`); Tipe Order tidak ditambahkan ke Distribusi; ambang granularitas custom hasil pemetaan live dijadikan aturan resmi. Bukti: `artifacts/period-probe/`.

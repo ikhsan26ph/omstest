@@ -1,5 +1,5 @@
 Feature: Dashboard OMS2324
-  Dashboard Monitoring dan Distribusi & Muatan menampilkan status armada berjalan, jangkauan distribusi, profil barang, dan utilitas armada.
+  Dashboard Monitoring, Operasional, dan Distribusi & Muatan menampilkan status armada berjalan, jangkauan distribusi, profil barang, dan utilitas armada.
 
   @positive @priority-high @REQ-001 @screen-monitoring
   Scenario: OMS2324-DASHBOARD-POS-001 - Admin melihat score card Monitoring
@@ -81,23 +81,26 @@ Feature: Dashboard OMS2324
     And user tetap berada di halaman "Monitoring"
 
   @positive @priority-high @REQ-006 @screen-distribusi-muatan
-  Scenario: OMS2324-DASHBOARD-POS-006 - Shipper melihat Dashboard Distribusi & Muatan dengan default Bulanan
+  Scenario: OMS2324-DASHBOARD-POS-006 - Shipper melihat Dashboard Distribusi & Muatan dengan default Mingguan
     Given user berada di halaman "Distribusi & Muatan"
     When sistem memuat dashboard distribusi
     Then sistem menampilkan "Periode Permintaan Muat"
-    And sistem memilih tombol "Bulanan"
+    And sistem menampilkan chip periode "Harian", "Mingguan", "Bulanan", "Pilih Tanggal" secara berurutan
+    And sistem tidak menampilkan chip "Tahunan"
+    And sistem memilih tombol "Mingguan"
+    And sistem menampilkan "Data periode" dari tanggal 1 sampai akhir bulan berjalan
     And sistem menampilkan "Jangkauan Distribusi"
     And sistem menampilkan "Utilitas Armada"
     And sistem menampilkan tombol "Export"
 
   @negative @priority-high @REQ-006 @screen-distribusi-muatan
-  Scenario: OMS2324-DASHBOARD-NEG-006 - Custom tanggal menolak tanggal akhir sebelum tanggal awal
+  Scenario: OMS2324-DASHBOARD-NEG-006 - Custom tanggal yang dipilih terbalik dinormalisasi menjadi rentang valid
     Given user berada di halaman "Distribusi & Muatan"
     When user mengklik tombol "Pilih Tanggal"
-    And user mengisi field "Tanggal Mulai" dengan "2026-09-14"
-    And user mengisi field "Tanggal Akhir" dengan "2026-09-01"
-    Then sistem menampilkan "Tanggal akhir tidak boleh sebelum tanggal mulai"
-    And sistem tidak memperbarui data dashboard
+    And user mengklik tanggal "18" lalu tanggal "10" pada kalender bulan berjalan
+    Then tombol periode menampilkan rentang "10/MM/YYYY - 18/MM/YYYY"
+    And sistem menampilkan "Data periode" "10 – 18" bulan berjalan
+    And sistem tidak pernah mengirim rentang dengan tanggal akhir sebelum tanggal awal
 
   @positive @priority-high @REQ-007 @screen-distribusi-muatan
   Scenario: OMS2324-DASHBOARD-POS-007 - Shipper melihat Jangkauan Distribusi dan peta choropleth
@@ -145,10 +148,10 @@ Feature: Dashboard OMS2324
     And sistem menampilkan card dengan badge "Melewati SLA"
 
   @edge @priority-medium @REQ-006 @screen-distribusi-muatan
-  Scenario: OMS2324-DASHBOARD-EDG-002 - Mingguan memakai ISO week Senin sampai Minggu
+  Scenario: OMS2324-DASHBOARD-EDG-002 - Harian memakai pekan ISO berjalan Senin sampai Minggu
     Given user berada di halaman "Distribusi & Muatan"
-    When user mengklik tombol "Mingguan"
-    Then sistem memfilter data dari hari "Senin" sampai "Minggu" pada ISO week berjalan
+    When user mengklik tombol "Harian"
+    Then sistem memfilter data dari hari "Senin" sampai "Minggu" pada pekan ISO berjalan
     And sistem menghitung dashboard berdasarkan "Tanggal Permintaan Muat"
 
   @edge @priority-medium @REQ-007 @screen-distribusi-muatan
@@ -180,6 +183,7 @@ Feature: Dashboard OMS2324
     When sistem memuat dashboard dengan "10000" order valid
     And user mengklik tombol "Export"
     Then sistem menghasilkan file PDF dashboard
+    And isi PDF mengikuti periode yang sedang terpilih
     And sistem tetap menampilkan data dashboard setelah export selesai
 
   @stress @priority-medium @REQ-007 @screen-distribusi-muatan
@@ -196,3 +200,122 @@ Feature: Dashboard OMS2324
     When sistem memuat "50" jenis barang terkirim pada periode terpilih
     Then sistem menampilkan maksimal "10" batang pada chart "Profil Barang Terkirim"
     And sistem menggabungkan sisa jenis barang menjadi "Lainnya"
+
+  # --- Improvement filter Periode Permintaan Muat (2026-11-20) ---
+
+  @positive @priority-high @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-POS-009 - Admin melihat Dashboard Operasional dengan filter periode baru dan default Mingguan
+    Given user berada di halaman "Operasional"
+    Then sistem menampilkan chip periode "Harian", "Mingguan", "Bulanan", "Pilih Tanggal" secara berurutan
+    And sistem tidak menampilkan chip "Tahunan"
+    And sistem memilih tombol "Mingguan"
+    And grafik "Tren Volume Order" menampilkan sumbu "Minggu 1" sampai "Minggu N" untuk bulan berjalan
+
+  @positive @priority-high @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-POS-010 - Filter Harian Operasional menampilkan hari Senin–Minggu dalam pekan berjalan
+    Given user berada di halaman "Operasional"
+    When user mengklik tombol "Harian"
+    Then grafik "Tren Volume Order" menampilkan sumbu "Senin" sampai "Minggu"
+    And rentang data adalah pekan ISO berjalan dan pembanding adalah pekan sebelumnya
+    And nilai "Total Order" sama dengan jumlah ketujuh titik grafik
+
+  @positive @priority-high @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-POS-011 - Filter Mingguan dan Bulanan Operasional menampilkan pekan dalam bulan dan bulan dalam tahun
+    Given user berada di halaman "Operasional"
+    When user mengklik tombol "Mingguan"
+    Then grafik "Tren Volume Order" menampilkan pekan dalam bulan berjalan dengan pembanding bulan lalu
+    When user mengklik tombol "Bulanan"
+    Then grafik "Tren Volume Order" menampilkan sumbu "Jan" sampai "Des" tahun berjalan dengan pembanding tahun lalu
+
+  @positive @priority-high @REQ-006 @screen-distribusi-muatan
+  Scenario: OMS2324-DASHBOARD-POS-012 - Chip periode Distribusi & Muatan mengubah rentang data sesuai aturan baru
+    Given user berada di halaman "Distribusi & Muatan"
+    When user mengklik tombol "Harian"
+    Then sistem menampilkan "Data periode" Senin sampai Minggu pekan berjalan
+    When user mengklik tombol "Mingguan"
+    Then sistem menampilkan "Data periode" tanggal 1 sampai akhir bulan berjalan
+    When user mengklik tombol "Bulanan"
+    Then sistem menampilkan "Data periode" 01 Jan sampai 31 Des tahun berjalan
+
+  @positive @priority-medium @REQ-006 @screen-distribusi-muatan
+  Scenario: OMS2324-DASHBOARD-POS-013 - Desain filter waktu Distribusi & Muatan sama dengan Dashboard Operasional
+    Given user membuka halaman "Operasional" dan "Distribusi & Muatan"
+    Then label, urutan chip, style aktif dan non-aktif, serta kalender "Pilih Tanggal" identik di kedua halaman
+    And dropdown "Tipe Order" hanya ada di halaman "Operasional"
+
+  @positive @priority-medium @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-POS-014 - Export PDF mengikuti periode yang terpilih
+    Given user berada di halaman "Operasional"
+    When user mengklik tombol "Harian" lalu tombol "Export"
+    Then sistem mengunduh PDF berisi data pekan berjalan
+    When user mengklik tombol "Bulanan" lalu tombol "Export"
+    Then sistem mengunduh PDF berisi data Jan sampai Des tahun berjalan
+
+  @positive @priority-high @REQ-010 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-POS-015 - Pilih Tanggal custom menampilkan data sesuai rentang di kedua dashboard
+    Given user berada di halaman "Operasional"
+    When user memilih rentang tanggal "3" sampai "25" bulan berjalan pada "Pilih Tanggal"
+    Then grafik "Tren Volume Order" menampilkan data per pekan untuk rentang tersebut
+    And pembanding adalah rentang dengan panjang sama tepat sebelum tanggal awal
+    When user memilih rentang yang sama di halaman "Distribusi & Muatan"
+    Then sistem menampilkan "Data periode" "03 – 25" bulan berjalan
+
+  @negative @priority-high @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-NEG-009 - Chip Tahunan dan perhitungan Harian lama tidak tersedia lagi
+    Given user berada di halaman "Operasional"
+    Then sistem tidak menampilkan chip "Tahunan"
+    When user mengklik tombol "Harian"
+    Then grafik tidak hanya menampilkan hari berjalan
+    And halaman "Distribusi & Muatan" juga tidak menampilkan chip "Tahunan"
+
+  @negative @priority-medium @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-NEG-010 - Order Dibatalkan tidak dihitung pada Total Order Operasional di setiap chip
+    Given terdapat order "Dibatalkan" dengan Tanggal Permintaan Muat di periode uji
+    When user memilih tombol "Harian", "Mingguan", dan "Bulanan" bergantian
+    Then order "Dibatalkan" tidak dihitung pada "Total Order" dan "Tren Volume Order"
+
+  @negative @priority-medium @REQ-010 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-NEG-011 - Pilih Tanggal terbalik di Operasional dinormalisasi menjadi rentang valid
+    Given user berada di halaman "Operasional"
+    When user mengklik tanggal "18" lalu tanggal "10" pada kalender "Pilih Tanggal"
+    Then tombol periode menampilkan rentang "10/MM/YYYY - 18/MM/YYYY"
+
+  @edge @priority-medium @REQ-010 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-EDG-005 - Ambang granularitas custom: 8 hari per hari, 9 hari per pekan
+    Given user berada di halaman "Operasional"
+    When user memilih rentang custom "8" hari
+    Then grafik "Tren Volume Order" menampilkan "8" titik harian
+    When user memilih rentang custom "9" hari
+    Then grafik "Tren Volume Order" menampilkan titik per pekan
+
+  @edge @priority-medium @REQ-010 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-EDG-006 - Ambang granularitas custom: 31 hari per pekan, 32 hari per bulan, ≥366 hari berlabel tahun
+    Given user berada di halaman "Operasional"
+    When user memilih rentang custom "31" hari
+    Then grafik menampilkan titik per pekan
+    When user memilih rentang custom "32" hari
+    Then grafik menampilkan titik per bulan berlabel nama bulan
+    When user memilih rentang custom "366" hari
+    Then grafik menampilkan titik per bulan berlabel bulan dan tahun
+
+  @edge @priority-medium @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-EDG-007 - Pekan di batas bulan hanya menghitung tanggal di dalam rentang
+    Given user memilih rentang custom "01/09/2026 - 30/09/2026" di halaman "Operasional"
+    Then nilai "Minggu 1" hanya menghitung order 1 sampai 6 Sep
+    And nilai "Minggu 5" hanya menghitung order 28 sampai 30 Sep
+    And tooltip "Minggu 1" menampilkan keterangan tanggal sesuai rentang yang dihitung
+
+  @edge @priority-medium @REQ-009 @screen-operasional
+  Scenario: OMS2324-DASHBOARD-EDG-008 - Periode mencakup tanggal mendatang sampai akhir periode
+    Given terdapat order dengan Tanggal Permintaan Muat setelah hari ini di periode berjalan
+    When user mengklik tombol "Bulanan"
+    Then rentang data berakhir pada 31 Des tahun berjalan
+    And bulan mendatang ikut menampilkan jumlah order
+
+  @edge @priority-low @REQ-006 @screen-distribusi-muatan
+  Scenario: OMS2324-DASHBOARD-EDG-009 - Pilihan periode kembali ke default Mingguan setelah reload atau pindah dashboard
+    Given user berada di halaman "Distribusi & Muatan" dan memilih tombol "Bulanan"
+    When user memuat ulang halaman
+    Then sistem memilih tombol "Mingguan"
+    When user memilih "Bulanan" lalu membuka halaman "Operasional"
+    Then sistem memilih tombol "Mingguan"
