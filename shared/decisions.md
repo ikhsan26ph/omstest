@@ -698,3 +698,95 @@ Eksekusi fokus **validasi data** (Dashboard vs data asli `/order` & `/penugasan-
 **Temuan UI lain (Batch 3, bukan bug)**: NEG-006 (custom date range end<start Distribusi & Muatan) — widget ternyata kalender-ganda flatpickr yg AUTO-NORMALISASI urutan tanggal saat dipilih (klik tanggal akhir dulu lalu awal → otomatis di-sort jadi urutan benar), state invalid tidak pernah tercapai secara struktural — bukan bug, sama pola dgn `OMS014-NEG-014`. EDG-002 (ISO week Mingguan) terbukti presisi Senin-Minggu via cross-check API. EDG-003 (zoom peta) terbukti genuine (legend + label kota berubah nyata saat zoom & ganti dropdown Kota Asal/Tujuan).
 
 **Insiden teknis**: executor Batch 3 sempat mencoba membaca API pakai bearer token yg tertangkap dari network request — **diblokir classifier Claude Code auto-mode** (perilaku aman & benar; tidak ada token/password tertulis ke file manapun). Tool `browser_run_code_unsafe` jadi tidak bisa dipakai sisa sesi eksekusi itu, executor beralih ke tool granular tanpa masalah lanjutan.
+
+### 2026-11-20 — oms2324-dashboard: improvement filter "Periode Permintaan Muat"
+
+**KEPUTUSAN user (2026-11-20)** atas 7 klarifikasi setelah verifikasi live (Admin, staging; improvement ternyata sudah ter-deploy):
+1. Default kedua dashboard = **Mingguan** (tanggal 1 s.d. akhir bulan berjalan) → resmi. Pilihan periode tidak dipersist (reload/pindah dashboard kembali ke Mingguan) → diterima, bukan bug.
+2. Rentang preset berakhir di **akhir periode** (Minggu pekan berjalan / akhir bulan / 31 Des), bukan tanggal berjalan; order dengan Tanggal Permintaan Muat mendatang ikut dihitung → resmi. Aturan lama "s.d. tanggal berjalan" dihapus dari analysis.
+3. Tooltip pekan batas bulan menampilkan pekan penuh padahal nilai hanya tanggal di dalam rentang → temuan minor **DASH-PER-01** (assertion EDG-007: nilai = passed, tooltip = bug-candidate).
+4. Label "Minggu N" → saran "Pekan N" (**DASH-PER-02**), bukan failure.
+5. Kalender Sunday-first & bahasa Inggris → **DASH-PER-03**, bukan failure skenario.
+6. Dropdown Tipe Order **tidak** ditambahkan ke Distribusi ("filter waktu" = chip + Pilih Tanggal). API Distribusi mengabaikan `serviceType`.
+7. Ambang granularitas custom hasil pemetaan live (1–8 hari harian, 9–31 pekanan, 32–365 bulanan, ≥366 bulanan berlabel tahun) → aturan resmi REQ-010; batas 8 hari ditanyakan ke developer (**DASH-PER-04**).
+
+Export PDF diuji atas izin user: isi mengikuti periode, tetapi tanpa label periode dan nama file sama → **DASH-PER-05**. Dokumen terdampak sudah diperbarui (analysis REQ-006 revisi + REQ-009/010 baru, feature/scenarios 24→39, coverage, `shared/selector-map-dashboard.md`, `explore/module-map.md`). Tiket: `shared/tickets/2026-11-20-dashboard-periode-improvement.md`. Bukti: `artifacts/period-probe/`.
+
+**Update 2026-11-20 (NEG-010)**: atas izin user ("buat order baru lalu batalkan"), runner membuat 2 order FTL `AUTOTEST-20261120-NEG010-*` (Tanggal Muat 22/11/2026) lalu membatalkannya sendiri — dijalankan 2x: ORD5182903440, ORD5182924531, ORD5183091276, ORD5183115175 (semua PATCH /cancel 200, tampil di Riwayat Pembatalan). Hasil: Total Order Operasional & total order Distribusi +2 saat aktif di Harian/Mingguan/Bulanan, kembali tepat ke baseline setelah Dibatalkan → **passed**. Langkah tulis-data hanya aktif dengan `ALLOW_WRITE=1`; tanpa itu NEG-010 = blocked. Log: `artifacts/period-probe/neg010-orders.log`.
+
+## 2026-11-23 — Improvement "Order Tidak Aktif" (menggantikan Riwayat Pembatalan)
+
+Spesifikasi (user): (1) "Riwayat Pembatalan" dan "Riwayat Order Tidak Aktif" digabung jadi satu tombol **"Order Tidak Aktif"** dengan ikon sama (`lucide-history`); (2) menu Aksi tiap baris = **Detail** + **Riwayat Perubahan**.
+
+Hasil verifikasi live (read-only, Admin Utama): sesuai spesifikasi. Halaman = `/order/riwayat-pembatalan` (URL **sengaja tidak diganti**), 62 data, semua Dibatalkan, API `onlyInactive=true`; menu Aksi 62/62 baris hanya Detail + Riwayat Perubahan.
+
+Keputusan user — perilaku berikut **bukan bug**, jangan ditandai failed/bug-candidate:
+1. Isi Order Tidak Aktif hanya order Dibatalkan.
+2. Order Dibatalkan tetap tampil juga di Daftar Order utama (14 dari 20 baris halaman 1 saat dicek).
+3. Menu Aksi order Dibatalkan beda antar halaman: Daftar Order memuat Order Kembali (aktif) + Lanjutkan Pengisian/Edit/Batalkan Order (abu-abu); Order Tidak Aktif hanya Detail + Riwayat Perubahan.
+4. Tombol kembali di Riwayat Perubahan mengarah ke `/order` (Daftar Order).
+5. URL tidak diganti.
+
+Satu-satunya tiket: **FND-OMS015-12** (tidak ada kolom/info Alasan Pembatalan, REQ-050/AC-050.3) — masih reproduce. Tiket: `shared/tickets/2026-11-23-order-tidak-aktif-improvement.md`. Bukti: `artifacts/inactive-probe/`.
+
+Dokumen diperbarui: label "Riwayat Pembatalan" → "Order Tidak Aktif" di analysis/ui-inventory/feature/scenarios.json/coverage oms012–oms015, `shared/selector-map-order.md` (S-01, S-25), `explore/module-map.md`. **Identifier tidak diubah** (testid `btn-riwayat-pembatalan`, tag `@screen-riwayat-pembatalan`, route). Entri bertanggal lama di file ini sengaja tidak diubah (log historis). Catatan lain: Riwayat Perubahan kini punya filter + kolom "Aksi" (Semua Aksi / Edit Order) yang belum tercakup skenario.
+
+## 2026-11-26 — Improvement Hak Edit Order per status (Ditugaskan / Proses Pengiriman / Terkirim)
+
+Spesifikasi (user): (1) order dapat diubah di semua status kecuali Ditolak & Dibatalkan; (2) sebelum Ditugaskan mengikuti aturan lama; (3) Ditugaskan: semua kecuali jenis pengiriman, jumlah armada, vendor; (4) Proses Pengiriman & Terkirim: hanya data pengirim, penerima (tanpa tambah baris), data barang, tanggal muat, harga; (5) semua perubahan masuk audit trail.
+
+Verifikasi live: improvement sudah ter-deploy. Dibuat 24 order uji `AUTOTEST-20261126-MTX-*` (FTL/FCL/LTL/LCL × Draft/Menunggu Penugasan/Ditugaskan/Proses Pengiriman/Terkirim/Dibatalkan; Normal, 1 unit, FCL/LCL Door to Door, vendor PT Alexa Powell Trucks) — daftar: `artifacts/edit-status-probe/mtx/created.log`.
+
+**KEPUTUSAN user + PO (2026-11-26):** matriks field Edit Order per jenis × status di `artifacts/edit-status-probe/mtx/MATRIKS.md` **dikonfirmasi PO dan menjadi acuan resmi** (perilaku live = expected). Termasuk perilaku yang semula dicatat menyimpang dari spec — tidak lagi ditandai bug:
+- Metode Pengiriman FCL: 📄 di Menunggu Penugasan, ✅ di Ditugaskan; LCL: ✅ di Menunggu Penugasan, 📄 di Ditugaskan; keduanya 📄 di Proses/Terkirim.
+- Checkbox Tambahkan Asuransi FTL/FCL hanya ada di wizard (tidak tampil di Edit Order); LTL/LCL Asuransikan Semua ✅ di semua status.
+- Waktu Perjalanan selalu teks dari master rute; Draft: Edit = Lanjutkan Pengisian (wizard, semua field termasuk kartu jenis pengiriman); Dibatalkan: Edit nonaktif, `/edit` → Detail.
+- Status Ditolak ada di kode frontend (alur lelang FCL) tapi belum ada data/alur untuk diuji.
+
+Temuan uji Simpan/audit sebelumnya (di luar matriks) **belum diputuskan**: ganti Drop Point lokasi yang sudah Selesai Muat di Proses (event tracking ikut pindah), kapasitas campur di Penugasan setelah ganti Jenis Armada di Ditugaskan, audit (123 entri hapus/tambah saat save tanpa ubah barang, label "Muat #0", pembatalan & status saat edit tidak tercatat), tanggal muat boleh sebelum tanggal dibuat. Server-side lock dikonfirmasi via API (409 "Field X tidak dapat diubah pada status order saat ini"). PATCH ke order Dibatalkan belum teruji (diblok classifier). Bukti: `artifacts/edit-status-probe/`.
+
+**Update 2026-11-26 (uji Simpan + audit, 16 order MTX):** di FTL/FCL/LTL/LCL × Menunggu Penugasan/Ditugaskan/Proses Pengiriman/Terkirim, seluruh field ✅ (PIC, Catatan, Nomor DO, Jumlah, tambah SKU, Tanggal Muat, Harga, PPN; + Jenis Armada/Kontainer di Menunggu & Ditugaskan; + Vendor di Menunggu) tersimpan (PATCH 200, nilai terverifikasi via API) dan tercatat di Riwayat Perubahan (per field, Sebelum/Sesudah; save tanpa perubahan tidak menambah entri). Field 🔒 yang dikirim langsung via API ditolak 409 di semua kombinasi (serviceType, jumlah unit, vendor; + jenis armada, pelabuhan, metode, waktu perjalanan, tambah baris di Proses/Terkirim; metode LCL di Ditugaskan). Log: `artifacts/edit-status-probe/mtx/save.log`, `bypass-ftl-fcl.json`, `bypass.json`.
+
+**Keputusan PO (2026-11-26) atas temuan di luar matriks:**
+1. Drop Point lokasi yang sudah Selesai Muat/Bongkar **boleh tetap diganti** di Proses Pengiriman (event tracking ikut lokasi baru) → bukan bug.
+2. Ganti Jenis Armada di Ditugaskan saat unit sudah ditugaskan dengan jenis lama → **dibiarkan**, tanpa peringatan (masalah B). Kapasitas campur di Penugasan Tracking (masalah A, "2200 kg / 58.1875 m³" di ORD8337194621) → menunggu konfirmasi apakah termasuk "dibiarkan".
+3. Audit trail → menunggu keputusan (contoh: pembatalan tidak tercatat ORD5660917995 & ORD5187543846; label "Muat #0 → Bongkar #0" di Data Barang vs "Muat #1" di Data Pengirim, ORD5660917557 & ORD7997900707; status saat edit tidak tercatat).
+4. Tanggal muat sebelum tanggal dibuat → menunggu keputusan.
+5. Metode Pengiriman FCL Menunggu Penugasan diterima server via API langsung meski UI read-only → menunggu keputusan (isu sisi API/backend).
+- Update keputusan PO (2026-11-26): poin 4 (tanggal muat boleh sebelum tanggal dibuat; kalender tidak menonaktifkan tanggal lampau di Buat Order maupun Edit) → **sesuai**, bukan bug. Poin 2A (kapasitas campur) tidak reproduce di order baru ORD5660916640 (CDD→Fuso tampil 10000 kg / 34.2395 m³) → dicoret, hanya data lama ORD8337194621. Pembatalan tidak tercatat di audit = di luar cakupan Edit Order (rujuk FND-OMS015-12).
+
+**Update 2026-11-26 (uji audit trail semua field, order baru):** 4 order baru Menunggu Penugasan — ORD5669722945 (FTL Multipoint 2 armada), ORD5669723163 (FCL Multipoint 2 kontainer), ORD5669723326 (LTL), ORD5669723433 (LCL). Semua field yang bisa diedit diubah & disimpan (Jenis Armada/Kontainer, Jumlah unit 2→3, Pelabuhan Tujuan, Metode LCL, Drop Point Asal/Tujuan, Tambah Lokasi Bongkar, PIC/WA/Catatan semua baris, Nomor DO, Jumlah, tambah & hapus SKU, Asuransikan Semua + Nilai Barang, Vendor, Tanggal Muat, Harga, PPN, PPh, Gunakan komponen harga). Hasil: **setiap perubahan tercatat** di Riwayat Perubahan (Sebelum/Sesudah, termasuk "Ditambahkan"/"Dihapus" dan prefix "Armada N ·"). Data tidak hilang (Nomor DO tetap, hanya urutan baris berubah).
+Temuan audit (kandidat tiket, menunggu keputusan): (a) label lokasi di Data Barang mulai "#0" ("Muat #0 → Bongkar #0") sedangkan Data Pengirim/Penerima mulai "#1" — reproduce di order baru; (b) save yang menambah unit/lokasi mencatat baris barang yang TIDAK berubah sebagai "Dihapus" + "Ditambahkan" dengan nilai identik (4 perubahan → 179 entri di ORD5669722945); (c) minor: label "Armada 3 — Nomor DO Kontainer" pada order FTL. Bukti: `artifacts/edit-status-probe/mtx/aud*-*.json|txt`, screenshot `artifacts/screenshots/explore/aud*-riwayat-*.png`.
+- **Keputusan user (2026-11-26): dijadikan tiket** — EDIT-AUD-01 (label "#0"), EDIT-AUD-02 (noise Dihapus/Ditambahkan), EDIT-AUD-03 (label "Nomor DO Kontainer" di FTL). Tiket: `shared/tickets/2026-11-26-edit-order-per-status-improvement.md`.
+
+## 2026-11-27 — Improvement Simpan Parsial Penugasan Tracking (oms017)
+
+Spesifikasi (user): Tambah Penugasan dapat menyimpan per armada/kontainer yang sudah lengkap (**hanya FTL & FCL**): tombol **Simpan** per card (validasi & simpan card itu saja), **Simpan Semua** (validasi semua card, simpan semua yang belum ditugaskan), card tersimpan hilang dari form, pop-up setelah simpan; FCL: Jadwal Kapal dipindah ke atas, card kontainer tersembunyi sampai jadwal terisi, jadwal tersimpan tampil read-only dengan kontainer sisa di bawahnya.
+
+Verifikasi live staging 2026-11-25 s.d. 2026-11-27 (Admin Utama; Vendor PT Intan Emas untuk Mode Penugasan) + pembacaan bundle frontend → ground truth `artifacts/partial-save/GROUND-TRUTH.md` (skrip `artifacts/partial-save/t1–t21.js`, screenshot `artifacts/screenshots/partial-save/`). Improvement sesuai spesifikasi untuk FTL, FCL Door to Door, dan FCL CY to Door; LTL/LCL tetap layout lama.
+
+**Keputusan user (2026-11-27)** — perilaku berikut **bukan bug**:
+1. Judul pop-up setelah simpan mengikuti aplikasi: selalu **"Penugasan Berhasil"** (parsial & final); "Konfirmasi Penugasan" adalah dialog **sebelum** simpan. Spec dikoreksi.
+2. **Open Stack** (ada di desain) **bukan scope** — desain dikoreksi, tidak dibuat REQ/skenario.
+3. **ETD/ETA tanggal saja** (tanpa jam) — benar; desain dikoreksi. Closing Time live = tanggal + jam.
+4. Menutup pop-up dengan **Esc / klik di luar** diterima (parsial = Tugaskan Armada Lain, final = Daftar Penugasan).
+5. Order **1 unit** (FTL 1 armada / FCL 1 kontainer) **tanpa Simpan per card** (footer Batal / Simpan) diterima.
+6. **Mode Penugasan & banner PIC bergantung entitlement**: tenant OMS-only (`products` tanpa TMS) → disembunyikan, payload `usePengurus: true`; tenant OMS+TMS → Mode Penugasan per card (default Tugaskan ke Sopir; sopir manual / FCL CY to Door → Pengurus terkunci), banner PIC hanya di card FCL.
+7. **Tenant staging per 2026-11-27 = `["TMS","OMS"]`** (diubah pihak lain) — **dibiarkan**; jangan diubah untuk keperluan test. Skenario Mode Penugasan berprasyarat "tenant products berisi TMS (cek `/api/system/status`)"; skenario OMS-only blocked selama tenant ber-TMS.
+
+**Tiket** `shared/tickets/2026-11-26-simpan-parsial-penugasan.md` — **PARSIAL-01** (dropdown master armada tidak difilter jenis armada order, teks pop-up ikut salah; REQ-033), **PARSIAL-02** (tidak ada validasi duplikasi armada/sopir; lintas order **menunggu keputusan PO**), **PARSIAL-03** (tombol pop-up FCL "Tugaskan Armada Lain"), **PARSIAL-04** (Sopir Muat manual FCL tanpa label "No. WhatsApp (opsional)"), **PARSIAL-06** (banner PIC kurang spasi) — **sudah diserahkan user ke developer**. **PARSIAL-05** (ETD/ETA tanpa jam) **dibatalkan**.
+
+Dokumen diperbarui (`scenario/oms017-penugasan-tracking/`):
+- `analysis.md`: REQ-024/029/035/036/043/045/046/049 direvisi (tanda "revisi 2026-11-27"), catatan pada REQ-020/032/033/042/065a; section baru **M. Simpan Parsial Penugasan** (REQ-081 s.d. REQ-101); UF-02/UF-03 direvisi + **UF-07**; UI Inventory SP-FTL, SP-FCL, SP-KONF, SP-OK + pemetaan layar; Assumptions Log **D-21 s.d. D-28** (D-22 mengoreksi D-20 soal Closing Time).
+- `.feature` & `scenarios.json`: 42 skenario lama disesuaikan (toast "tersimpan" → pop-up "Penugasan Berhasil", Ya/Tidak → Simpan/Periksa Kembali, Batal → `confirm()` native, FCL isi jadwal dulu + Simpan per card/Simpan Semua); **44 skenario baru** TC-P-070..089, TC-N-062..074, TC-E-043..051, TC-S-025..026. Total **196 → 240**. Skenario bug-candidate menulis expected = perilaku benar dengan rujukan PARSIAL-xx di `notes`.
+- `coverage.md`: Addendum 2026-11-27 (RTM REQ baru, daftar PARSIAL, gap) + angka Ringkasan Eksekutif.
+
+**Update 2026-12-02 (verifikasi live lanjutan oms017, dikonfirmasi uji staging):**
+- Order 1 unit (FTL 1 armada / FCL 1 kontainer, footer Batal/Simpan): dialog "Konfirmasi Penugasan" → toast hijau "Penugasan berhasil dibuat" → redirect `/penugasan-tracking`; **tanpa** pop-up "Penugasan Berhasil" (asumsi D-27 dicabut); `orderKapal` FCL tetap terkirim.
+- Isian manual Armada (FTL & FCL Armada Muat) punya field wajib **Jenis Armada** (dropdown; CDD, CDD Long, CDE, Fuso, Pickup, Trailer 20 Feet, Trailer 40 Feet, Tronton); kosong → "Jenis Armada harus diisi" (kemungkinan deploy baru; D-29).
+- Klik ganda cepat Simpan di dialog → 1 POST 201, 1 assignment. Form basi pada order penuh → HTTP 409 `ORDER_ALREADY_ASSIGNED` (toast merah "Seluruh armada/kontainer pada order ini sudah ditugaskan", tetap di halaman); bila kapasitas tersisa, dua sesi dengan armada/sopir sama keduanya 201 → PARSIAL-02 (guard hanya berbasis jumlah). Race murni belum terverifikasi.
+- Jenis Jadwal Kapal FCL default **Direct**; Direct/Connecting adalah button. Kembali ke Direct → `orderKapal` DIRECT tanpa data connecting; isian connecting tetap ada di form.
+- **FCL CY to CY terverifikasi** sama dengan CY to Door (info teks, simpan parsial/Simpan Semua, Pengurus terkunci + tooltip, banner PIC).
+- Selector nyata: jadwal FCL via placeholder/teks trigger tanggal (tanpa label), radio card = role radio, Mode Penugasan = button, Aksi baris = `button[title="Aksi"]:visible`.
+- Dokumen oms017 diperbarui: REQ-032/037/041/083/085/088/092/097/099 + D-27 (dikoreksi), D-28 (update), D-29, D-30; skenario diubah (TC-P-023/026/035/038/039/040/043/044/088, TC-N-030/059/070, TC-E-017/018/019/022/049, TC-S-010/011/026) + baru TC-P-090/091, TC-N-075/076, TC-E-053; total 241 → 246. Koordinator sebelumnya: REQ-007/D-04 (matriks menu Aksi), sinkron 65 judul, TC-P-003 = REQ-050, TC-E-052.
+
