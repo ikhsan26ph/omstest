@@ -493,6 +493,16 @@ HTTP 200, tanpa redirect, tanpa sidebar. Title "Lacak Pengiriman | Prahu Hub - O
 ### Masih belum tercapai
 Menu Aksi status Menunggu Konfirmasi/Ditolak/Konfirmasi Jadwal/Menunggu Jadwal (0 data); Detail di Riwayat Penghapusan; opsi Mode Penugasan; konfirmasi Batal Edit Hak Akses tidak tertangkap; wizard Buat Order setelah Step 1 (sengaja tidak dilakukan, aksi tulis).
 
+## Tindak Lanjut Celah — 2026-12-03 (putaran 4, Chrome headed)
+
+Skrip: `artifacts/explore-scripts/poin345-20261203.js`, `poin45-retry-20261203.js`, `poin45-retry2-20261203.js`; data `artifacts/explore-out/poin345*.json`, `poin45-retry*.json`. Tidak ada request non-GET (selain `auth/refresh`); tidak ada Simpan.
+
+- **Batal di `/penugasan-tracking/tambah` memakai dialog native `window.confirm`** ("Perubahan akan hilang. Yakin ingin membatalkan?"), muncul **selalu** (form kosong, setelah pilih order, setelah pilih armada). Playwright otomatis menolak dialog native, sehingga halaman terlihat "tidak bereaksi" (kesimpulan putaran 2/3 "tanpa dialog" KELIRU; peta lama benar). Otomasi wajib `page.on('dialog', d => d.accept())` untuk keluar, atau `dismiss()` untuk bertahan. Form Tambah master memakai konfirmasi UI (Tidak/Ya), bukan native.
+- **Mode Penugasan** (FTL/LCL): kartu "Tugaskan ke Sopir" dan "Tugaskan ke Pengurus" keduanya ada; **default terpilih "Tugaskan ke Sopir"** (kartu `border-brand-500`). FND-OMS000-RUN-05 tidak reproduce. Mengklik kartu hanya mengganti pilihan visual; field Armada/Sopir tetap sama (belum ada Simpan). Isi/opsi setelah Simpan belum diuji (aksi tulis).
+- **Selisih data dijelaskan oleh Riwayat Penghapusan**: Pelayaran — 17+ entri dihapus 27/08/2026 11:11–11:12 oleh Admin Utama (pembersihan data uji, mis. "asdfasdad", "GL 100", "TIREV 200 CC") sehingga tersisa 4 (turun dari 9 pada peta 22/08). Kecamatan — 3 entri dihapus 03/09/2026 ("Tebing Tinggi Kota", "asdf", "Pagejambangan"); selisih bersih 7.286 → 7.285 konsisten dengan penghapusan itu dikurangi penambahan. Tab Riwayat Penghapusan dibuka lewat `getByText('Riwayat Penghapusan',{exact:true})` (bukan `getByRole('button')`).
+- **Contoh template Batch Order**: FTL memakai Jenis Armada "Tronton Wings"; Order Step 1 FTL hanya menawarkan 8 opsi (Trailer 40/20 Feet, Tronton, Fuso, CDD Long, CDD, CDE, Pickup) tanpa "Tronton Wings". Belum diketahui apakah import mencocokkan nama persis (butuh upload = aksi tulis; tidak dijalankan).
+- **Draf tiket kandidat** (belum diputuskan): `shared/tickets/2026-12-03-temuan-eksplorasi-kandidat.md` — termasuk dugaan improvement "Order Tidak Aktif" 2026-11-23 tidak aktif lagi (label kembali "Riwayat Pembatalan", menu Aksi 5 item).
+
 ## Ringkasan Kesiapan Test
 
 **Dokumen skenario**: 6 modul di `scenario/` sudah punya dokumen lengkap — `oms012-order-ftl-auto-stuffing`, `oms013-order-fcl-auto-stuffing`, `oms014-order-ftl-fcl-normal`, `oms015-order-ltl-lcl-universal` (semua ⊂ modul **Order**, baris #5), `oms017-penugasan-tracking` (baris #6), dan `oms022-public-tracking-improve` (halaman publik `/tracking`, di luar sidebar admin — baris #27 di tabel modul, ditambahkan 2026-09-06). oms012 sudah dieksekusi penuh (287 skenario, terakhir run `20260904-130000`, lihat `results/`).
@@ -567,3 +577,4 @@ Percobaan akun Admin Utama dan Vendor masing-masing timeout menunggu navigasi se
 Belum terpetakan ulang: matriks menu Shipper/Vendor, state TMS dan gabungan, Pengaturan Sistem, opsi Sopir/Pengurus, form order per add-on, varian TMS LKL. Peta modul dari eksplorasi sebelumnya tetap merupakan data historis. Tidak ada verdict test-module baru.
 
 Screenshot: `artifacts/screenshots/explore/oms000-jenis-produk-login-20260907.png`. Bukti terstruktur: `artifacts/oms000-current/explore-2026-09-07T05-18-12-400Z/map.json`; diagnosis login: `artifacts/oms000-current/explore-2026-09-07T05-18-12-400Z/login-diagnosis.json`.
+
