@@ -2,6 +2,8 @@
 
 Hasil eksplorasi `/explore` pada 2026-08-22 (run ketiga; run pertama 2026-08-21). Update 2026-09-04 (pagi): re-explore fokus modul **Order** (`oms012-order-ftl-auto-stuffing`) — verifikasi cepat sidebar top-level + pemetaan detail 15 layar Order (lihat section "Detail Layar Modul Order"). **1 perubahan struktural** ditemukan pada grup Dashboard (lihat catatan di bawah tabel). Update 2026-09-04 (lanjutan): re-explore fokus varian **FCL** (`oms013-order-fcl-auto-stuffing`) — lihat section "Detail Layar Modul Order — Varian FCL". **Update 2026-09-05**: re-explore lanjutan FCL yang mengisi celah 2026-09-04 — layar berstatus **Ditugaskan** (popup No. Perjalanan multi-kontainer, Detail/Edit Order), Step 3 + modal "Lihat Detail", modal "Pilih Barang", sub-modal "Pilih Jenis Kontainer" — lihat section "Detail Layar Modul Order — Varian FCL, lanjutan 2026-09-05". **Update 2026-09-05 (siang)**: re-explore fokus **FTL 4 tipe pengiriman + perburuan toggle Auto Stuffing** (`oms014-order-ftl-fcl-normal`) — lihat section "Detail Layar Modul Order — Varian FTL Normal/Multi + status Auto Stuffing (oms014)". Dijalankan via **Playwright lokal headless** (`artifacts/explore-scripts/lib.js` + `probe-*.js`) karena browser Playwright MCP sedang dipegang sesi lain; hasil: toggle Auto Stuffing **tetap tidak ada** (Temuan #18), precondition data FTL kini terpenuhi. **Update 2026-09-06**: re-explore fokus varian **LTL/LCL** (`oms015-order-ltl-lcl-universal`) — lihat section "Detail Layar Modul Order — Varian LTL/LCL (oms015)". Hasil: precondition data (order Ditugaskan/Terkirim) kini terisi, tapi 2 bug-candidate major (FND-OMS015-01 filter Drop Point oleh Kota, FND-OMS015-05 checkbox harga default checked) **dikonfirmasi ulang masih reproduce**; gap lama ASM-035 (No. Resi tidak tampil di Detail Order) **sudah resolved**. **Update 2026-09-06 (lanjutan)**: re-explore fokus modul **Penugasan Tracking** (`oms017-penugasan-tracking`) — section detail layar pertama kali dibuat (sebelumnya hanya 1 baris ringkas basi). Hasil: FND-01/02 (filter) & FND-11 (Edit FCL tidak mengunci) **sudah fixed**; data 65 baris (pagination bisa diuji); gap order metode CY-*/Door-CY **masih ada**; 2 kandidat bug baru (Temuan #27, #28). **Update 2026-09-06 (lanjutan 2)**: re-explore fokus halaman publik **Public Tracking** (`oms022-public-tracking-improve`, route `/tracking` di luar sidebar admin) — section detail layar pertama kali dibuat + baris #27 di tabel modul. Hasil: 5 FND run `20260902-094941` **semuanya masih reproduce** (FND-OMS022-01 kini punya bukti dari order non-seed); verifikasi 4 digit **tidak bisa di-bypass** via URL; precondition Grup C sebagian terpenuhi (POS-030 via `ORD7556205186` 2 No. Perjalanan; EDG-017 via No. Resi LTL/LCL order Dibatalkan → "tidak ditemukan"); 3 koreksi selector-map (modal verifikasi auto-close saat salah, deep link auto-search, section baru "Cara Lacak Pengiriman"); Temuan #30–#34.
 
+> **Sinkronisasi 2026-12-03**: tabel di bawah diperbarui mengikuti 3 putaran re-explore 2026-12-03 (lihat section "Re-explore General/Mendalam/Celah"). Sidebar Admin kini **27 route** (entitlement OMS+TMS), brand "Prahu Hub - OMS1". Catatan historis di kolom Catatan dipertahankan bila tidak bertentangan.
+
 ## Info Login & Environment
 
 - **Base URL**: https://oms-staging.prahu-hub.com
@@ -20,26 +22,26 @@ Hasil eksplorasi `/explore` pada 2026-08-22 (run ketiga; run pertama 2026-08-21)
 | # | Modul | Route | Jenis Halaman | Aksi Utama | Ada Dokumen Skenario? | Catatan |
 |---|---|---|---|---|---|---|
 | 1 | Dashboard ▸ Monitoring | /monitoring | Dashboard (peta + statistik) | Perbesar/Perkecil, Layar Penuh, filter "Semua Customer"/"Semua Kasus", link Riwayat → /monitoring/riwayat, link Lacak → /tracking-location?orderCode=... | Tidak | Halaman default setelah login |
-| 2 | Dashboard ▸ Distribusi & Muatan | /dashboard-distribusi | Dashboard analitik (peta + utilitas) — detail di `shared/selector-map-dashboard.md` | Filter periode Harian/Mingguan/Bulanan/Pilih Tanggal (default Mingguan, 2026-11-20), dropdown Kota Asal/Tujuan, Export | Tidak | **BARU 2026-09-04**, menggantikan posisi "Progres Pengiriman" (`/progres-pengiriman`, route lama sudah hilang dari sidebar). Isi halaman belum dipetakan, perlu explore/smoke lanjutan |
-| 3 | Dashboard ▸ Tracking & Location | /tracking-location | Form pencarian + tab | Cari (disabled sampai ID Order & Nopol dipilih) | Tidak | Tab: Tracking Terkini (default), Riwayat Tracking. **Entitlement-gated** (TMS-only, REQ-031 oms000): **hilang dari sidebar** saat entitlement live OMS-only (dikonfirmasi 2026-09-07, lihat `explore/oms000-jenis-produk.md`) — baris ini valid hanya saat produk TMS aktif |
-| 4 | Dashboard ▸ Operasional | /dashboard-operasional | Dashboard analitik (chart) | Filter periode (Harian/Mingguan/Bulanan/Pilih Tanggal — Tahunan dihapus & default Mingguan sejak 2026-11-20), dropdown Tipe Order, Export | Tidak | Breadcrumb "Dashboard", bukan "Beranda" seperti halaman lain (inkonsistensi kecil) |
-| 5 | Order | /order | List/tabel (Daftar Order) | "Buat Order" (✅ berfungsi normal per 2026-09-04), "Batch Order", "Order Tidak Aktif" (dulu "Riwayat Pembatalan", diganti 2026-11-23), Filter, kolom Aksi per baris | **Ya** — `oms012-order-ftl-auto-stuffing`, `oms013-order-fcl-auto-stuffing`, `oms014-order-ftl-fcl-normal`, `oms015-order-ltl-lcl-universal` | 166 data per 2026-09-04 (naik dari 14); per 2026-09-05: **34 order FCL** (4 Ditugaskan, 17 Menunggu Penugasan); per 2026-09-05 siang: **167 order total, 106 FTL** (46 Menunggu Penugasan, 13 Ditugaskan, 3 Proses Pengiriman, 17 Terkirim, 10 Dibatalkan, 17 draft-like) — lihat section oms014. Detail 15 layar: lihat section "Detail Layar Modul Order" di bawah; layar FCL status Ditugaskan/Step 3/Edit: section "lanjutan 2026-09-05" |
-| 6 | Penugasan Tracking | /penugasan-tracking | List/tabel | "Tambah Penugasan", Filter (collapsed default, 9 field), Aksi per baris (**hanya** Detail + Riwayat Perubahan) | **Ya** — `oms017-penugasan-tracking` | **65 baris / 4 halaman** per 2026-09-06 (naik dari 1 pada 2026-08-22) — pagination ≥20 kini bisa diuji. Detail layar: lihat section "Detail Layar Modul Penugasan Tracking (oms017)". Edit Penugasan **tanpa entry point UI** (hanya via URL `/penugasan-tracking/{uuid}/edit`) — Temuan #27 |
+| 2 | Dashboard ▸ Distribusi & Muatan | /dashboard-distribusi | Dashboard analitik (peta + utilitas) — detail di `shared/selector-map-dashboard.md` | Filter periode Harian/Mingguan/Bulanan/Pilih Tanggal (default Mingguan, 2026-11-20), dropdown Kota Asal/Tujuan, Export | **Ya** — `oms2324-dashboard` | **BARU 2026-09-04**, menggantikan posisi "Progres Pengiriman" (`/progres-pengiriman`, route lama sudah hilang dari sidebar). Isi halaman belum dipetakan, perlu explore/smoke lanjutan |
+| 3 | Dashboard ▸ Tracking & Location | /tracking-location | Form pencarian + tab | Cari (disabled sampai ID Order & Nopol dipilih) | Tidak | Tab (2026-12-03): **Pengiriman Berjalan**/**Pengiriman Selesai** (sebelumnya Tracking Terkini/Riwayat Tracking). **Muncul lagi di sidebar** sejak TMS aktif (2026-11-27). **Entitlement-gated** (TMS-only, REQ-031 oms000): **hilang dari sidebar** saat entitlement live OMS-only (dikonfirmasi 2026-09-07, lihat `explore/oms000-jenis-produk.md`) — baris ini valid hanya saat produk TMS aktif |
+| 4 | Dashboard ▸ Operasional | /dashboard-operasional | Dashboard analitik (chart) | Filter periode (Harian/Mingguan/Bulanan/Pilih Tanggal — Tahunan dihapus & default Mingguan sejak 2026-11-20), dropdown Tipe Order, Export | **Ya** — `oms2324-dashboard` | Breadcrumb "Dashboard", bukan "Beranda" seperti halaman lain (inkonsistensi kecil) |
+| 5 | Order | /order | List/tabel (Daftar Order) | "Buat Order" (✅ berfungsi normal per 2026-09-04), "Batch Order", "Riwayat Pembatalan" (terbaca demikian 2026-12-03; peta lama menulis "Order Tidak Aktif" sejak 2026-11-23 — belum jelas revert atau beda versi; 113 data), Filter, kolom Aksi per baris | **Ya** — `oms012-order-ftl-auto-stuffing`, `oms013-order-fcl-auto-stuffing`, `oms014-order-ftl-fcl-normal`, `oms015-order-ltl-lcl-universal` | 166 data per 2026-09-04 (naik dari 14); per 2026-09-05: **34 order FCL** (4 Ditugaskan, 17 Menunggu Penugasan); per 2026-09-05 siang: **167 order total, 106 FTL** (46 Menunggu Penugasan, 13 Ditugaskan, 3 Proses Pengiriman, 17 Terkirim, 10 Dibatalkan, 17 draft-like) — lihat section oms014. Detail 15 layar: lihat section "Detail Layar Modul Order" di bawah; layar FCL status Ditugaskan/Step 3/Edit: section "lanjutan 2026-09-05" |
+| 6 | Penugasan Tracking | /penugasan-tracking | List/tabel | "Tambah Penugasan", Filter (collapsed default, 9 field), Aksi per baris (Detail, **Bagikan Tracking**, Riwayat Perubahan — per 2026-12-03) | **Ya** — `oms017-penugasan-tracking` | **349 data / 18 halaman** per 2026-12-03 (65 baris / 4 halaman pada 2026-09-06) (naik dari 1 pada 2026-08-22) — pagination ≥20 kini bisa diuji. Detail layar: lihat section "Detail Layar Modul Penugasan Tracking (oms017)". Edit Penugasan **tanpa entry point UI** (hanya via URL `/penugasan-tracking/{uuid}/edit`) — Temuan #27 |
 | 7 | Simulasi Muatan | /simulasi-muatan | Wizard/tool kalkulasi | Radio unit (Armada/Kontainer), "Pilih Barang", "Cek Visualisasi", "Lanjutkan Order" (disabled) | Tidak | Tool kalkulasi muatan, bukan CRUD biasa |
-| 8 | Master Wilayah ▸ Master Provinsi | /master/provinsi | List/tabel CRUD | "Tambah Provinsi" (button, bukan link), Filter, Riwayat; per baris Edit/Hapus Data | Tidak | 38 data, 2 halaman |
+| 8 | Master Wilayah ▸ Master Provinsi | /master/provinsi | List/tabel CRUD | "Tambah Provinsi" (button, bukan link), Filter, Riwayat; per baris Edit/Hapus Data | Tidak | 38 data, 2 halaman (tetap 2026-12-03) |
 | 9 | Master Wilayah ▸ Master Kota | /master/kota | List/tabel CRUD | "Tambah Kota" (link → /master/kota/tambah), Filter, Riwayat | Tidak | 514 data, 26 halaman |
-| 10 | Master Wilayah ▸ Master Kecamatan | /master/kecamatan | List/tabel CRUD | "Tambah Kecamatan" (link → tambah), Filter, Riwayat | Tidak | 7.286 data |
-| 11 | Master Wilayah ▸ Master Kelurahan | /master/kelurahan | List/tabel CRUD | "Tambah Kelurahan" (link → tambah), Filter, Riwayat | Tidak | 83.762 data |
-| 12 | Master Operasional ▸ Master Drop Point | /master/customer | List/tabel CRUD | "Tambah Perusahaan" (link → /master/customer/tambah), Filter, Riwayat | Tidak | Heading "Master Drop Point", tombol tambah "Tambah Perusahaan" — label tidak konsisten. 12 data (level Perusahaan; **tidak ada kolom Kota** — drop point aktual nested per perusahaan, pesan inline "Drop point dikelola melalui halaman detail masing-masing perusahaan", 2026-09-05) |
-| 13 | Master Operasional ▸ Master Waktu Perjalanan | /master/waktu-perjalanan | List/tabel CRUD | "Tambah Waktu Perjalanan" (link), "Perbarui Waktu Perjalanan", Riwayat, Filter | Tidak | 10 data |
-| 14 | Master Operasional ▸ Master Pelabuhan | /master/pelabuhan | List/tabel CRUD | "Tambah Pelabuhan" (link), Filter, Riwayat | Tidak | 11 data |
-| 15 | Master Operasional ▸ Master Pelayaran | /master/pelayaran | List/tabel CRUD | "Tambah Pelayaran" (link), Filter, Riwayat | Tidak | 9 data |
-| 16 | Master Operasional ▸ Master Barang | /master/barang | List/tabel CRUD | "Tambah Barang" (link), Filter, Riwayat | Tidak | 23 data |
+| 10 | Master Wilayah ▸ Master Kecamatan | /master/kecamatan | List/tabel CRUD | "Tambah Kecamatan" (link → tambah), Filter, Riwayat | Tidak | 7.285 data (2026-12-03; sebelumnya 7.286) |
+| 11 | Master Wilayah ▸ Master Kelurahan | /master/kelurahan | List/tabel CRUD | "Tambah Kelurahan" (link → tambah), Filter, Riwayat | Tidak | 83.763 data (2026-12-03) |
+| 12 | Master Operasional ▸ Master Drop Point | /master/customer | List/tabel CRUD | "Tambah Perusahaan" (link → /master/customer/tambah), Filter, Riwayat | Tidak | Heading "Master Drop Point", tombol tambah "Tambah Perusahaan" — label tidak konsisten. 18 data per 2026-12-03 (12 pada 2026-09-05; level Perusahaan; **tidak ada kolom Kota** — drop point aktual nested per perusahaan, pesan inline "Drop point dikelola melalui halaman detail masing-masing perusahaan", 2026-09-05) |
+| 13 | Master Operasional ▸ Master Waktu Perjalanan | /master/waktu-perjalanan | List/tabel CRUD | "Tambah Waktu Perjalanan" (link), "Perbarui Waktu Perjalanan", Riwayat, Filter | Tidak | 49 data (2026-12-03; sebelumnya 10) |
+| 14 | Master Operasional ▸ Master Pelabuhan | /master/pelabuhan | List/tabel CRUD | "Tambah Pelabuhan" (link), Filter, Riwayat | Tidak | 17 data (2026-12-03; sebelumnya 11) |
+| 15 | Master Operasional ▸ Master Pelayaran | /master/pelayaran | List/tabel CRUD | "Tambah Pelayaran" (link), Filter, Riwayat | Tidak | 4 data (2026-12-03; sebelumnya 9, penurunan belum dijelaskan) |
+| 16 | Master Operasional ▸ Master Barang | /master/barang | List/tabel CRUD | "Tambah Barang" (link), Filter, Riwayat | **Ya** — `oms-master-barang` | 40 data (2026-12-03; sebelumnya 23) |
 | 17 | Master Operasional ▸ Master Kemasan | /master/kemasan | List/tabel CRUD | "Tambah Kemasan" (link), Filter, Riwayat | Tidak | 10 data |
 | 18 | Master Operasional ▸ Master Unit | /master/unit | List/tabel, 3 tab | Tab "Armada"/"Jenis Armada"/"Jenis Kontainer", "Tambah Armada", Filter | Tidak | List dikelompokkan per vendor |
-| 19 | Master Operasional ▸ Master Sopir | /master/sopir | List/tabel CRUD | "Tambah Sopir", Filter | Tidak | Dikelompokkan per vendor (2 vendor). Tidak punya tombol "Riwayat" (inkonsisten dgn master lain) |
-| 20 | Master Operasional ▸ Master CS | /master/cs | List/tabel CRUD | "Tambah Customer Service" (link → /master/cs/tambah), Filter, Riwayat | Tidak | 1 data, expandable "2 Vendor". Title tab browser: "Master Customer Service" |
-| 21 | Manajemen Vendor | /manajemen-vendor | List/tabel CRUD | "Tambah Vendor" (link → /manajemen-vendor/tambah), Filter | Tidak | 13 data, status "Menunggu"/"Aktif"/"Tidak Aktif" |
+| 19 | Master Operasional ▸ Master Sopir | /master/sopir | List/tabel CRUD | "Tambah Sopir", Filter | Tidak | Dikelompokkan per vendor (11 vendor per 2026-12-03; sebelumnya 2). Tidak punya tombol "Riwayat" (inkonsisten dgn master lain) |
+| 20 | Master Operasional ▸ Master CS | /master/cs | List/tabel CRUD | "Tambah Customer Service" (link → /master/cs/tambah), Filter, Riwayat | Tidak | 1 data, expandable "5 Vendor" (2026-12-03; sebelumnya 2). Title tab browser: "Master Customer Service" |
+| 21 | Manajemen Vendor | /manajemen-vendor | List/tabel CRUD | "Tambah Vendor" (link → /manajemen-vendor/tambah), Filter | Tidak | 36 data (2026-12-03; sebelumnya 13), status "Menunggu"/"Aktif"/"Tidak Aktif" |
 | 22 | Pengaturan Akun | /pengaturan-akun | List/tabel, 2 tab | Tab "Sub User"/"Hak Akses" ⚠️, "Tambah Sub User", Riwayat, Filter | Tidak | Tab "Hak Akses" intermiten — 2026-09-05 siang berfungsi (7 data, URL `?tab=hak-akses`); lihat Temuan Janggal #2 |
 | 23 | Akun Saya | /akun-saya | Detail/profile | "Edit Informasi", "Ubah Password", Riwayat | Tidak | Menampilkan Nama, Email, No WA, Bagian Staff |
 | 24 | Pengaturan Sistem | /setting/sistem | Form setting (accordion) | Batal, Simpan | Tidak | Isi accordion **entitlement-gated** (REQ-058/068 oms000) — historis (2026-08-23 & 2026-09-05) tercatat **8 accordion**: Durasi Kedaluwarsa Undangan Vendor, Notifikasi Lokasi, Deteksi Tidak Update, Deteksi Keluar Jalur, Koridor Historis, Notifikasi Dini Berisiko Terlambat, Nomor WhatsApp CS, Pembatasan Kelayakan Armada (radio "Mode Pengecekan", live = Tidak Ada Pengecekan). **Update 2026-09-07**: dengan entitlement live OMS-only, halaman ini hanya menampilkan **2 item** (Durasi Kedaluwarsa Undangan Vendor + Nomor WhatsApp CS) — sesuai REQ-068, kontras dengan catatan 8-item lama; riwayat perubahan entitlement tenant belum dikonfirmasi, lihat `explore/oms000-jenis-produk.md`. **Tidak ada toggle Auto Stuffing** (UI + API `setting/system`, dicek 2026-08-23 & 2026-09-05) — Temuan #18 |
@@ -345,6 +347,151 @@ Order FTL/FCL Dibatalkan (`ORD8497566750`, `ORD8494748312`, `ORD8330780552`, `OR
 - Admin (Detail Order, popup Data No. Perjalanan, Detail Penugasan) **masih tanpa link** ke `/tracking` (konsisten 2026-09-04).
 
 Screenshot: 14 file prefix `oms022-*` di `artifacts/screenshots/explore/` — `oms022-public-tracking-awal.png`, `-notfound.png`, `-kartu-ringkas.png`, `-modal-verifikasi.png`, `-verifikasi-salah.png`, `-detail-stepper-riwayat.png`, `-direct-url-tanpa-verifikasi.png`, `-multi-chip.png`, `-riwayat-kosong.png`, `-mobile.png`, `-ltl-resi-detail.png`, `-multi-alamat-ORD7997900707.png`, `-multi-alamat-ORD8338721286.png`, `oms022-admin-detail-order-ORD8331456722-dibatalkan-resi.png`.
+
+## Re-explore General — 2026-12-03 (Admin Utama, entitlement OMS+TMS)
+
+Read-only, Playwright lokal headless (`artifacts/explore-scripts/explore-20261203.js`). Brand sidebar: "Prahu Hub - OMS1". Landing `/monitoring`. 4 grup sidebar (Dashboard, Master Wilayah, Master Operasional, Pusat Notifikasi), 27 route. Screenshot: `artifacts/screenshots/explore/map-20261203-<slug>.png` (28 file).
+
+| # | Modul | Route | Jenis Halaman | Aksi Utama | Ada Dokumen Skenario? | Catatan |
+|---|---|---|---|---|---|---|
+| 1 | Dashboard ▸ Monitoring | /monitoring | Dashboard (peta + filter tahapan) | Filter tahapan, Riwayat, Lacak | Tidak | Landing; semua chip 0 |
+| 2 | Dashboard ▸ Tracking & Location | /tracking-location | Form cari + 2 tab | Cari, Reset, Bagikan | Tidak | Muncul lagi; tab "Pengiriman Berjalan"/"Pengiriman Selesai" |
+| 3 | Dashboard ▸ Progres Pengiriman | /progres-pengiriman | Dashboard/list | Refresh, Filter | Tidak | Muncul lagi |
+| 4 | Dashboard ▸ Operasional | /dashboard-operasional | Dashboard analitik | Periode, Export, Tipe Order | Ya, `oms2324-dashboard` | |
+| 5 | Dashboard ▸ Distribusi & Muatan | /dashboard-distribusi | Dashboard (peta + Utilitas Armada) | Periode, Export, Kota | Ya, `oms2324-dashboard` | |
+| 6 | Order | /order | List | Buat Order, Batch Order, Riwayat Pembatalan, Filter | Ya: oms012–015 | Tombol kini "Riwayat Pembatalan" (cek: revert atau beda versi?) |
+| 7 | Penugasan Tracking | /penugasan-tracking | List | Tambah Penugasan, Filter | Ya, `oms017` | 349 data |
+| 8 | Simulasi Muatan | /simulasi-muatan | Wizard/kalkulasi | Pilih Barang, Cek Visualisasi, Lanjutkan Order | Tidak | |
+| 9 | Master Wilayah ▸ Provinsi | /master/provinsi | List CRUD | Tambah, Filter, Riwayat | Tidak | 38 |
+| 10 | Master Wilayah ▸ Kota | /master/kota | List CRUD | idem | Tidak | 514 |
+| 11 | Master Wilayah ▸ Kecamatan | /master/kecamatan | List CRUD | idem | Tidak | 7.285 (sebelumnya 7.286) |
+| 12 | Master Wilayah ▸ Kelurahan | /master/kelurahan | List CRUD | idem | Tidak | 83.763 |
+| 13 | Master Operasional ▸ Drop Point | /master/customer | List CRUD | Tambah Perusahaan, Filter, Riwayat | Tidak | 18; heading vs tombol tidak konsisten |
+| 14 | Master Operasional ▸ Waktu Perjalanan | /master/waktu-perjalanan | List CRUD | Tambah, Perbarui, Filter | Tidak | 49 |
+| 15 | Master Operasional ▸ Pelabuhan | /master/pelabuhan | List CRUD | idem | Tidak | 17 |
+| 16 | Master Operasional ▸ Pelayaran | /master/pelayaran | List CRUD | idem | Tidak | 4 (sebelumnya 9, belum dijelaskan) |
+| 17 | Master Operasional ▸ Barang | /master/barang | List CRUD | Tambah, Filter | Ya, `oms-master-barang` | 40 |
+| 18 | Master Operasional ▸ Kemasan | /master/kemasan | List CRUD | idem | Tidak | 10 |
+| 19 | Master Operasional ▸ Unit | /master/unit | List, 3 tab | Tambah Armada, Filter Vendor | Tidak | 11 (tab Armada) |
+| 20 | Master Operasional ▸ Sopir | /master/sopir | List CRUD | Tambah Sopir, Filter | Tidak | 11; tanpa tombol Riwayat |
+| 21 | Master Operasional ▸ CS | /master/cs | List CRUD | Tambah CS, Filter, Riwayat | Tidak | 1 data, "5 Vendor" |
+| 22 | Manajemen Vendor | /manajemen-vendor | List CRUD | Tambah Vendor, Filter | Tidak | 36 |
+| 23 | Pengaturan Akun | /pengaturan-akun | List, 2 tab | Tambah Sub User | Tidak | 6 sub user |
+| 24 | Akun Saya | /akun-saya | Detail profil | Edit Informasi, Ubah Password | Tidak | |
+| 25 | Pengaturan Sistem | /setting/sistem | Form (accordion) | Batal, Simpan | Tidak | 9 accordion |
+| 26 | Pusat Notifikasi ▸ Pengaturan | /setting/general | Form toggle | Batal, Simpan | Tidak | |
+| 27 | Pusat Notifikasi ▸ Preferensi | /setting/preferensi-notifikasi | Form per kategori | Batal, Simpan | Tidak | |
+
+Perubahan struktural: sidebar 25 → 27 route (Tracking & Location dan Progres Pengiriman kembali, konsisten dengan TMS aktif sejak 2026-11-27). Kolom "Ada Dokumen Skenario?" di tabel lama untuk Operasional/Distribusi/Master Barang kini "Ya".
+
+Temuan janggal baru: widget "Kuota Order" tidak terdeteksi (sebelumnya 8/200; perlu cek manual); konsol: pelanggaran CSP berulang (Google Fonts, cloudflareinsights) + satu 401 saat login; tab "Hak Akses" Pengaturan Akun belum diverifikasi ulang. Tidak ada halaman blank/loading macet.
+
+## Re-explore Mendalam — 2026-12-03 (putaran 2: tab, accordion, filter, form Tambah, Riwayat)
+
+Read-only; skrip `artifacts/explore-scripts/explore-deep-20261203.js` (+ `explore-deep-sections.js`), JSON mentah `artifacts/explore-out/*.json`, 26 screenshot full page `artifacts/screenshots/explore/full-20261203-<slug>.png`. Setiap Batal memunculkan konfirmasi Tidak/Ya; tidak ada data tersimpan.
+
+### Pola umum halaman list/master
+- Panel Filter tersembunyi sampai tombol Filter diklik; isi: input teks + dropdown custom (listbox), tombol Reset/Terapkan. Page size 10/20/50/100.
+- Riwayat = halaman `/master/riwayat/<slug>` (bukan modal), 2 tab: Riwayat Perubahan (No/Nama/Tanggal Perubahan/Diubah Oleh/Total Perubahan) dan Riwayat Penghapusan (…/Tanggal Dihapus/Dihapus Oleh). Tidak ada Riwayat di list Master Sopir dan Manajemen Vendor.
+- Form Tambah master = halaman `/…/tambah` (bukan modal): Kembali, Tambah Baris Input (bulk), Batal, Simpan; banyak master punya Download Template + Import Data. Validasi sisi aplikasi (atribut `required` tidak dipakai).
+
+### Master Unit (`/master/unit`, 3 tab)
+- **Armada**: kolom No/Nama Vendor/Jumlah Armada/Tanggal Update/Kelola Armada (12 baris per vendor). Filter: Nama Vendor, Jumlah Armada, Tanggal Update. Tambah: `/master/unit/tambah-armada` (Vendor*, Jenis Armada* [8 opsi], No. Polisi*). Kelola: `/master/unit/armada/{vendorId}/kelola` (kolom Jenis Armada/No. Polisi/Status/Aksi; filter + Riwayat).
+- **Jenis Armada** (10 data): kolom Jenis/Dimensi (P,L,T cm)/Volume/Kapasitas/Status/Aksi. Tambah `/master/jenis-armada/tambah`: Jenis*, Panjang/Lebar/Tinggi*, Volume (auto, disabled), Kapasitas*.
+- **Jenis Kontainer** (11 data): struktur sama; Tambah `/master/unit/tambah-jenis-kontainer`.
+
+### Pengaturan Akun
+- **Sub User** (6 data): kolom Nama/Email/Bagian Staff/Status/Aksi (Lihat, Edit, Hapus); Filter, Riwayat `/pengaturan-akun/sub-user/riwayat`. Tambah: Nama*, Email*, WhatsApp*, Bagian Staff*, Password*, Konfirmasi*; Hak Akses: radio Pilih / Buat Hak Akses (dropdown 11 opsi).
+- **Hak Akses** (`?tab=hak-akses`, 11 data; berfungsi 3/3 percobaan, tidak intermiten kali ini): kolom Nama/Deskripsi/Total Akses/Aksi. Detail `/pengaturan-akun/hak-akses/{uuid}`: Informasi Umum + matriks per modul dengan level Akses Penuh/Lihat Saja/Tidak Ada Akses; Order punya cakupan data (Semua/Sendiri) + Jenis Pengiriman FTL/LTL/FCL/LCL; Penugasan, Monitoring, Progres, Tracking & Location punya cakupan data; modul master per item; 15 jenis notifikasi (toggle). Tambah: Nama*, Deskripsi, "Terapkan Cepat ke Semua Modul".
+
+### Pengaturan Sistem (`/setting/sistem`) — 8 accordion (bukan 9)
+1 Durasi Kedaluwarsa Undangan Vendor (2 Jam) · 2 Notifikasi Lokasi (radius 5 km) · 3 Deteksi Tidak Update (30 Menit) · 4 Deteksi Keluar Jalur (koridor 500 "km", 3 titik GPS, 10 menit) · 5 Koridor Historis (min 30 trip) · 6 Notifikasi Dini Berisiko Terlambat (15 menit) · 7 Nomor WhatsApp CS (kosong) · 8 Pembatasan Kelayakan Armada (radio: Armada Dibatasi / Peringatan / Tidak Ada Pengecekan; KIR & Pajak STNK). Tidak ada accordion Auto Stuffing/add-on lain.
+
+### Notifikasi
+`/setting/general`: switch global (10/10 aktif) + per item (Order ×3, Tracking ×3, Monitoring & Tracking ×3, KIR Armada ×1 Email+Push). `/setting/preferensi-notifikasi`: Order 3/3, Tracking 3/3, Monitoring 3/3, KIR 2/2. Semua ON.
+
+### Filter list utama
+- **Order**: ID Order, Jenis Order, Vendor, Nomor DO, Tanggal Buat, Tanggal Permintaan Muat, Pengirim, Penerima, Kota Asal/Tujuan, Tipe Pengiriman (Normal/Multipickup/Multidrop/Multipoint), Drop Point Asal/Tujuan, Status (14 opsi: Isi Data Pengiriman/Muatan/Vendor, Review Order, Menunggu Penugasan, Menunggu Konfirmasi, Ditolak, Konfirmasi Jadwal, Menunggu Jadwal, Ditugaskan, Proses Pengiriman, Terkirim, Dibatalkan).
+- **Penugasan**: ID Order, Jenis Pengiriman, Vendor, Nomor DO, Kota Asal/Tujuan, Nopol/No. Kontainer, Sopir/Petugas, Tgl Permintaan Muat, Tahapan Tracking, Status (Belum Berangkat/Dalam Perjalanan/Selesai).
+- **Master** (ringkas): Provinsi (nama, status) · Kota (kota, provinsi, status) · Kecamatan (+kota) · Kelurahan (+kode pos) · Drop Point (perusahaan, alias, PIC, WA PIC, status) · Waktu Perjalanan (rute, waktu, sumber data) · Pelabuhan (UN Code, nama, kota, status) · Pelayaran · Barang (SKU, nama, kemasan, kubikasi, berat, status) · Kemasan · Sopir (vendor, jumlah, tgl update; Kelola Sopir `/master/sopir/{vendorId}/kelola`) · CS · Manajemen Vendor (nama, alias, status Menunggu/Aktif/Tidak Aktif, email, WA, pengelola, CS PJ, WA CS).
+
+### Form Tambah (* wajib)
+Provinsi: Provinsi* · Kota: Provinsi*, Kota* · Kecamatan: Provinsi*, Kota* (dependen), Kecamatan* · Kelurahan: +Kelurahan*, Kode Pos* · Drop Point: Nama Perusahaan*, lalu Data Drop Point (Nama*, PIC*, WA PIC*, Link Maps, Provinsi→Desa*, Kode Pos auto, Alamat*, peta OSM, Catatan) · Waktu Perjalanan: Kota Asal*, Kota Tujuan*, Kota Transit, toggle Isi Manual/Berdasarkan Riwayat, Waktu* · Pelabuhan: UN Code*, Nama*, Kota* · Pelayaran: Nama*, Logo* · Barang: SKU*, Nama*, Kemasan*, Berat*, P/L/T*, Kubikasi auto, Nilai Barang opsional · Kemasan: Nama* · Sopir: Vendor*, Nama*, WA* · CS: Nama*, WA* · Vendor: Metode Registrasi* (Mandiri/Dibantu Admin), Pengelola* (Vendor/Admin; Mandiri hanya untuk Vendor), Nama Perusahaan*, Email*.
+
+### Order
+- List: Buat Order, Filter, Batch Order, Riwayat Pembatalan (`/order/riwayat-pembatalan`, 113 data), kebab per baris; 29 halaman. Kolom: ID+Vendor / Kota+Warehouse Asal / Kota+Warehouse Tujuan / Total Harga / Status / aksi.
+- Widget Kuota: "Kuota Penggunaan 0/300 0%" di sidebar bawah semua halaman (bukan di /order) — nilai 0 padahal ratusan order.
+- Buat Order Step 1 `/order/buat`: kartu FTL/FCL/LTL/LCL; Jenis Armada*, Jumlah Armada*; Data Pengirim/Penerima (Drop Point*, PIC*, WA*, alamat auto, Catatan, Tambah Drop Point/Lokasi Muat/Bongkar); Batal / Simpan ke Draf / Selanjutnya.
+- Batch Order `/order/batch`: pilih Tipe Pengiriman* (kartu); Template/Import muncul setelah kartu dipilih (tidak diklik).
+- Menu Aksi (selalu 6–7 item, yang tak berlaku disabled + alasan): Detail / Lihat Nomor DO (Terkirim) / Lanjutkan Pengisian / Edit / Batalkan Order / Order Kembali / Riwayat Perubahan. Proses Pengiriman & Terkirim: Lanjutkan & Batalkan disabled, Edit tetap aktif. Dibatalkan: Lanjutkan/Edit/Batalkan disabled.
+
+### Penugasan Tracking
+349 data, 18 halaman. Aksi baris: Detail, **Bagikan Tracking**, Riwayat Perubahan. Tambah `/penugasan-tracking/tambah`: satu field "Pilih Order*" (kartu order); field lain muncul setelah order dipilih. Detail `/penugasan-tracking/{uuid}`: Detail Data Order, Informasi Penugasan (+Riwayat Penugasan), History Tracking (tab Per Lokasi/Timeline; Detail/Edit per tahapan), tombol Lihat Tracking.
+
+### Halaman lain
+`/tracking` publik: input Nomor DO (maks 10, koma/spasi), Lacak Pengiriman, panduan 2 langkah (diakses dengan sesi aktif). `/tracking-location`: Nopol/No. Kontainer* (28 opsi) + ID Order* (30 opsi), Cari/Reset/Bagikan, empty state panel kanan. `/simulasi-muatan`: toggle Armada/Kontainer, checkbox kapasitas berat, tabel barang kosong, Pilih Barang/Cek Visualisasi/Lanjutkan Order (disabled). `/akun-saya`: Edit Informasi inline (Nama*, Email*, WA*), Ubah Password (OTP email → Lanjutkan), Riwayat `/akun-saya/riwayat`.
+
+### Temuan janggal baru
+1. Tombol/heading `/order` tetap "Riwayat Pembatalan" (113 data, peta lama 62); order Dibatalkan juga tampil di list utama.
+2. Pengaturan Sistem: "Batas Koridor Sekeliling Jalur" = 500 dengan satuan **km** (tidak masuk akal, kemungkinan meter); Nomor WA CS kosong.
+3. Matriks notifikasi Hak Akses 15 jenis vs Pengaturan Notifikasi 10 dan Preferensi 11 (Berangkat Muat, Kapal Berlayar/Sandar, Berangkat Bongkar, Keluar Jalur, Berpotensi Terlambat tak muncul di halaman pengaturan).
+4. Kuota Penggunaan 0/300 walau ada ratusan order.
+5. Route Tambah Master Unit tidak konsisten; ejaan konfirmasi Batal berbeda ("membatalkan ?" vs "membatalkan?").
+6. Master Pelayaran: field Logo bertipe teks + tombol Pilih File, placeholder "Masukkan Logo Pelayaran" membingungkan.
+7. Dropdown filter Pelabuhan/Drop Point tanpa placeholder "Pilih Status" (master lain ada).
+8. Console: CSP berulang (Google Fonts, cloudflareinsights) + satu 401. Riwayat Penghapusan berisi sisa data QC lama.
+
+### Belum tercapai
+Aksi baris untuk status draf/Menunggu Konfirmasi/Ditolak/dll (tidak ada di halaman 1–3 /order, filter belum diterapkan); wizard Buat Order setelah Step 1; field Tambah Penugasan setelah order dipilih; Template/Import Batch (memicu download); Edit/Riwayat Hak Akses; isi Total Perubahan di Riwayat; `/tracking` tanpa login.
+
+## Re-explore Celah — 2026-12-03 (putaran 3)
+
+Read-only; skrip `artifacts/explore-scripts/explore-gap-20261203.js`, JSON di `artifacts/explore-out/`, template di `artifacts/explore-out/batch-templates/`. Tidak ada klik item aksi, Simpan, Simpan ke Draf, Selanjutnya, atau import.
+
+### /order — filter Status & menu Aksi
+| Status | Data | Menu Aksi (baris pertama) |
+|---|---|---|
+| Isi Data Pengiriman | 18 | semua aktif kecuali Order Kembali (disabled) |
+| Isi Data Muatan | 13 | idem + Lihat Nomor DO (LCL) |
+| Isi Data Vendor | 8 | idem Isi Data Pengiriman |
+| Review Order | 15 | idem + Lihat Nomor DO (LCL) |
+| Menunggu Konfirmasi / Ditolak / Konfirmasi Jadwal / Menunggu Jadwal | 0 | tidak ada baris, menu tidak bisa dicatat |
+
+- Alasan Order Kembali disabled: "Order Kembali baru tersedia setelah order disubmit. Status order ini: <status>". Lanjutkan Pengisian dan Edit aktif di semua status draf.
+- Filter Status bertahan setelah reload; label tombol Filter berubah saat filter aktif (locator nama persis gagal; Reset dulu).
+
+### /penugasan-tracking/tambah (setelah pilih order, tanpa Simpan)
+Daftar "Pilih Order*" = 27 order belum ditugaskan.
+- **FTL**: seksi Armada 1 — Armada* (radio Pilih Dari Master / Isi Data Manual; dropdown No. Polisi/Jenis Armada), Sopir* (radio sama; dropdown Sopir/No. WA), Mode Penugasan*; Batal/Simpan.
+- **LTL**: struktur sama FTL; dropdown armada/sopir kosong untuk vendor tanpa master.
+- **FCL**: tanpa armada/kontainer; hanya jadwal kapal — Jenis Jadwal Kapal* (Direct/Connecting), Pelayaran* (4), Nama Kapal*, Voyage*, Closing Time*, ETD*, ETA*; tombol **"Simpan Semua"**.
+- **LCL**: Kontainer 1 (No. Kontainer*, No. Segel*), Armada Muat*, Sopir Muat*, Mode Penugasan*, + jadwal kapal seperti FCL; tombol Simpan.
+- Opsi Mode Penugasan belum dibuka.
+
+### Batch Order (`/order/batch`)
+Tiap kartu menampilkan: Download Template Excel, area upload (maks 4 MB), Batal, Import Batch Order.
+- Template **LTL dan LCL** terunduh. Header LTL: No, Kota/Kab Asal*, Kota/Kab Tujuan*, Droppoint Asal*, PIC Pengirim, WA PIC Pengirim, Droppoint Tujuan*, PIC Penerima, WA Penerima, Deskripsi Barang*, No DO, Berat, Kubikasi, Vendor*, Tgl Permintaan Muat*, Waktu Perjalanan (Jam)*, Harga*, PPN, PPH. LCL: kolom 2–3 menjadi Pelabuhan Asal*/Tujuan*.
+- Catatan format di template: ';' untuk multi drop point (hanya FTL/FCL); '#' antar armada, ';' antar item; PIC/WA kosong diambil dari master Drop Point; tanggal DD/MM/YYYY hh:mm. Catatan menyebut kolom "Jumlah" yang tidak ada di header LTL/LCL.
+- **KOREKSI 2026-12-03 (Chrome headed): bukan bug.** Pada FTL dan FCL, "Download Template Excel" adalah tombol dropdown (ikon chevron) yang membuka menu 4 opsi: Normal / Multipickup / Multidrop / Multipoint; tiap opsi memanggil `GET /api/order/batch/template?serviceType=<FTL|FCL>&exampleType=<normal|multipickup|multidrop|multipoint>`. LTL/LCL tidak punya menu (langsung unduh, `exampleType=normal`). Delapan template FTL/FCL terunduh ke `artifacts/explore-out/batch-templates-chrome/`. Diagnosis headless sebelumnya keliru karena klik tombol tidak membuka menu yang kemudian diklik.
+- Header FTL: No, Jenis Armada*, Jumlah*, Droppoint Asal*, PIC Pengirim, WA PIC Pengirim, Droppoint Tujuan*, PIC Penerima, WA Penerima, Deskripsi Barang*, No DO, Berat (Kg), Kubikasi (m³), Vendor*, Tgl Permintaan Muat*, Waktu Perjalanan (Jam)*, Harga*, PPN (%), PPH (%). Header FCL: sama, dengan tambahan Pelabuhan Asal*, Pelabuhan Tujuan* (kolom 2–3) dan Metode Pengiriman* (setelah Jumlah*). Keempat varian (Normal/Multipickup/Multidrop/Multipoint) punya header identik; yang berbeda hanya contoh isi (multi nilai dipisah ';' pada Droppoint/PIC/Barang/DO/Berat/Kubikasi). Contoh isi memakai Jenis Armada "Tronton Wings" (FTL) dan "20 Feet" (FCL) yang tidak sama persis dengan nama di master Jenis Armada (mis. "Tronton", "Trailer 20 Feet") — perlu dicek apakah import mencocokkan nama persis.
+
+### Hak Akses & Riwayat
+- Edit Hak Akses `/pengaturan-akun/hak-akses/{uuid}/edit`: Nama*, Deskripsi, Terapkan Cepat, matriks sama dengan Detail; Batal/Simpan.
+- Riwayat Hak Akses `/pengaturan-akun/hak-akses/riwayat`: tab Perubahan (No/Nama/Tgl Perubahan/Diubah Oleh/Total Perubahan) dan Penghapusan (1 data).
+- Klik "N Perubahan" membuka sub-tabel inline: No / Field / Data Sebelum / Data Sesudah (contoh: Status Aktif → Tidak Aktif; Nomor Polisi B7867TY → B7867TYT). Teruji di provinsi, kota, barang, customer, unit, jenis-armada.
+
+### /tracking publik tanpa login
+HTTP 200, tanpa redirect, tanpa sidebar. Title "Lacak Pengiriman | Prahu Hub - OMS1"; input Nomor DO + Lacak Pengiriman; sama dengan tampilan saat login.
+
+### Temuan janggal baru
+1. ~~Download Template FTL/FCL tidak bereaksi~~ — DICABUT 2026-12-03: tombol itu dropdown 4 opsi (lihat koreksi di atas).
+2. Dropdown armada/sopir Tambah Penugasan kosong untuk vendor "Nama Perusahan" (konsisten dengan gap data master).
+3. FCL memakai "Simpan Semua", tipe lain "Simpan".
+4. Order draf tampil di list utama dengan vendor/kota "-" dan Rp. 0.
+5. Riwayat Perubahan Barang bercampur entri "AUTOTEST-20261202 ..." dengan data nyata.
+
+### Masih belum tercapai
+Menu Aksi status Menunggu Konfirmasi/Ditolak/Konfirmasi Jadwal/Menunggu Jadwal (0 data); Detail di Riwayat Penghapusan; opsi Mode Penugasan; konfirmasi Batal Edit Hak Akses tidak tertangkap; wizard Buat Order setelah Step 1 (sengaja tidak dilakukan, aksi tulis).
 
 ## Ringkasan Kesiapan Test
 

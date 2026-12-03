@@ -35,8 +35,8 @@
 | SCR-00 | Logout | `getByRole('button', { name: 'Logout' })` | role+name | Teks persis "Logout" (koreksi lama: "Keluar" salah-match ke tombol dashboard lain). |
 | S-01 | Buat Order | `getByRole('button', { name: 'Buat Order' })` | role+name | Navigasi `/order/buat`. Berfungsi normal (bug lama sudah resolved). |
 | S-01 | Batch Order | `getByRole('button', { name: 'Batch Order' })` | role+name | Navigasi `/order/batch`. |
-| S-01 | Order Tidak Aktif (dulu "Riwayat Pembatalan", diganti 2026-11-23) | `getByRole('button', { name: 'Order Tidak Aktif' })` | role+name | Ikon `lucide-history`. Navigasi tetap `/order/riwayat-pembatalan` (URL sengaja tidak diganti). |
-| S-01 | Dropdown jumlah data | `locator('select').first()` | TIDAK STABIL | Native select tanpa label; opsi `10/20/50/100`. |
+| S-01 | ~~Order Tidak Aktif~~ **[TIDAK ADA live 2026-12-03 — label kembali "Riwayat Pembatalan", lihat Harvest 2026-12-03]** (dulu "Riwayat Pembatalan", diganti 2026-11-23) | `getByRole('button', { name: 'Order Tidak Aktif' })` | role+name | Ikon `lucide-history`. Navigasi tetap `/order/riwayat-pembatalan` (URL sengaja tidak diganti). |
+| S-01 | Dropdown jumlah data (native select; revisi: tetap tanpa id/label) | `locator('select').first()` | TIDAK STABIL | Native select tanpa label; opsi `10/20/50/100`. |
 | S-01 | Salin ID Order baris | `getByRole('button', { name: /^Salin ORD/ })` | role+name | Dinamis per order. |
 | S-01 | Chip Multipickup/Multidrop | `getByRole('button', { name: 'Multipickup' })` / `'Multidrop'` scoped ke row | role+name | Baik di kolom Kota Asal maupun Kota Tujuan. |
 | S-01 | Aksi baris | `row.getByRole('button', { name: 'Aksi' })` | role+name (tidak unik, perlu scope row) | Tanpa aria-label sendiri; scoping wajib via row. |
@@ -48,7 +48,7 @@
 | S-01 | Menu Aksi — Lanjutkan Pengisian | `getByRole('button', { name: 'Lanjutkan Pengisian' })` scoped ke menu | role+name | Selalu dirender; `disabled` + tooltip status utk order yang bukan status pengisian. |
 | S-01 | Menu Aksi — Order Kembali | `getByRole('button', { name: 'Order Kembali' })` scoped ke menu | role+name | — |
 | S-01 | Menu Aksi — Riwayat Perubahan | `getByRole('button', { name: 'Riwayat Perubahan' })` scoped ke menu | role+name | Navigasi `/order/{uuid}/riwayat`. |
-| SCR-02 | Filter panel (ID Order/Vendor/Kota/Tanggal/Tipe/Drop Point/Pengirim/Penerima/Status, Reset, Terapkan) | tidak berubah dari harvest 2026-09-14 | role+name/placeholder | Lihat detail lengkap di riwayat git file ini bila perlu; tidak diverifikasi ulang penuh sesi ini karena di luar cakupan revisi wizard, hanya dicek render awal `/order` — masih identik. |
+| SCR-02 | **[DIREVISI 2026-12-03: kini ada id stabil `#order-filter-*`, lihat Harvest 2026-12-03]** Filter panel (ID Order/Vendor/Kota/Tanggal/Tipe/Drop Point/Pengirim/Penerima/Status, Reset, Terapkan) | tidak berubah dari harvest 2026-09-14 | role+name/placeholder | Lihat detail lengkap di riwayat git file ini bila perlu; tidak diverifikasi ulang penuh sesi ini karena di luar cakupan revisi wizard, hanya dicek render awal `/order` — masih identik. |
 | S-03 | Heading Step 1 | `getByRole('heading', { name: 'Jenis Pengiriman' })` | role | **BUKAN** "Jenis Pengiriman dan Rute" (judul itu khusus Detail/Edit/Review, lihat Temuan ground truth). |
 | S-03 | Kartu FTL | `getByRole('button', { name: 'FTL Full Truck Load' })` | role+name | Plain button, BUKAN radio (Temuan #4). Default terselect saat wizard dibuka. |
 | S-03 | Kartu FCL | `getByRole('button', { name: 'FCL Full Container Load' })` | role+name | idem. |
@@ -195,3 +195,114 @@
 - Selector stabil (role+name, placeholder, text-partial yang terverifikasi, atau id `#cancelReason`): **~78**.
 - Selector TIDAK STABIL / perlu scoping manual (ikon hapus tanpa aria-label, native select, kartu rekomendasi teks gabungan, datetime picker custom, index-based Harga/PPN/PPh): **~17**.
 - **15 temuan struktural signifikan** dicatat di atas, termasuk 1 kontradiksi langsung dengan premis oms014 (Auto Stuffing live AKTIF, bukan OFF) dan 1 koreksi ground truth ui-inventory (Pelabuhan Asal/Tujuan/Jenis Kontainer FCL Edit Order ternyata EDITABLE, bukan read-only).
+
+---
+
+# Harvest 2026-12-03
+
+- **Metode**: Playwright lokal headless (`artifacts/explore-scripts/harvest-order-penugasan-20261203.js`, `-b.js`, `-c.js`; Node via `lib.js`), Admin Utama (akun #1), STRICT read-only: tidak ada Simpan / Simpan ke Draf / Selanjutnya / import / klik item Aksi. JSON mentah: `artifacts/explore-out/harvest-20261203/`. Screenshot: `artifacts/screenshots/explore/harvest-20261203-*.png`.
+- **Cakupan**: `/order` (tombol, Filter + 14 opsi Status, kebab Aksi), `/order/riwayat-pembatalan`, `/order/batch` (4 kartu), `/order/buat` Step 1 (FTL/FCL/LTL/LCL, lalu Batal). Selain itu isi map 2026-09-20 TIDAK diverifikasi ulang (Step 2-4, Detail, Edit, modal) dan dianggap berlaku sampai ada harvest baru.
+- **Temuan kunci vs map 2026-09-20**:
+  1. **Id stabil sekarang ADA** di Panel Filter `/order`: pola `#order-filter-<field>`. Prioritas selector ke-2 (id stabil) mengalahkan `role+name`. Semua dropdown custom = `button[aria-haspopup="listbox"]` + `[role=listbox]` + `[role=option]` (tanpa kotak cari).
+  2. **Label default dropdown filter berubah**: bukan lagi "Pilih ..." tetapi "Semua Jenis / Semua Kota / Semua Tipe / Semua Drop Point / Semua Status". Locator berbasis nama lama gagal.
+  3. **Tombol "Order Tidak Aktif" TIDAK ADA**: label tombol (dan heading halaman "Riwayat Pembatalan Order") kembali **"Riwayat Pembatalan"**. Route tetap `/order/riwayat-pembatalan`.
+  4. **Label tombol Filter berubah saat filter aktif**: accessible name menjadi `Filter 1 1 filter aktif` (innerText `Filter\n1\n1 filter aktif`); `getByRole('button',{name:'Filter'})` exact GAGAL. Pakai `{ name: /^Filter/ }`. Filter bertahan setelah reload; Reset mengembalikan ke `Filter`.
+  5. Tabel memakai `tbody tr` dengan **baris spacer pertama** (`<td colspan=5>` tanpa isi) di tiap baris data: `locator('tbody tr').first()` TIDAK berisi tombol. Pakai `tbody tr:has(button)`. Tombol Aksi = `button[title="Aksi"]` (tanpa aria-label), tombol terakhir di baris.
+  6. Menu Aksi `/order` untuk status Ditugaskan kini: Detail, Lanjutkan Pengisian (disabled), Edit, Batalkan Order, Order Kembali, Riwayat Perubahan (6 item; tanpa Lihat No. Perjalanan/No. Resi pada baris yang diuji). Kontainer menu = `div` polos (tanpa role=menu).
+  7. `/order/batch`: kartu LTL berlabel **"LTL Less Than Truckload"** (satu kata), sedangkan Step 1 `/order/buat` memakai **"LTL Less Than Truck Load"** (dua kata). Input file tersembunyi: `input[type=file][accept=".xlsx"]` (tanpa id/name).
+  8. Heading Step 1 `/order/buat`: `Buat Order` (h2), `Jenis Pengiriman` (h3), `Data Pengirim`, `Data Penerima`. Tidak ada stepper terdeteksi pada Step 1 via query button/a.
+
+## Tabel Selector — Harvest 2026-12-03
+
+| SCR | Elemen | Selector terbaik | Sumber | Catatan |
+|---|---|---|---|---|
+| S-01 | Heading halaman | `getByRole('heading', { name: 'Daftar Order', level: 2 })` | role+name | h2. |
+| S-01 | Tombol Buat Order | `getByRole('button', { name: 'Buat Order' })` | role+name | Navigasi `/order/buat`. Tetap valid. |
+| S-01 | Tombol Batch Order | `getByRole('button', { name: 'Batch Order' })` | role+name | `/order/batch`. Tetap valid. |
+| S-01 | Tombol Riwayat Pembatalan | `getByRole('button', { name: 'Riwayat Pembatalan' })` | role+name | **KOREKSI**: bukan "Order Tidak Aktif". `/order/riwayat-pembatalan`. |
+| S-01 | Tombol Filter (toggle panel) | `getByRole('button', { name: /^Filter/ })` | role+name (regex) | Nama berubah jadi `Filter 1 1 filter aktif` saat filter aktif. |
+| S-01 | Page size | `locator('select').first()` | TIDAK STABIL | Native select tanpa id/label; opsi 10/20/50/100. Ada 1 select per halaman. |
+| S-01 | Filter ID Order | `#order-filter-idOrder` | id stabil | placeholder `Masukkan ID Order` (input text). |
+| S-01 | Filter Jenis Order | `#order-filter-jenisOrder` | id stabil | Dropdown custom (aria-haspopup=listbox), default `Semua Jenis`. Opsi: Semua Jenis, FTL - Full Truck Load, FCL - Full Container Load, LTL - Less Than Truck Load, LCL - Less Than Container Load. |
+| S-01 | Filter Vendor | `#order-filter-vendor` | id stabil | Input teks bebas (placeholder `Masukkan Vendor`), BUKAN dropdown. |
+| S-01 | Filter Nomor DO | `getByPlaceholder('Masukkan nomor DO')` / `input[name="Nomor DO"]` | placeholder / name | Tidak ada id. |
+| S-01 | Filter Tanggal Buat | `getByRole('button', { name: 'Pilih Tanggal' }).nth(0)` | TIDAK STABIL | 2 tombol identik "Pilih Tanggal" (Tanggal Buat, Tanggal Permintaan Muat); scope via label induk. |
+| S-01 | Filter Tanggal Permintaan Muat | `getByRole('button', { name: 'Pilih Tanggal' }).nth(1)` | TIDAK STABIL | idem. |
+| S-01 | Filter Pengirim | `#order-filter-pengirim` | id stabil | placeholder `Masukkan Nama Pengirim`. |
+| S-01 | Filter Penerima | `#order-filter-penerima` | id stabil | placeholder `Masukkan Nama Penerima`. |
+| S-01 | Filter Kota Asal | `#order-filter-kotaAsalId` | id stabil | Dropdown custom, default `Semua Kota`; opsi kota/kabupaten (mulai Kota Tebing Tinggi...). |
+| S-01 | Filter Kota Tujuan | `#order-filter-kotaTujuanId` | id stabil | idem. |
+| S-01 | Filter Tipe Pengiriman | `#order-filter-tipePengiriman` | id stabil | Opsi: Semua Tipe, Normal, Multipickup, Multidrop, Multipoint. |
+| S-01 | Filter Drop Point Asal | `#order-filter-dropPointAsalId` | id stabil | Default `Semua Drop Point`. Ada nama ganda ("Gudang Surabaya" 2x) di opsi, pilih via index bila perlu. |
+| S-01 | Filter Drop Point Tujuan | `#order-filter-dropPointTujuanId` | id stabil | idem. |
+| S-01 | Filter Status | `#order-filter-status` | id stabil | Default `Semua Status`. 14 opsi: Semua Status, Isi Data Pengiriman, Isi Data Muatan, Isi Data Vendor, Review Order, Menunggu Penugasan, Menunggu Konfirmasi, Ditolak, Konfirmasi Jadwal, Menunggu Jadwal, Ditugaskan, Proses Pengiriman, Terkirim, Dibatalkan. |
+| S-01 | Opsi dropdown | `getByRole('option', { name: '<teks>', exact: true })` | role+name | Dropdown filter tanpa input cari (hasSearch=false). |
+| S-01 | Tombol Reset | `getByRole('button', { name: 'Reset', exact: true })` | role+name | Dalam panel filter. |
+| S-01 | Tombol Terapkan | `getByRole('button', { name: 'Terapkan', exact: true })` | role+name | idem. |
+| S-01 | Header tabel | `getByRole('columnheader', { name: 'ID Order Vendor' })` dst | role+name | 4 kolom: `ID Order Vendor`, `Kota Asal Warehouse Asal`, `Kota Tujuan Warehouse Tujuan`, `Total Harga Status` (+1 kolom aksi tanpa judul). |
+| S-01 | Baris data | `locator('tbody tr:has(button)')` | TIDAK STABIL | Ada baris spacer `td[colspan=5]` di antara; 10 baris data per halaman. |
+| S-01 | Salin ID Order | `getByRole('button', { name: /^Salin ORD/ })` | role+name | Dinamis per baris (aria-label). |
+| S-01 | Tombol Aksi baris | `row.getByTitle('Aksi')` | title | Tanpa aria-label/id; wajib scope row. |
+| S-01 | Menu Aksi item | `getByRole('button', { name: 'Detail', exact: true })` dst | role+name | Item: Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan (+ Lihat Nomor DO/No. Perjalanan/No. Resi bergantung status/jenis). Disabled via atribut `disabled`. Tidak ada role=menu. **Jangan klik Batalkan Order.** |
+| S-01 | Pagination | `getByTitle('Halaman pertama')` / `'Sebelumnya'` / `'Berikutnya'` / `'Halaman terakhir'`; nomor `getByRole('button',{name:'2'})` | title / role+name | Tombol ikon tanpa teks. |
+| S-RIW | Heading | `getByRole('heading', { name: 'Riwayat Pembatalan Order', level: 2 })` | role+name | `/order/riwayat-pembatalan`; breadcrumb link `Daftar Order` (`/order`). |
+| S-RIW | Tombol Kembali | `getByRole('link', { name: 'Kembali' })` | role+name | `a[href="/order"]`, aria-label "Kembali". |
+| S-RIW | Panel filter | TIDAK ADA | - | Halaman ini TIDAK punya tombol/panel Filter (hanya page size + tabel + pagination). |
+| S-RIW | Kolom tabel | `getByRole('columnheader', { name: 'ID Order Vendor' })` dst | role+name | Sama dengan list. |
+| S-RIW | Aksi baris | `row.getByTitle('Aksi')` | title | Menu 5 item: Detail, Lanjutkan Pengisian (disabled), Edit (disabled), Batalkan Order (disabled), Riwayat Perubahan. |
+| S-BATCH | Heading | `getByRole('heading', { name: 'Batch Upload Order' })` | role+name | h2; h3 `Tipe Pengiriman *`. |
+| S-BATCH | Kartu FTL | `getByRole('button', { name: /^FTL Full Truck Load/ })` | role+name | Plain button. |
+| S-BATCH | Kartu FCL | `getByRole('button', { name: /^FCL Full Container Load/ })` | role+name | |
+| S-BATCH | Kartu LTL | `getByRole('button', { name: /^LTL Less Than Truckload/ })` | role+name | **Satu kata "Truckload"** (berbeda dari Step 1). |
+| S-BATCH | Kartu LCL | `getByRole('button', { name: /^LCL Less Than Container Load/ })` | role+name | |
+| S-BATCH | Download Template Excel | `getByRole('button', { name: 'Download Template Excel' })` | role+name | Muncul setelah kartu dipilih; sama untuk keempat kartu. Template FTL/FCL TIDAK mengunduh di headless (lihat module-map 2026-12-03). |
+| S-BATCH | Input upload | `locator('input[type=file][accept=".xlsx"]')` | TIDAK STABIL | Tersembunyi, tanpa id/name; pakai `setInputFiles`. Maks 4 MB. |
+| S-BATCH | Batal | `getByRole('button', { name: 'Batal', exact: true })` | role+name | |
+| S-BATCH | Import Batch Order | `getByRole('button', { name: 'Import Batch Order' })` | role+name | **Disabled** sampai file dipilih. Tidak diklik. |
+| S-BATCH | Kembali | `getByRole('link', { name: 'Kembali' })` | role+name | `/order`. |
+| S-03 | Kartu FTL/FCL/LTL/LCL | `getByRole('button', { name: /^FTL Full Truck Load/ })` dst | role+name | Step 1. LTL = "LTL Less Than Truck Load" (dua kata). |
+| S-03 | Jenis Armada (FTL) | `getByRole('button', { name: 'Pilih Jenis Armada' })` | role+name | aria-haspopup=listbox. |
+| S-03 | Jumlah Armada (FTL) | `getByPlaceholder('Masukkan Jumlah Armada')` | placeholder | |
+| S-03 | Pelabuhan Asal/Tujuan (FCL, LCL) | `getByRole('button', { name: 'Pilih Pelabuhan Asal' })` / `'Pilih Pelabuhan Tujuan'` | role+name | |
+| S-03 | Jenis Kontainer (FCL) | `getByRole('button', { name: 'Pilih Jenis Kontainer' })` | role+name | |
+| S-03 | Jumlah Kontainer (FCL) | `getByPlaceholder('Masukkan Jumlah Kontainer')` | placeholder | |
+| S-03 | Metode Pengiriman (FCL/LCL) | `getByRole('button', { name: /^Door to Door/ })` / `/^Door to CY/` / `/^CY to CY/` / `/^CY to Door/` | role+name (regex) | 4 kartu (teks gabung deskripsi). FCL & LCL; tidak ada di FTL/LTL. |
+| S-03 | Drop Point Asal | `getByRole('button', { name: 'Pilih Drop Point Asal' })` | role+name | Wajib. |
+| S-03 | Pengirim | `getByRole('button', { name: 'Semua Pengirim' })` | role+name | Default `Semua Pengirim` (bukan placeholder "Pilih"). |
+| S-03 | PIC / WA Pengirim | `getByPlaceholder('Masukkan PIC Pengirim')` / `getByPlaceholder('Masukkan No. WhatsApp PIC').first()` | placeholder | Placeholder WA sama di Pengirim & Penerima (`.first()` / `.last()`). |
+| S-03 | Alamat Asal (auto, disabled) | `getByPlaceholder('Provinsi Asal')`, `'Kota/Kab. Asal'`, `'Kecamatan Asal'`, `'Desa/Kelurahan Asal'`, `getByPlaceholder('Kode Pos').first()`, `getByPlaceholder('Alamat Asal')` | placeholder | Semua disabled (auto dari Drop Point). Sama untuk Tujuan. |
+| S-03 | Catatan | `getByPlaceholder('Masukkan Catatan')` | placeholder (tidak unik) | Textarea; 2 instance (Asal/Tujuan). |
+| S-03 | Tambah Drop Point | `getByRole('button', { name: 'Tambah Drop Point' })` | role+name | 2 instance (Pengirim/Penerima); buka form tambah drop point (tidak diklik). |
+| S-03 | Tambah Lokasi Muat / Bongkar | `getByRole('button', { name: 'Tambah Lokasi Muat' })` / `'Tambah Lokasi Bongkar'` | role+name | Tidak diklik (menambah baris UI). |
+| S-03 | Drop Point Tujuan / Penerima | `getByRole('button', { name: 'Pilih Drop Point Tujuan' })` / `'Semua Penerima'` | role+name | |
+| S-03 | Batal | `getByRole('button', { name: 'Batal', exact: true })` | role+name | Batal lalu konfirmasi Ya (`getByRole('button',{name:'Ya',exact:true})`) kembali ke `/order`. |
+| S-03 | Simpan ke Draf | `getByRole('button', { name: 'Simpan ke Draf' })` | role+name | **Tidak diklik** (aksi tulis). |
+| S-03 | Selanjutnya | `getByRole('button', { name: 'Selanjutnya' })` | role+name | **Tidak diklik** (aksi tulis). |
+| S-03 | Ketidakhadiran per jenis | - | - | FTL: Jenis/Jumlah Armada; FCL: Pelabuhan, Jenis/Jumlah Kontainer, Metode; LTL: tanpa field rute/armada (langsung Drop Point); LCL: Pelabuhan + Metode (tanpa Jenis/Jumlah Kontainer). |
+
+## Layar SKIPPED — Harvest 2026-12-03
+
+| Layar | Alasan |
+|---|---|
+| Step 2-4 wizard Buat Order | Butuh "Selanjutnya" (aksi tulis/validasi simpan draf). Map 2026-09-20 tetap berlaku. |
+| Isi Template/upload/Import Batch Order | Import = aksi tulis; hanya state sebelum file dipilih (Import disabled). |
+| Modal Batalkan Order, item menu Aksi lain (Detail/Edit/Order Kembali) | Dilarang klik item Aksi; Batalkan Order juga diblokir classifier. |
+| Menu Aksi status Menunggu Konfirmasi/Ditolak/Konfirmasi Jadwal/Menunggu Jadwal | 0 data per 2026-12-03. |
+
+## Rekomendasi data-testid untuk developer — tambahan 2026-12-03
+
+- `order-filter-vendor` sudah punya id, tetapi tipe input teks; `order-filter-nomorDo` dan 2 tombol tanggal (`order-filter-tanggalBuat`, `order-filter-tanggalMuat`) belum punya id padahal sibling-nya punya (inkonsistensi).
+- `order-row-action` — `button[title="Aksi"]` per baris (belum ada testid); tambah `order-row-spacer` marker atau hapus baris spacer `td[colspan=5]`.
+- `order-pagination-first|prev|next|last` — tombol ikon hanya ber-`title`.
+- `order-batch-file-input` — `input[type=file]` tersembunyi tanpa id/name; `order-batch-card-ftl|fcl|ltl|lcl`.
+- `order-metode-d2d|d2cy|cy2cy|cy2d` — kartu Metode Pengiriman (FCL/LCL).
+- `order-filter-active-badge` — penanda "N filter aktif" di tombol Filter agar tombol Filter tidak berubah accessible name.
+- `order-filter-tanggal-*` / datepicker — masih tanpa id stabil.
+
+## Ringkasan Harvest 2026-12-03 (Order)
+
+- Layar dipetakan: **5** (list + panel Filter + kebab Aksi, Riwayat Pembatalan, Batch (4 kartu), Buat Order Step 1 x4 jenis). SKIPPED: **4** kelompok (lihat tabel).
+- Elemen unik terdata: **~75** baris di tabel Harvest 2026-12-03 (dari ~71/51/8-11/38-41 elemen mentah per layar).
+- Stabil (id `#order-filter-*`, role+name, placeholder, title): **~66**. TIDAK STABIL: **~9** (page size select, 2x tanggal, baris tbody dengan spacer, input file, `Catatan`/WA placeholder ganda, tombol Aksi via title).
+- Dropdown custom (`button[aria-haspopup=listbox]`): Filter 8 (Jenis, Kota Asal, Kota Tujuan, Tipe, Drop Point Asal/Tujuan, Status) + Step 1: FTL 5, FCL 7, LTL 4, LCL 6.
+- Perubahan terbesar: id stabil Filter, label "Semua ...", "Riwayat Pembatalan" (bukan Order Tidak Aktif), label Filter dinamis, baris spacer tbody.

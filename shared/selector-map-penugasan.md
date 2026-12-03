@@ -44,14 +44,14 @@
 | SCR-01 | Tombol toggle Filter | `getByRole('button', { name: 'Filter' })` | role+name | Perilaku toggle tidak terverifikasi jelas sesi ini (panel selalu terlihat expanded), lihat Temuan #3. |
 | SCR-01 | Dropdown jumlah data (page size) | `locator('select').first()` scoped ke toolbar (opsi 10/20/50/100) | TIDAK STABIL | Native select tanpa label eksplisit; ada teks "Tampilkan ... data" di sekitarnya. |
 | SCR-01 | Filter ID Order | `getByPlaceholder('Masukkan ID Order')` | placeholder | Label "ID Order", tanpa tanda wajib. |
-| SCR-01 | Filter Jenis Order | `getByRole('button', { name: 'Pilih Jenis Order' })` | role+name | Dropdown custom (bukan native select); belum diverifikasi isi opsi (FTL/FCL/LTL/LCL diasumsikan). |
-| SCR-01 | Filter Kota Asal | `getByRole('button', { name: 'Pilih Rute' })` scoped ke blok "Kota Asal" | role+name (tidak unik, ada 2× "Pilih Rute") | Wajib scope via label induk "Kota Asal" vs "Kota Tujuan". |
-| SCR-01 | Filter Kota Tujuan | `getByRole('button', { name: 'Pilih Rute' })` scoped ke blok "Kota Tujuan" | role+name (tidak unik) | idem. |
+| SCR-01 | Filter Jenis Order **[REVISI 2026-12-03: label default kini "Semua …", id stabil `#assignment-filter-*`; lihat Harvest 2026-12-03]** | `getByRole('button', { name: 'Pilih Jenis Order' })` | role+name | Dropdown custom (bukan native select); belum diverifikasi isi opsi (FTL/FCL/LTL/LCL diasumsikan). |
+| SCR-01 | Filter Kota Asal **[REVISI 2026-12-03: label default kini "Semua …", id stabil `#assignment-filter-*`; lihat Harvest 2026-12-03]** | `getByRole('button', { name: 'Pilih Rute' })` scoped ke blok "Kota Asal" | role+name (tidak unik, ada 2× "Pilih Rute") | Wajib scope via label induk "Kota Asal" vs "Kota Tujuan". |
+| SCR-01 | Filter Kota Tujuan **[REVISI 2026-12-03: label default kini "Semua …", id stabil `#assignment-filter-*`; lihat Harvest 2026-12-03]** | `getByRole('button', { name: 'Pilih Rute' })` scoped ke blok "Kota Tujuan" | role+name (tidak unik) | idem. |
 | SCR-01 | Filter No. Polisi / Kontainer | `getByPlaceholder('Masukkan No. Polisi/No. Kontainer')` | placeholder | Label "No. Polisi / Kontainer". |
 | SCR-01 | Filter Sopir / Petugas | `getByPlaceholder('Masukkan Nama Sopir/Petugas')` | placeholder | Label "Sopir / Petugas". |
-| SCR-01 | Filter Status | `getByRole('button', { name: 'Pilih Status' })` | role+name | Dropdown custom. |
-| SCR-01 | Filter Tahapan Tracking | `getByRole('button', { name: 'Pilih Tahapan' })` | role+name | Dropdown custom — mendukung REQ-015 (field ini historisnya absen di semua mockup, tapi ADA live). |
-| SCR-01 | Filter Nama Vendor | `getByRole('button', { name: 'Semua Vendor' })` | role+name | Default value = "Semua Vendor" (bukan placeholder generik "Pilih Vendor"). |
+| SCR-01 | Filter Status **[REVISI 2026-12-03: label default kini "Semua …", id stabil `#assignment-filter-*`; lihat Harvest 2026-12-03]** | `getByRole('button', { name: 'Pilih Status' })` | role+name | Dropdown custom. |
+| SCR-01 | Filter Tahapan Tracking **[REVISI 2026-12-03: label default kini "Semua …", id stabil `#assignment-filter-*`; lihat Harvest 2026-12-03]** | `getByRole('button', { name: 'Pilih Tahapan' })` | role+name | Dropdown custom — mendukung REQ-015 (field ini historisnya absen di semua mockup, tapi ADA live). |
+| SCR-01 | Filter Nama Vendor **[REVISI 2026-12-03: label default kini "Semua …", id stabil `#assignment-filter-*`; lihat Harvest 2026-12-03]** | `getByRole('button', { name: 'Semua Vendor' })` | role+name | Default value = "Semua Vendor" (bukan placeholder generik "Pilih Vendor"). |
 | SCR-01 | Tombol Reset | `getByRole('button', { name: 'Reset' })` scoped ke panel filter | role+name | — |
 | SCR-01 | Tombol Terapkan | `getByRole('button', { name: 'Terapkan' })` scoped ke panel filter | role+name | Terkonfirmasi berfungsi — filter ID Order menyaring tabel ke 1 baris tepat. |
 | SCR-01 | Tabel | `getByRole('table')` | role | 5 kolom (lihat Temuan #4). |
@@ -83,7 +83,7 @@
 | SCR-03 | Field manual No. Polisi (FTL/LTL) | `getByLabel('No. Polisi')` / `getByPlaceholder('Masukkan No. Polisi')` | label/placeholder | Muncul saat metode "Isi Data Manual". |
 | SCR-03 | Field manual Nama Sopir | `getByLabel('Nama Sopir')` / `getByPlaceholder('Masukkan Nama Sopir')` | label/placeholder | — |
 | SCR-03 | Field manual No. WhatsApp (opsional) | `getByLabel('No. WhatsApp (opsional)')` / `getByPlaceholder('Contoh: 621234567898')` | label/placeholder | Placeholder BUKAN "Masukkan No. WhatsApp" (koreksi vs beberapa dokumen lama), sesuai `shared/decisions.md` 2026-08-29. |
-| SCR-03 | Mode Penugasan (card button) | `getByRole('button', { name: /Tugaskan ke Pengurus/ })` | role+name (teks gabung dgn deskripsi) | **HANYA 1 opsi live** (lihat Temuan #5) — `getByRole('radio', {name:'Tugaskan ke Sopir'})` TIDAK akan ditemukan sampai bug FND-OMS000-RUN-05 diperbaiki. |
+| SCR-03 | **[DIREVISI 2026-12-03: kini 2 opsi "Tugaskan ke Sopir" + "Tugaskan ke Pengurus"]** Mode Penugasan (card button) | `getByRole('button', { name: /Tugaskan ke Pengurus/ })` | role+name (teks gabung dgn deskripsi) | **HANYA 1 opsi live** (lihat Temuan #5) — `getByRole('radio', {name:'Tugaskan ke Sopir'})` TIDAK akan ditemukan sampai bug FND-OMS000-RUN-05 diperbaiki. |
 | SCR-03 | Jenis Jadwal Kapal | `getByRole('button', { name: /^Direct/ })` / `/^Connecting/` | role+name (teks gabung dgn deskripsi) | Card button, FCL/LCL only. |
 | SCR-03 | Pelayaran | `getByRole('button', { name: 'Pilih Pelayaran' })` | role+name | — |
 | SCR-03 | Nama Kapal | `getByLabel('Nama Kapal')` / `getByPlaceholder('Masukkan Nama Kapal')` | label/placeholder | — |
@@ -166,3 +166,101 @@
 - Selector TIDAK STABIL/perlu scoping manual (page-size native select, tombol Aksi icon-only via `title`, dropdown menu Aksi tanpa `role=menu`, datepicker id auto-generated, Mode Penugasan/Jadwal Kapal card tanpa role radio): **~10**.
 - **17 temuan struktural signifikan** dicatat, termasuk 1 reproduce langsung bug lama (FND-OMS000-RUN-05, Mode Penugasan "Tugaskan ke Sopir" hilang total) dan **1 bug-candidate BARU** (navigasi Batal Penugasan Sopir Bongkar melanggar REQ-066 saat diakses dari Isi Data Tracking).
 - **Perbedaan signifikan vs `module-map.md` (2026-09-06)**: menu Aksi baris dulu tercatat KONSISTEN 2 item (Detail + Riwayat Perubahan) untuk SEMUA baris yang diuji; live hari ini menunjukkan menu Aksi sudah berkembang jadi 2–5 item tergantung data order (Edit, Isi Data Tracking, Penugasan Sopir Bongkar kini benar-benar bisa diakses via menu, bukan cuma lewat URL langsung seperti dicatat sebelumnya) — modul ini sudah mengalami perubahan besar sejak eksplorasi terakhir.
+
+---
+
+# Harvest 2026-12-03
+
+- **Metode**: Playwright lokal headless (`artifacts/explore-scripts/harvest-order-penugasan-20261203*.js`), Admin Utama, STRICT read-only: tidak Simpan/Simpan Semua, tidak klik Edit/Bagikan Tracking/Riwayat Perubahan dari kebab. Dari kebab hanya `Detail`. JSON: `artifacts/explore-out/harvest-20261203/` (`harvest.json`, `-b.json`, `-c.json`).
+- **Cakupan**: `/penugasan-tracking` list + Filter, `/penugasan-tracking/tambah` (Pilih Order + form FTL/FCL/LTL/LCL, order existing: FTL `ORD6184675091`, FCL `ORD5669723163`, LTL `ORD5669723326`, LCL `ORD5669723433`), `/penugasan-tracking/{uuid}` Detail (Per Lokasi/Timeline, dialog Detail tahapan, panel Riwayat Penugasan).
+- **Temuan kunci vs map 2026-09-20**:
+  1. **Id stabil ADA** pada Filter: `#assignment-filter-<field>` (lihat tabel) — jauh lebih baik dari `getByRole(name)` lama.
+  2. **Label default dropdown filter berubah** dari "Pilih Status/Pilih Rute/Pilih Tahapan/Pilih Jenis Order" menjadi **"Semua Status / Semua Rute / Semua Tahapan / Semua Jenis Order / Semua Vendor"**. Locator lama `getByRole('button',{name:'Pilih Status'})` GAGAL (terbukti timeout).
+  3. **Label tombol Filter berubah saat filter aktif**: `Filter 1 1 filter aktif`; pakai `{ name: /^Filter/ }`. Setelah Reset kembali `Filter`.
+  4. **Mode Penugasan kini 2 opsi** — kartu `Tugaskan ke Sopir` ("Penugasan ini akan tampil di aplikasi Driver Hub...") dan `Tugaskan ke Pengurus` ("...hanya dapat dikelola melalui web..."). Koreksi Temuan #5 lama (hanya 1 opsi; bug FND-OMS000-RUN-05 tampaknya sudah tidak reproduce — entitlement TMS aktif). Opsi pada FTL/LTL/LCL; tidak ada pada FCL.
+  5. **FCL tombol "Simpan Semua"** (disabled sampai valid), jenis lain "Simpan". FCL tidak punya seksi armada/kontainer, hanya Jadwal Kapal.
+  6. **Detail**: "Per Lokasi"/"Timeline" adalah `button` biasa (BUKAN `role=tab`; tanpa aria-selected); tab aktif dibedakan class `bg-brand-500 text-white`. Tombol "Detail"/"Edit" per tahapan di tab Per Lokasi membuka dialog `Detail <Tahapan>` TANPA `role=dialog` (0 `[role=dialog]`), tombol `Tutup`; efek Escape TIDAK diverifikasi (gunakan `Tutup`).
+  7. **Batal pada form Tambah (hanya order dipilih)** di headless TIDAK memunculkan konfirmasi "Ya/Tidak" dan tidak berpindah route (tetap `/penugasan-tracking/tambah`, tombol Batal/Simpan masih ada). Berbeda dari module-map (dialog "Perubahan akan hilang"); dialog mungkin hanya muncul setelah field diubah — belum terverifikasi, perlu cek manual.
+  8. Kebab list: `button[title="Aksi"]`, 3 item: Detail, Bagikan Tracking, Riwayat Perubahan (tanpa role=menu). Baris tabel punya spacer `td[colspan=5]` seperti `/order` (pakai `tbody tr:has(button)`).
+
+## Tabel Selector — Harvest 2026-12-03
+
+| SCR | Elemen | Selector terbaik | Sumber | Catatan |
+|---|---|---|---|---|
+| SCR-01 | Heading | `getByRole('heading', { name: 'Penugasan Tracking', level: 2 })` | role+name | |
+| SCR-01 | Tambah Penugasan | `getByRole('button', { name: 'Tambah Penugasan' })` | role+name | `/penugasan-tracking/tambah`. |
+| SCR-01 | Filter (toggle) | `getByRole('button', { name: /^Filter/ })` | role+name (regex) | Label dinamis saat aktif. |
+| SCR-01 | Page size | `locator('select').first()` | TIDAK STABIL | opsi 10/20/50/100. |
+| SCR-01 | Filter ID Order | `#assignment-filter-orderId` | id stabil | placeholder `Masukkan ID Order`. |
+| SCR-01 | Filter Jenis Order | `#assignment-filter-jenisShipment` | id stabil | Dropdown custom; default `Semua Jenis Order`; opsi: FTL - Full Truck Load, FCL - Full Container Load, LTL - Less Than Truckload, LCL - Less Than Container Load. |
+| SCR-01 | Filter Vendor | `#assignment-filter-vendorId` | id stabil | Default `Semua Vendor`, 36 vendor (termasuk entri uji seperti "asdfa", "leeper"). |
+| SCR-01 | Filter Nomor DO | `getByPlaceholder('Masukkan nomor DO')` / `input[name="Nomor DO"]` | placeholder | Tanpa id. |
+| SCR-01 | Filter Kota Asal | `#assignment-filter-kotaAsalId` | id stabil | Default `Semua Rute` (bukan `Pilih Rute`). |
+| SCR-01 | Filter Kota Tujuan | `#assignment-filter-kotaTujuanId` | id stabil | idem. |
+| SCR-01 | Filter No. Polisi/Kontainer | `#assignment-filter-nopol` | id stabil | placeholder `Masukkan No. Polisi/No. Kontainer`. |
+| SCR-01 | Filter Sopir/Petugas | `#assignment-filter-sopir` | id stabil | placeholder `Masukkan Nama Sopir/Petugas`. |
+| SCR-01 | Filter Tanggal Permintaan Muat | `getByRole('button', { name: 'Pilih Tanggal' })` | role+name | Hanya 1 tombol; tanpa id (datepicker). |
+| SCR-01 | Filter Tahapan Tracking | `#assignment-filter-tahapan` | id stabil | Default `Semua Tahapan`; opsi: Berangkat Muat, Selesai Muat, Berangkat Bongkar, Selesai Bongkar. |
+| SCR-01 | Filter Status | `#assignment-filter-status` | id stabil | Default `Semua Status`; opsi: Belum Berangkat, Dalam Perjalanan, Selesai. Menerapkan "Selesai" lalu Terapkan berhasil (label Filter jadi "1 filter aktif"). |
+| SCR-01 | Reset / Terapkan | `getByRole('button', { name: 'Reset', exact: true })` / `'Terapkan'` | role+name | |
+| SCR-01 | Header tabel | `getByRole('columnheader', { name: 'ID Order Vendor' })`, `'Rute'`, `'No. Polisi/No. Kontainer Sopir'`, `'Status'` | role+name | 4 kolom bernama + 1 kolom aksi. |
+| SCR-01 | Baris data | `locator('tbody tr:has(button)')` | TIDAK STABIL | Spacer row; 10/halaman. |
+| SCR-01 | Tombol Aksi | `row.getByTitle('Aksi')` | title | Tanpa aria-label. |
+| SCR-01 | Item menu Aksi | `getByRole('button', { name: 'Detail', exact: true })`, `'Bagikan Tracking'`, `'Riwayat Perubahan'` | role+name | Hanya Detail yang diklik saat harvest. |
+| SCR-01 | Pagination | `getByTitle('Halaman pertama' / 'Sebelumnya' / 'Berikutnya' / 'Halaman terakhir')` | title | 18 halaman (349 data). |
+| SCR-03 | Heading | `getByRole('heading', { name: 'Tambah Penugasan', level: 2 })`, h3 `Pilih Order *` | role+name | |
+| SCR-03 | Kembali | `getByRole('link', { name: 'Kembali' })` | role+name | |
+| SCR-03 | Cari order | `getByPlaceholder('Cari order...')` | placeholder | Klik membuka daftar kartu order (27 order belum ditugaskan). |
+| SCR-03 | Kartu order | `getByText('ORD...', { exact: true })` atau `getByRole('button', { name: /^ORD6184675091/ })` | role+name (regex) | Tombol berisi `ORDxxxx • Vendor <Jenis> Kota A → Kota B • <armada/metode>`. |
+| SCR-03 | Heading seksi | FTL/LTL: `h3 Armada 1`; LCL: `h3 Kontainer 1`; FCL: tanpa | role | |
+| SCR-03 | Armada (FTL/LTL) radio | `locator('input[name="armadaMode_0"]')` (2: Pilih Dari Master, Isi Data Manual) | name | Radio native; tanpa id. Label via `getByLabel('Pilih Dari Master')` tidak unik (ada 2 grup). |
+| SCR-03 | No. Polisi/Jenis Armada | `getByRole('button', { name: 'Pilih No. Polisi/Jenis Armada' })` | role+name | aria-haspopup=listbox. Pilihan kosong untuk vendor tanpa master. |
+| SCR-03 | Sopir radio (FTL/LTL) | `locator('input[name="sopirMode_0"]')` | name | |
+| SCR-03 | Sopir | `getByRole('button', { name: 'Pilih Sopir/No. WhatsApp' })` | role+name | |
+| SCR-03 | Mode Penugasan | `getByRole('button', { name: /^Tugaskan ke Sopir/ })` / `getByRole('button', { name: /^Tugaskan ke Pengurus/ })` | role+name (regex) | **2 opsi sekarang**; card button tanpa role=radio. Opsi tidak diklik. |
+| SCR-03 | LCL No. Kontainer / No. Segel | `getByPlaceholder('Masukkan No. Kontainer')` / `getByPlaceholder('Masukkan No. Segel')` | placeholder | |
+| SCR-03 | LCL Armada/Sopir Muat | radios `input[name="armadaMuatMode_0"]` / `input[name="sopirMuatMode_0"]` + dropdown `Pilih No. Polisi/Jenis Armada` / `Pilih Sopir/No. WhatsApp` | name / role+name | Label "Armada Muat *", "Sopir Muat *". |
+| SCR-03 | Jenis Jadwal Kapal (FCL, LCL) | `getByRole('button', { name: /^Direct/ })` / `/^Connecting/` | role+name (regex) | Card button. |
+| SCR-03 | Pelayaran | `getByRole('button', { name: 'Pilih Pelayaran' })` | role+name | aria-haspopup=listbox. |
+| SCR-03 | Nama Kapal / Voyage | `getByPlaceholder('Masukkan Nama Kapal')` / `getByPlaceholder('Masukkan Voyage')` | placeholder | |
+| SCR-03 | Closing Time / ETD / ETA | `getByText('dd/mm/yyyy hh:mm')`, `getByText('dd/mm/yyyy').nth(0|1)` | TIDAK STABIL | Datepicker custom berupa `DIV` (bukan input); 1 datetime + 2 date. |
+| SCR-03 | Batal | `getByRole('button', { name: 'Batal', exact: true })` | role+name | Lihat Temuan #7: tanpa dialog saat form baru dipilih order. |
+| SCR-03 | Simpan (FTL/LTL/LCL) | `getByRole('button', { name: 'Simpan', exact: true })` | role+name | **Tidak diklik.** |
+| SCR-03 | Simpan Semua (FCL) | `getByRole('button', { name: 'Simpan Semua' })` | role+name | Disabled awal. **Tidak diklik.** |
+| SCR-04 | Heading Detail | `getByRole('heading', { name: 'Detail Penugasan', level: 2 })`; h3: `Detail Data Order`, `Informasi Penugasan`, `History Tracking` | role+name | URL `/penugasan-tracking/{uuid}`. Bagian h3 collapsible (`button` bernama sama). |
+| SCR-04 | Lihat Tracking | `getByRole('link', { name: 'Lihat Tracking' })` | role+name | `a[href="/tracking-location?orderCode=ORD...&nopol=..."]`. |
+| SCR-04 | Kembali | `getByRole('link', { name: 'Kembali' })` | role+name | `/penugasan-tracking`. |
+| SCR-04 | Tab Per Lokasi | `getByRole('button', { name: 'Per Lokasi', exact: true })` | role+name | BUKAN role=tab; aktif = class `bg-brand-500`. |
+| SCR-04 | Tab Timeline | `getByRole('button', { name: 'Timeline', exact: true })` | role+name | Menampilkan daftar kronologis tahapan (tanpa tombol Detail/Edit). |
+| SCR-04 | Riwayat Penugasan | `getByRole('button', { name: 'Lihat Detail' })` | role+name | Toggle panel inline "Riwayat Penugasan" (Penugasan Awal: Tanggal Perubahan, Armada, Sopir). Tanpa role. |
+| SCR-04 | Detail tahapan | `getByRole('button', { name: 'Detail', exact: true })` (per tahapan) | role+name (tidak unik) | Membuka dialog "Detail Selesai Muat" (No. Polisi, Nama Sopir, Nama Drop Point, Alamat, PIC, Sub User, GPS, Waktu, Diinput Dari, Keterangan, Foto) + `Tutup`. Tanpa role=dialog. |
+| SCR-04 | Edit tahapan | `getByRole('button', { name: 'Edit', exact: true })` (per tahapan) | role+name (tidak unik) | **Tidak diklik** (buka form edit; SKIPPED). |
+| SCR-04 | Foto | `getByRole('button', { name: 'Perbesar foto 1' })` | role+name (aria-label) | |
+| SCR-04 | Tutup dialog | `getByRole('button', { name: 'Tutup', exact: true })` | role+name | |
+
+## Layar SKIPPED — Harvest 2026-12-03
+
+| Layar | Alasan |
+|---|---|
+| Opsi/isi Mode Penugasan setelah dipilih, field kondisional setelah memilih Armada/Sopir | Butuh klik opsi yang mengubah state form; dibatasi (hanya buka dropdown) — kartu tidak diklik. |
+| Konfirmasi Batal Tambah (Tidak/Ya) | Tidak muncul pada form pristine (Temuan #7); tidak diubah-isi demi read-only. |
+| Edit Penugasan, Bagikan Tracking, Riwayat Perubahan (kebab), Edit tahapan | Dilarang klik item Aksi / aksi tulis. |
+| Isi Data Tracking / Penugasan Sopir Bongkar | Butuh aksi tulis (disimpan/Selanjutnya). Map 2026-09-20 tetap berlaku. |
+| Simpan / Simpan Semua | Aksi tulis. |
+
+## Rekomendasi data-testid untuk developer — tambahan 2026-12-03
+
+- `assignment-filter-nomorDo` dan `assignment-filter-tanggal` — sibling filter lain punya id `assignment-filter-*`, dua ini belum.
+- `assignment-row-action` — `button[title="Aksi"]`; `assignment-row-spacer` (spacer tr `td[colspan=5]`).
+- `assignment-view-toggle-per-lokasi|timeline` — saat ini `button` biasa tanpa `role=tab`/`aria-selected`.
+- `assignment-stage-detail-dialog` — dialog Detail tahapan tanpa `role=dialog`.
+- `assignment-add-order-card-<ORD>`; `assignment-mode-sopir|pengurus` — card button tanpa role=radio.
+- `assignment-schedule-closing|etd|eta` — datepicker berupa `DIV` tanpa label/id.
+- `assignment-add-radio-armada|sopir-<n>` — radio native hanya punya `name` indeks (`armadaMode_0`).
+
+## Ringkasan Harvest 2026-12-03 (Penugasan Tracking)
+
+- Layar dipetakan: **4** (list + Filter + kebab, Tambah Penugasan x4 jenis, Detail Per Lokasi, Detail Timeline + dialog Detail tahapan + Riwayat Penugasan). SKIPPED: **5** kelompok.
+- Baris tabel baru: **~58**. Stabil (id `#assignment-filter-*`, role+name, placeholder, name radio, title): **~49**. TIDAK STABIL: **~9** (page size, baris spacer, datepicker custom x2, radio Pilih Dari Master berganda, tombol Detail/Edit tidak unik, tanggal filter).
+- Dropdown custom: Filter 7 (`jenisShipment`, `vendorId`, `kotaAsalId`, `kotaTujuanId`, `tahapan`, `status` + `Pilih Tanggal` non-dropdown), Tambah FTL/LTL 2, LCL 3, FCL 1.
+- Perubahan terbesar: id stabil Filter, label "Semua ...", Mode Penugasan kini 2 opsi (bug lama tidak reproduce), tab Per Lokasi/Timeline adalah button biasa, Batal form pristine tanpa dialog, FCL "Simpan Semua".
