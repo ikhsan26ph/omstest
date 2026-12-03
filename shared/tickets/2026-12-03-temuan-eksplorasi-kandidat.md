@@ -20,10 +20,10 @@ Tiket `2026-11-23-order-tidak-aktif-improvement.md` mencatat: satu tombol "Order
 | Spesifikasi 2026-11-23 | Temuan 2026-12-03 |
 |---|---|
 | Tombol di `/order` berlabel "Order Tidak Aktif" | Berlabel **"Riwayat Pembatalan"**; heading halaman "Riwayat Pembatalan Order" |
-| Menu Aksi di halaman ini hanya Detail + Riwayat Perubahan | **5 item** pada baris yang dibuka |
-| 62 order Dibatalkan | **113** data (kemungkinan wajar: order baru dibatalkan) |
+| Menu Aksi di halaman ini hanya Detail + Riwayat Perubahan | **5 item** pada baris pertama: Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan (status enabled/disabled tidak dicatat pada pengecekan ulang) |
+| 62 order Dibatalkan | **119** data pada pengecekan ulang 13:3x (113 beberapa jam sebelumnya, bertambah karena order baru dibatalkan) |
 
-Bukti: `explore/module-map.md` (Re-explore Mendalam §7, Re-explore General butir 3), `shared/selector-map-order.md` (Harvest 2026-12-03 butir 4). **Pertanyaan**: apakah build staging dikembalikan ke versi sebelum 2026-11-23?
+**Diverifikasi ulang langsung 2026-12-03** (`artifacts/explore-scripts/verify-kand-20261203.js`, `artifacts/explore-out/verify-kand.json`, screenshot `verify-k1-riwayat-pembatalan.png`). Bukti: `explore/module-map.md` (Re-explore Mendalam §7, Re-explore General butir 3), `shared/selector-map-order.md` (Harvest 2026-12-03 butir 4). **Pertanyaan**: apakah build staging dikembalikan ke versi sebelum 2026-11-23?
 
 ---
 
@@ -34,7 +34,7 @@ Bukti: `explore/module-map.md` (Re-explore Mendalam §7, Re-explore General buti
 | **Severity** | Low–Medium |
 | **Tipe** | Kemungkinan salah satuan/label atau nilai default tidak masuk akal |
 
-`/setting/sistem` → accordion "Deteksi Keluar Jalur": field "Batas Koridor Sekeliling Jalur *" bernilai **500** dengan satuan **km**. Deskripsi: "Lebar koridor toleransi di sekeliling prediksi rute". Koridor 500 km di sekeliling rute tidak masuk akal untuk deteksi keluar jalur; kemungkinan satuan seharusnya meter. Bukti: `artifacts/explore-out/sistemText.json`. **Pertanyaan**: satuan sebenarnya yang dipakai backend?
+`/setting/sistem` → accordion "Deteksi Keluar Jalur": field "Batas Koridor Sekeliling Jalur *" bernilai **500** dengan satuan **km**. Deskripsi: "Lebar koridor toleransi di sekeliling prediksi rute". Koridor 500 km di sekeliling rute tidak masuk akal untuk deteksi keluar jalur; kemungkinan satuan seharusnya meter. Diverifikasi ulang langsung 2026-12-03: nilai input `500`, satuan `km` (`verify-kand.json`, screenshot `verify-k2-koridor.png`). Bukti lain: `artifacts/explore-out/sistemText.json`. **Pertanyaan**: satuan sebenarnya yang dipakai backend?
 
 ---
 
@@ -48,6 +48,8 @@ Bukti: `explore/module-map.md` (Re-explore Mendalam §7, Re-explore General buti
 - Matriks notifikasi di Hak Akses (`/pengaturan-akun/hak-akses/{uuid}`): **15 jenis** (Order Selesai/Dibatalkan/Telah Ditugaskan; Tahap Pengiriman: Berangkat Muat, Selesai Muat, Kapal Berlayar, Kapal Sandar, Berangkat Bongkar, Selesai Bongkar, Alihkan Armada; Reminder: Kendala Armada, Tidak Update, Melewati SLA, Keluar Jalur, Berpotensi Terlambat).
 - Pengaturan Notifikasi (`/setting/general`): "10 dari 10"; Preferensi Notifikasi: 11 item. Tidak memuat Berangkat Muat, Kapal Berlayar, Kapal Sandar, Berangkat Bongkar, Armada Keluar Jalur, Berpotensi Terlambat.
 
+Diverifikasi ulang langsung 2026-12-03 (`verify-kand.json`, `verify-kand2.json`): Detail Hak Akses memuat ke-15 jenis; Pengaturan Notifikasi "10 dari 10" dan Preferensi memuat 10 item (Order 3/3, KIR 2/2, dst).
+
 **Pertanyaan**: apakah 6 jenis itu memang belum bisa diatur per user, atau seharusnya tampil?
 
 ---
@@ -59,7 +61,7 @@ Bukti: `explore/module-map.md` (Re-explore Mendalam §7, Re-explore General buti
 | **Severity** | Low (perlu klarifikasi definisi kuota) |
 | **Tipe** | Kemungkinan perhitungan salah atau definisi kuota belum jelas |
 
-Sidebar bawah semua halaman: "Kuota Penggunaan 0/300 (0%)". Sebelumnya tercatat 8/200 (2026-09-05). Daftar Order berisi sekitar 29 halaman data dan Penugasan 349. **Pertanyaan**: apa yang dihitung kuota (order bulan berjalan? order aktif?), dan apakah nilai 0 benar.
+Sidebar bawah semua halaman: "Kuota Penggunaan 0/300 (0%)". Sebelumnya tercatat 8/200 (2026-09-05). Daftar Order berisi sekitar 29 halaman data dan Penugasan 349. Diverifikasi ulang langsung 2026-12-03: "Kuota Penggunaan 0/300 0%" sementara Daftar Order berisi **571 data**. **Pertanyaan**: apa yang dihitung kuota (order bulan berjalan? order aktif?), dan apakah nilai 0 benar.
 
 ---
 
