@@ -71,6 +71,6 @@ Sidebar bawah semua halaman: "Kuota Penggunaan 0/300 (0%)". Sebelumnya tercatat 
 | Label LTL | Batch Order "LTL Less Than Truckload" vs Buat Order Step 1 "LTL Less Than Truck Load" |
 | Master Pelayaran | Field "Logo Pelayaran*" bertipe teks plus tombol Pilih File, placeholder "Masukkan Logo Pelayaran" membingungkan |
 | Route Tambah Master Unit | `/master/unit/tambah-armada`, `/master/jenis-armada/tambah`, `/master/unit/tambah-jenis-kontainer` tidak seragam |
-| Template Batch Order | Contoh isi memakai Jenis Armada "Tronton Wings" yang tidak ada di master (master: Tronton, Trailer 20/40 Feet, dst); belum dicek apakah import mencocokkan nama persis (butuh upload) |
+| Template Batch Order | Contoh isi bawaan template FTL memakai Jenis Armada "Tronton Wings" yang tidak ada di master (master: Tronton, Trailer 20/40 Feet, dst). **Terverifikasi 2026-12-03**: preview import menandainya "Tronton Wings(Tidak ada data pada master)" (pencocokan nama persis), jadi baris contoh template tidak lolos validasi aplikasi sendiri. Contoh FCL ("20 Feet") dan nilai Drop Point/Vendor contoh belum dicek |
 | Filter Master Pelabuhan/Drop Point | Dropdown tanpa placeholder "Pilih Status" seperti master lain |
 | Judul/heading Master Drop Point | Heading "Master Drop Point" tetapi tombol "Tambah Perusahaan" |
