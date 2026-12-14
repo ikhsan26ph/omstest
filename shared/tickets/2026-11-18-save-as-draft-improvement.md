@@ -33,6 +33,8 @@ Kombinasi yang teruji: FTL dan FCL × Normal/Multipickup/Multidrop/Multipoint; L
 
 ## DRAF-01 — Draft yang sudah ada bisa dikosongkan seluruhnya lalu disimpan
 
+> **Status: DIPERBAIKI dan terverifikasi ulang 2026-12-02** (staging). Lihat bagian "Verifikasi ulang" di bawah.
+
 | | |
 |---|---|
 | **Severity** | Medium |
@@ -78,6 +80,8 @@ Kombinasi yang teruji: FTL dan FCL × Normal/Multipickup/Multidrop/Multipoint; L
 ---
 
 ## DRAF-02 — Jumlah Armada = 0 dihitung sebagai field terisi saat Simpan ke Draf
+
+> **Status: DIPERBAIKI dan terverifikasi ulang 2026-12-02** (staging). Lihat bagian "Verifikasi ulang" di bawah.
 
 | | |
 |---|---|
@@ -167,6 +171,22 @@ Jadi `0` dianggap kosong di Selanjutnya tetapi dianggap terisi di Simpan ke Draf
 ### Bukti
 - `ORD4975027082` (id `b2ccb67c-10ad-4a9c-8d9a-137048f3de84`) dan `ORD4975506361` (id `caf9fea1-33b3-4093-8723-df5d326606e9`), keduanya sudah dibatalkan.
 - Screenshot dropdown: `artifacts/screenshots/explore/draft-p13-vendor.png`.
+
+---
+
+## Verifikasi ulang 2026-12-02 (DRAF-01 dan DRAF-02)
+
+Skrip: `artifacts/draft-probe/r1.js`. Draft sumber `ORD6180768513` sudah dibatalkan.
+
+| Kasus | Hasil |
+|---|---|
+| Form baru kosong | Toast penolakan, tanpa dialog (tetap sesuai) |
+| DRAF-02: Jumlah Armada = `0` atau `00` saja | Ditolak dengan toast, tanpa dialog dan request |
+| Jumlah Armada = `1` saja; PIC saja; `0` + PIC | Dialog muncul, bisa disimpan (regresi aman) |
+| DRAF-01: draft lama di-restore lalu dikosongkan | Ditolak dengan toast, tanpa dialog dan request |
+| Draft lama di-restore lalu diubah | Dialog muncul, bisa disimpan |
+
+Belum diuji: Selanjutnya dengan Jumlah Armada = 0 pasca-perbaikan, restore draft Step 2–4. DRAF-03 tidak diuji ulang.
 
 ---
 
