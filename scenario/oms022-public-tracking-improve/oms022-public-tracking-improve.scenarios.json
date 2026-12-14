@@ -6,7 +6,8 @@
   "designs": "TIDAK ADA (ASM-001, ASM-016) — seluruh selector adalah USULAN",
   "featureFile": "output/oms022-public-tracking-improve/oms022-public-tracking-improve.feature",
   "generatedAt": "2026-09-01",
-  "stage": "2/4 scenario-generator"
+  "stage": "2/4 scenario-generator",
+  "revisi_2026-12-14": "SPEC-DRIFT regresi tahap 4: kunci pencarian = Nomor DO (#tracking-do), alur 2 langkah Lacak Pengiriman -> Lihat Detail -> /tracking/<ORD>.<token> TANPA verifikasi 4 digit WA/OTP (keputusan PO, disengaja), label stepper \"Muat\" (bukan \"Pick Up\"), brand \"Prahu Hub - OMS\". testDataSeeds (LKL...) tidak ada di staging: pakai Nomor DO AUTOTEST-* (lihat results/_oms017-state-tracking__20261212.md dan shared/selector-map-tracking.md)."
  },
  "summary": {
   "total": 98,
@@ -118,18 +119,23 @@
    "role": "textbox",
    "name": "/no\\.?\\s*resi/i",
    "testid": "resi-input",
-   "fallback": "getByLabel(/no\\.?\\s*resi/i) | getByPlaceholder(/resi/i)"
+   "fallback": "getByLabel(/no\\.?\\s*resi/i) | getByPlaceholder(/resi/i)",
+   "css": "#tracking-do",
+   "placeholder": "Masukkan Nomor DO...",
+   "liveNote": "2026-12-14: field = tag-input Nomor DO (bukan No. Resi); Enter mengubah teks menjadi chip \"Hapus <DO>\", maks. 10 DO; id=tracking-do"
   },
   "resi-submit": {
    "role": "button",
-   "name": "/(lacak|cari|track)/i",
+   "name": "Lacak Pengiriman",
    "testid": "resi-submit",
-   "scope": "resi-search-form"
+   "scope": "resi-search-form",
+   "liveNote": "2026-12-14: tombol \"Lacak Pengiriman\"; hasil = kartu ringkas + tombol \"Lihat Detail <DO> ...\" lalu halaman /tracking/<ORD>.<token> (tanpa verifikasi 4 digit WA/OTP; disengaja)"
   },
   "resi-clear": {
    "role": "button",
    "name": "/(reset|hapus|clear)/i",
-   "testid": "resi-clear"
+   "testid": "resi-clear",
+   "liveNote": "2026-12-14: TIDAK ADA tombol reset di live; hanya chip \"Hapus <DO>\" (tidak membersihkan hasil)"
   },
   "resi-input-error": {
    "role": "alert",
@@ -2933,7 +2939,8 @@
      "name": "/(lacak|cari|track)/i",
      "testid": "resi-submit"
     }
-   }
+   },
+   "notes": "perlu keputusan 2026-12-14: KANDIDAT PO lama: stepper \"Muat\" current tanpa event; tetap menunggu keputusan PO. Ekspektasi tidak diubah."
   },
   {
    "id": "OMS022-POS-025",
@@ -4987,7 +4994,8 @@
      "name": "/(lacak|cari|track)/i",
      "testid": "resi-submit"
     }
-   }
+   },
+   "notes": "perlu keputusan 2026-12-14: idem POS-024. Ekspektasi tidak diubah."
   },
   {
    "id": "OMS022-NEG-015",
@@ -5425,7 +5433,8 @@
      "name": "/(lacak|cari|track)/i",
      "testid": "resi-submit"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: sebagian fixed - kini ada toast + teks \"Internal Server Error\" mentah, belum ada tombol Coba Lagi; ekspektasi tidak diubah (gap desain)."
   },
   {
    "id": "OMS022-NEG-020",
@@ -5911,7 +5920,8 @@
      "name": "/(lacak|cari|track)/i",
      "testid": "resi-submit"
     }
-   }
+   },
+   "notes": "bug-candidate (perlu konfirmasi PO, 2026-12-14): Multipoint 2x2 menawarkan Bongkar ke-1 tepat setelah Muat ke-1 dan On Delivery langsung current tanpa sintetis; ekspektasi spec REQ-007/V-11 dipertahankan."
   },
   {
    "id": "OMS022-EDG-001",
@@ -7153,7 +7163,7 @@
   },
   {
    "id": "OMS022-EDG-013",
-   "title": "Pencarian resi kedua mengganti hasil sepenuhnya tanpa menyisakan data resi sebelumnya",
+   "title": "Pencarian Nomor DO kedua menambah chip dan kartu hasil (multi-DO, maks. 10 DO), bukan mengganti hasil pertama",
    "category": "edge",
    "priority": "medium",
    "requirement": [
@@ -7169,8 +7179,8 @@
    ],
    "screen": "UI-T05 Hasil tracking",
    "preconditions": [
-    "Seed resi LKL8900765636 (Multi Pick Up 3) dan LKL2567828992 (Normal)",
-    "Seluruh Selesai Muat kedua pengiriman dilaporkan"
+    "Dua Nomor DO live berbeda, mis. AUTOTEST-20261211-DO-N2-3 (Delivered) dan AUTOTEST-20261211-DO-N2-2",
+    "Pengganti seed LKL... yang tidak ada di staging"
    ],
    "steps": [
     {
@@ -7180,8 +7190,8 @@
     },
     {
      "action": "fill",
-     "target": "resi-input",
-     "value": "LKL8900765636"
+     "target": "tracking-do",
+     "value": "AUTOTEST-20261211-DO-N2-3"
     },
     {
      "action": "click",
@@ -7190,8 +7200,8 @@
     },
     {
      "action": "fill",
-     "target": "resi-input",
-     "value": "LKL2567828992"
+     "target": "tracking-do",
+     "value": "AUTOTEST-20261211-DO-N2-2"
     },
     {
      "action": "click",
@@ -7200,50 +7210,51 @@
     },
     {
      "action": "expect",
-     "target": "text:/LKL2567828992/i",
-     "value": "visible"
+     "target": "button:/^Hapus /",
+     "value": "count=2"
     },
     {
      "action": "expect",
-     "target": "text:/LKL8900765636/i",
+     "target": "button:/^Lihat Detail /",
+     "value": "count=2"
+    },
+    {
+     "action": "navigate",
+     "target": "public-tracking-page",
+     "value": "/tracking"
+    },
+    {
+     "action": "expect",
+     "target": "button:/^Lihat Detail /",
      "value": "count=0"
-    },
-    {
-     "action": "expect",
-     "target": "history-item[muat]",
-     "value": "count=1"
     }
    ],
    "expected": [
-    "Tidak ada sisa entri riwayat dari pencarian sebelumnya (state bersih)"
+    "Pencarian kedua MENAMBAH chip dan kartu hasil ke pencarian aktif (multi-DO, maks. 10 Nomor DO); kedua Nomor DO tampil, hasil pertama tidak diganti",
+    "Membuka ulang /tracking mengembalikan state awal tanpa hasil"
    ],
    "testData": {
-    "resi1": "LKL8900765636",
-    "resi2": "LKL2567828992"
+    "do1": "AUTOTEST-20261211-DO-N2-3",
+    "do2": "AUTOTEST-20261211-DO-N2-2"
    },
    "selectorHints": {
-    "history-item[muat]": {
-     "role": "listitem",
-     "name": "/barang telah dimuat/i",
-     "testid": "history-item",
-     "attr": "data-history-type=\"muat\"",
-     "scope": "history-list"
-    },
-    "resi-input": {
+    "tracking-do": {
      "role": "textbox",
-     "name": "/no\\.?\\s*resi/i",
-     "testid": "resi-input"
+     "name": "Masukkan Nomor DO...",
+     "testid": null,
+     "css": "#tracking-do"
     },
     "resi-submit": {
      "role": "button",
-     "name": "/(lacak|cari|track)/i",
-     "testid": "resi-submit"
+     "name": "Lacak Pengiriman",
+     "testid": null
     }
-   }
+   },
+   "notes": "Revisi 2026-12-14 (SPEC-DRIFT): multi-DO by design; expected lama \"mengganti hasil\" usang. Live 20261212-tahap4: kartu setelah pencarian pertama=1, kedua=2, chip=2."
   },
   {
    "id": "OMS022-EDG-014",
-   "title": "Pencarian dapat disubmit dengan menekan tombol Enter pada field No. Resi",
+   "title": "Enter pada field Nomor DO mengubah teks menjadi chip; Enter kedua pada input kosong memicu pencarian",
    "category": "edge",
    "priority": "low",
    "requirement": [
@@ -7257,7 +7268,7 @@
    ],
    "screen": "UI-T01 Form pencarian",
    "preconditions": [
-    "Seed resi LKL2567828992 tipe Normal"
+    "Nomor DO live, mis. AUTOTEST-20261211-DO-N2-3"
    ],
    "steps": [
     {
@@ -7267,43 +7278,61 @@
     },
     {
      "action": "fill",
-     "target": "resi-input",
-     "value": "LKL2567828992"
+     "target": "tracking-do",
+     "value": "AUTOTEST-20261211-DO-N2-3"
     },
     {
      "action": "click",
-     "target": "resi-input",
+     "target": "tracking-do",
      "value": "press:Enter"
     },
     {
      "action": "expect",
-     "target": "tracking-result",
-     "value": "visible"
+     "target": "button:/^Hapus AUTOTEST-20261211-DO-N2-3/",
+     "value": "count=1"
+    },
+    {
+     "action": "expect",
+     "target": "button:/^Lihat Detail /",
+     "value": "count=0"
+    },
+    {
+     "action": "click",
+     "target": "tracking-do",
+     "value": "press:Enter"
+    },
+    {
+     "action": "expect",
+     "target": "button:/^Lihat Detail /",
+     "value": "count>=1"
     }
    ],
    "expected": [
-    "Form submit via keyboard bekerja (aksesibilitas)"
+    "Enter pertama hanya membuat chip Nomor DO (tag-input), belum memicu pencarian",
+    "Enter kedua pada input kosong (atau klik \"Lacak Pengiriman\") memicu pencarian dan menampilkan kartu hasil"
    ],
    "testData": {
-    "noResi": "LKL2567828992",
+    "nomorDo": "AUTOTEST-20261211-DO-N2-3",
     "key": "Enter"
    },
    "selectorHints": {
-    "resi-input": {
+    "tracking-do": {
      "role": "textbox",
-     "name": "/no\\.?\\s*resi/i",
-     "testid": "resi-input"
+     "name": "Masukkan Nomor DO...",
+     "testid": null,
+     "css": "#tracking-do"
     },
-    "tracking-result": {
-     "role": null,
-     "name": null,
-     "testid": "tracking-result"
+    "resi-submit": {
+     "role": "button",
+     "name": "Lacak Pengiriman",
+     "testid": null
     }
-   }
+   },
+   "notes": "Revisi 2026-12-14 (SPEC-DRIFT, keyakinan sedang): tag-input; live Enter pertama=chip, Enter kedua=cari. Bila PO ingin Enter langsung submit, kembalikan ekspektasi lama dan jadikan bug-candidate aksesibilitas."
   },
   {
    "id": "OMS022-EDG-015",
-   "title": "Tombol reset mengosongkan input dan tidak menyisakan hasil pencarian sebelumnya",
+   "title": "Tidak ada tombol reset; chip \"Hapus <DO>\" tidak membersihkan hasil; membuka ulang /tracking mengembalikan state awal",
    "category": "edge",
    "priority": "low",
    "requirement": [
@@ -7317,8 +7346,7 @@
    ],
    "screen": "UI-T01 Form pencarian",
    "preconditions": [
-    "Seed resi LKL2567828992 tipe Normal",
-    "Tombol reset bersifat opsional (UI-T01) — skip bila tidak ada"
+    "Nomor DO live, mis. AUTOTEST-20261211-DO-N2-3"
    ],
    "steps": [
     {
@@ -7328,8 +7356,8 @@
     },
     {
      "action": "fill",
-     "target": "resi-input",
-     "value": "LKL2567828992"
+     "target": "tracking-do",
+     "value": "AUTOTEST-20261211-DO-N2-3"
     },
     {
      "action": "click",
@@ -7337,49 +7365,58 @@
      "value": null
     },
     {
+     "action": "expect",
+     "target": "button:/^(Reset|Hapus semua|Clear)$/i",
+     "value": "count=0"
+    },
+    {
      "action": "click",
-     "target": "resi-clear",
+     "target": "button:Hapus AUTOTEST-20261211-DO-N2-3",
      "value": null
     },
     {
      "action": "expect",
-     "target": "resi-input",
-     "value": "value="
+     "target": "button:/^Lihat Detail /",
+     "value": "count>=1"
+    },
+    {
+     "action": "navigate",
+     "target": "public-tracking-page",
+     "value": "/tracking"
     },
     {
      "action": "expect",
-     "target": "tracking-result",
+     "target": "button:/^Lihat Detail /",
      "value": "count=0"
+    },
+    {
+     "action": "expect",
+     "target": "tracking-do",
+     "value": "value="
     }
    ],
    "expected": [
-    "Kembali ke state awal UI-T01"
+    "Tidak ada tombol Reset di halaman",
+    "Klik chip \"Hapus <DO>\" menghapus chip tetapi kartu hasil tetap tampil",
+    "Membuka ulang /tracking mengembalikan input kosong dan tanpa hasil"
    ],
    "testData": {
-    "noResi": "LKL2567828992"
+    "nomorDo": "AUTOTEST-20261211-DO-N2-3"
    },
    "selectorHints": {
-    "resi-clear": {
-     "role": "button",
-     "name": "/(reset|hapus|clear)/i",
-     "testid": "resi-clear"
-    },
-    "resi-input": {
+    "tracking-do": {
      "role": "textbox",
-     "name": "/no\\.?\\s*resi/i",
-     "testid": "resi-input"
+     "name": "Masukkan Nomor DO...",
+     "testid": null,
+     "css": "#tracking-do"
     },
     "resi-submit": {
      "role": "button",
-     "name": "/(lacak|cari|track)/i",
-     "testid": "resi-submit"
-    },
-    "tracking-result": {
-     "role": null,
-     "name": null,
-     "testid": "tracking-result"
+     "name": "Lacak Pengiriman",
+     "testid": null
     }
-   }
+   },
+   "notes": "Revisi 2026-12-14 (SPEC-DRIFT): live tidak ada tombol reset; kartu sebelum=1, setelah hapus chip=1, \"Hasil Pencarian\" tetap tampil (run 20261212-tahap4)."
   },
   {
    "id": "OMS022-EDG-016",
@@ -7846,7 +7883,8 @@
      "name": "/(lacak|cari|track)/i",
      "testid": "resi-submit"
     }
-   }
+   },
+   "notes": "perlu keputusan 2026-12-14: idem POS-024. Ekspektasi tidak diubah."
   },
   {
    "id": "OMS022-EDG-021",
@@ -8345,7 +8383,8 @@
      "name": "/(lacak|cari|track)/i",
      "testid": "resi-submit"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: gabungan FND-OMS022-01 (varian CY, bug) + kandidat PO \"Muat aktif tanpa event\" + NEG-025; ekspektasi tidak diubah."
   },
   {
    "id": "OMS022-EDG-025",

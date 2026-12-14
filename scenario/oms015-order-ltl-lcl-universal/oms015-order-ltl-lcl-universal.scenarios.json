@@ -1240,7 +1240,8 @@
         "@priority-medium",
         "@REQ-003",
         "@UI-096",
-        "@screen-daftar-order"
+        "@screen-daftar-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)"
@@ -1263,7 +1264,7 @@
         },
         {
           "action": "expect",
-          "target": "Order Tidak Aktif",
+          "target": "Riwayat Pembatalan",
           "value": "visible"
         },
         {
@@ -1273,7 +1274,7 @@
         }
       ],
       "expected": [
-        "Empat tombol toolbar tersedia: Buat Order, Batch Order, Order Tidak Aktif, Filter"
+        "[REVISI 2026-12-14] Empat tombol toolbar tersedia: Buat Order, Batch Order, Riwayat Pembatalan (dulu \"Order Tidak Aktif\"), Filter"
       ],
       "testData": {},
       "selectorHints": {
@@ -1292,17 +1293,18 @@
           "name": "Batch Order",
           "testid": "order-list-batch"
         },
-        "Order Tidak Aktif": {
-          "role": "button",
-          "name": "Order Tidak Aktif",
-          "testid": "order-list-cancel-history"
-        },
         "Filter": {
           "role": "button",
           "name": "Filter",
           "testid": "order-list-filter-toggle"
+        },
+        "Riwayat Pembatalan": {
+          "role": "button",
+          "name": "Riwayat Pembatalan",
+          "testid": "order-list-cancel-history"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift label toolbar \"Order Tidak Aktif\" -> \"Riwayat Pembatalan\" (keputusan PO). Bukti: run 20261212-tahap4 POS-007."
     },
     {
       "id": "OMS015-POS-008",
@@ -1412,7 +1414,7 @@
     },
     {
       "id": "OMS015-POS-009",
-      "title": "Order hasil batch mengikuti rule 1 unit muatan, tipe Normal, dan No. Resi",
+      "title": "Order hasil batch mengikuti rule 1 unit muatan, tipe Normal, dan Nomor DO",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-003",
@@ -1432,7 +1434,8 @@
         "@priority-medium",
         "@REQ-003",
         "@UI-D08",
-        "@screen-batch-order"
+        "@screen-batch-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -1456,8 +1459,13 @@
         },
         {
           "action": "expect",
-          "target": "Section No. Resi",
+          "target": "Nomor DO pada section Data Barang",
           "value": "visible"
+        },
+        {
+          "action": "expect",
+          "target": "Section No. Resi",
+          "value": "count=0"
         },
         {
           "action": "expect",
@@ -1466,9 +1474,9 @@
         }
       ],
       "expected": [
-        "Order hasil batch memakai tipe pengiriman Normal",
-        "[REVISI 2026-09-21] Field Jumlah Armada tidak dirender pada Detail Order LTL (REQ-059); satu grup tunggal Data Barang membuktikan aturan 1 unit muatan (REQ-024), bukan lagi field 'Jumlah Armada : 1'",
-        "No. Resi tersedia pada Detail Order",
+        "[REVISI 2026-12-14] Order hasil batch memakai tipe pengiriman Normal",
+        "Field Jumlah Armada tidak dirender pada Detail Order LTL (REQ-059); satu grup tunggal Data Barang membuktikan aturan 1 unit muatan (REQ-024)",
+        "Nomor DO tampil pada section Data Barang Detail Order (menggantikan No. Resi; Nomor DO = identitas order)",
         "Data Barang berada dalam satu grup tunggal"
       ],
       "testData": {
@@ -1499,8 +1507,14 @@
           "role": "table",
           "name": "/Data Barang/",
           "testid": "detail-table-data-barang"
+        },
+        "Nomor DO pada section Data Barang": {
+          "role": "text",
+          "name": "/Nomor DO/",
+          "testid": "detail-nomor-do"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: No. Resi diganti Nomor DO (keputusan PO). Bukti: run 20261212-tahap4 POS-009 (ORD7165818325)."
     },
     {
       "id": "OMS015-POS-010",
@@ -10381,7 +10395,7 @@
     },
     {
       "id": "OMS015-POS-105",
-      "title": "Order Tidak Aktif menampilkan seluruh order yang pernah dibatalkan",
+      "title": "Riwayat Pembatalan menampilkan seluruh order yang pernah dibatalkan",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-050",
@@ -10398,7 +10412,8 @@
         "@priority-medium",
         "@REQ-050",
         "@UI-D05",
-        "@screen-riwayat-pembatalan"
+        "@screen-riwayat-pembatalan",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -10412,45 +10427,36 @@
         },
         {
           "action": "click",
-          "target": "Order Tidak Aktif"
+          "target": "Riwayat Pembatalan"
         },
         {
           "action": "expect",
-          "target": "Heading Order Tidak Aktif",
+          "target": "Heading Riwayat Pembatalan Order",
           "value": "visible"
         },
         {
           "action": "expect",
-          "target": "Baris Order Tidak Aktif",
-          "value": "count=3"
+          "target": "Baris order dibatalkan uji (3 order)",
+          "value": "visible"
         },
         {
           "action": "expect",
           "target": "Kolom Alasan Pembatalan",
-          "value": "visible"
+          "value": "count=0"
         }
       ],
       "expected": [
-        "Order Tidak Aktif menampilkan daftar lintas order yang pernah dibatalkan (AC-050.2)"
+        "[REVISI 2026-12-14] Halaman /order/riwayat-pembatalan (heading \"Riwayat Pembatalan Order\") menampilkan daftar lintas order berstatus Dibatalkan (kolom ID Order, Vendor, Kota/Warehouse Asal, Kota/Warehouse Tujuan, Total Harga, Status; berpaginasi, ratusan baris pada data live); tanpa kolom \"Alasan Pembatalan\" - alasan tampil di Detail order dibatalkan (AC-050.2 direvisi)"
       ],
       "testData": {
-        "jumlahDibatalkan": 3
+        "jumlahDibatalkan": 3,
+        "catatan": "Data live ratusan baris; pastikan 3 order uji muncul (cari ID), bukan count=3"
       },
       "selectorHints": {
         "Daftar Order": {
           "role": "heading",
           "name": "Daftar Order",
           "testid": "order-list-title"
-        },
-        "Order Tidak Aktif": {
-          "role": "button",
-          "name": "Order Tidak Aktif",
-          "testid": "order-list-cancel-history"
-        },
-        "Heading Order Tidak Aktif": {
-          "role": "heading",
-          "name": "Order Tidak Aktif",
-          "testid": "riwayat-pembatalan-title"
         },
         "Baris Order Tidak Aktif": {
           "role": "row",
@@ -10461,8 +10467,19 @@
           "role": "columnheader",
           "name": "/Alasan Pembatalan/",
           "testid": "riwayat-pembatalan-col-alasan"
+        },
+        "Riwayat Pembatalan": {
+          "role": "button",
+          "name": "Riwayat Pembatalan",
+          "testid": "order-list-cancel-history"
+        },
+        "Heading Riwayat Pembatalan Order": {
+          "role": "heading",
+          "name": "Riwayat Pembatalan Order",
+          "testid": "riwayat-pembatalan-title"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: toolbar \"Riwayat Pembatalan\" + kolom Alasan tidak ada di daftar (FND-OMS015-12 fixed: alasan di Detail). Bukti: run 20261212-tahap4 POS-105 (256 data)."
     },
     {
       "id": "OMS015-POS-106",
@@ -11260,7 +11277,7 @@
     },
     {
       "id": "OMS015-POS-114",
-      "title": "No. Resi tampil pada Detail Order LTL dan identik dengan pop up Data No. Resi",
+      "title": "Nomor DO tampil pada Detail Order LTL dan identik dengan pop up Data Nomor DO",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-058",
@@ -11278,28 +11295,28 @@
         "@priority-medium",
         "@REQ-058",
         "@UI-101",
-        "@screen-detail-order"
+        "@screen-detail-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Terdapat order LTL ORD-LTL-0001 berstatus Menunggu Penugasan",
-        "Catatan risiko: ASM-035 — elemen No. Resi pada Detail Order belum tergambar di aset desain"
+        "Terdapat order LTL ORD-LTL-0001 berstatus Menunggu Penugasan dengan Nomor DO terisi"
       ],
       "steps": [
         {
           "action": "navigate",
           "target": "Detail Order",
-          "value": "/order/ORD-LTL-0001/detail"
+          "value": "/order/{uuidOrder}"
         },
         {
           "action": "expect",
-          "target": "Section No. Resi Detail",
-          "value": "/No\\. Resi/"
+          "target": "Nomor DO pada section Data Barang Detail",
+          "value": "visible"
         },
         {
           "action": "expect",
-          "target": "Daftar No. Resi Detail",
-          "value": "berisi-resi-untuk-seluruh-barang"
+          "target": "Section No. Resi",
+          "value": "count=0"
         },
         {
           "action": "navigate",
@@ -11312,16 +11329,16 @@
         },
         {
           "action": "click",
-          "target": "Menu Lihat No. Resi"
+          "target": "Menu Lihat Nomor DO"
         },
         {
           "action": "expect",
-          "target": "Daftar No. Resi Dialog",
-          "value": "identik-dengan-daftar-detail-order"
+          "target": "Daftar Nomor DO Dialog",
+          "value": "identik-dengan-daftar-nomor-do-detail-order"
         }
       ],
       "expected": [
-        "No. Resi tampil pada Detail Order sejak Menunggu Penugasan dan nilainya identik dengan pop up (AC-058.1, AC-058.2, AC-058.3)"
+        "[REVISI 2026-12-14] Nomor DO tampil pada Detail Order (section Data Barang) sejak Menunggu Penugasan dan daftarnya identik dengan pop up \"Data Nomor DO\" (menggantikan AC-058.1..3 No. Resi)"
       ],
       "testData": {
         "idOrder": "ORD-LTL-0001"
@@ -11365,8 +11382,19 @@
           "role": "table",
           "name": "/Data No. Resi/",
           "testid": "resi-table"
+        },
+        "Nomor DO pada section Data Barang Detail": {
+          "role": "text",
+          "name": "/Nomor DO/",
+          "testid": "detail-nomor-do"
+        },
+        "Menu Lihat Nomor DO": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "row-action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: \"Lihat No. Resi\"/\"Data No. Resi\"/tabel resi per barang diganti \"Lihat Nomor DO\"/\"Data Nomor DO\" (Nomor DO = identitas order, keputusan PO); pop up memuat daftar nama barang + daftar Nomor DO (tanpa pasangan DO-barang, tanpa tabel). Bukti: run 20261212-tahap4 POS-114 (ORD7165668997)."
     },
     {
       "id": "OMS015-NEG-001",
@@ -12505,7 +12533,7 @@
     },
     {
       "id": "OMS015-NEG-018",
-      "title": "No. WhatsApp PIC berisi huruf ditolak",
+      "title": "No. WhatsApp PIC berisi huruf dibuang otomatis (hanya digit)",
       "category": "negative",
       "priority": "medium",
       "requirement": "REQ-012",
@@ -12521,12 +12549,13 @@
         "@priority-medium",
         "@REQ-012",
         "@UI-097",
-        "@screen-buat-order-step1-ltl"
+        "@screen-buat-order-step1-ltl",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
         "Step 1 LTL terbuka",
-        "ASM-023: No. WhatsApp hanya digit"
+        "Panjang dan isi No. WhatsApp tidak divalidasi; karakter non-digit disanitasi (keputusan PO 2026-12-14)"
       ],
       "steps": [
         {
@@ -12535,22 +12564,27 @@
           "value": "08ab12cd34"
         },
         {
+          "action": "expect",
+          "target": "No. WhatsApp PIC Pengirim",
+          "value": "value=081234"
+        },
+        {
           "action": "click",
           "target": "Selanjutnya"
         },
         {
           "action": "expect",
-          "target": "Heading Jenis Pengiriman",
+          "target": "Heading Data Barang",
           "value": "visible"
         },
         {
           "action": "expect",
           "target": "Error No. WhatsApp Pengirim",
-          "value": "visible"
+          "value": "count=0"
         }
       ],
       "expected": [
-        "Input non-numerik pada No. WhatsApp ditolak (ASM-023)"
+        "[REVISI 2026-12-14] Huruf dibuang diam-diam (nilai field \"081234\"), tanpa pesan error; wizard lanjut ke Step 2 karena panjang tidak divalidasi"
       ],
       "testData": {
         "input": "08ab12cd34"
@@ -12576,8 +12610,14 @@
           "role": "text",
           "name": "/No\\. WhatsApp|harus|format/i",
           "testid": "field-wa-pengirim-error"
+        },
+        "Heading Data Barang": {
+          "role": "heading",
+          "name": "Data Barang",
+          "testid": "section-data-barang"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: panjang WA PIC tidak divalidasi (ASM-023 usang untuk butir 10-15 digit). Bukti: run 20261212-tahap4 NEG-018."
     },
     {
       "id": "OMS015-NEG-019",
@@ -14752,7 +14792,8 @@
         "@priority-medium",
         "@REQ-029",
         "@UI-099",
-        "@screen-buat-order-step3"
+        "@screen-buat-order-step3",
+        "@bug-candidate-REG-07"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -14826,11 +14867,12 @@
           "name": "/PPN|range|maksimal/i",
           "testid": "field-ppn-error"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] bug-candidate REG-07 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): UI menerima PPN 150% (Total 29.760.000); server menolak POST /api/order 400 (batas 0..100) dengan toast generik \"Data tidak valid\". Ekspektasi tidak diubah (bug nyata)."
     },
     {
       "id": "OMS015-NEG-047",
-      "title": "Tanggal Permintaan Muat di masa lalu ditolak",
+      "title": "Tanggal Permintaan Muat di masa lalu diterima (tidak divalidasi)",
       "category": "negative",
       "priority": "medium",
       "requirement": "REQ-029",
@@ -14846,12 +14888,12 @@
         "@priority-medium",
         "@REQ-029",
         "@UI-099",
-        "@screen-buat-order-step3"
+        "@screen-buat-order-step3",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Tanggal sistem 26/08/2026",
-        "ASM-024: tanggal tidak boleh di masa lalu"
+        "Tanggal masa lalu diterima (keputusan PO 2026-12-14); ASM-024 usang"
       ],
       "steps": [
         {
@@ -14862,7 +14904,7 @@
         {
           "action": "fill",
           "target": "Tanggal Permintaan Muat",
-          "value": "01/01/2026 08:00"
+          "value": "<tanggal lampau via picker, mis. 11 hari sebelum hari uji>"
         },
         {
           "action": "click",
@@ -14870,21 +14912,20 @@
         },
         {
           "action": "expect",
-          "target": "Heading Vendor dan Harga",
+          "target": "Heading Review Order",
           "value": "visible"
         },
         {
           "action": "expect",
           "target": "Error Tanggal Permintaan Muat",
-          "value": "visible"
+          "value": "count=0"
         }
       ],
       "expected": [
-        "Tanggal di masa lalu ditolak (ASM-024)"
+        "[REVISI 2026-12-14] Tanggal muat di masa lalu diterima tanpa pesan validasi dan wizard lanjut ke Step 4 Review"
       ],
       "testData": {
-        "tanggalMasaLalu": "01/01/2026 08:00",
-        "tanggalSistem": "26/08/2026"
+        "tanggalMasaLalu": "tanggal lampau (live: 02/12/2026 08:00 saat hari uji 13/12/2026)"
       },
       "selectorHints": {
         "Form Wajib Step 3": {
@@ -14911,8 +14952,14 @@
           "role": "text",
           "name": "/tanggal|masa lalu|tidak valid/i",
           "testid": "field-tanggal-muat-error"
+        },
+        "Heading Review Order": {
+          "role": "heading",
+          "name": "/Review/",
+          "testid": "section-review"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: tanggal muat masa lalu diterima (bukan bug). Bukti: run 20261212-tahap4 NEG-047."
     },
     {
       "id": "OMS015-NEG-048",
@@ -15579,7 +15626,7 @@
     },
     {
       "id": "OMS015-NEG-057",
-      "title": "Menolak konfirmasi Simpan menahan order di Step 4",
+      "title": "Simpan final di Step 4 langsung membuat order tanpa pop up konfirmasi (modal \"Lanjut ke mana?\")",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-037",
@@ -15596,11 +15643,12 @@
         "@priority-high",
         "@REQ-037",
         "@UI-D03",
-        "@screen-pop-up-konfirmasi"
+        "@screen-pop-up-konfirmasi",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Step 4 Review terbuka dengan seluruh step terisi"
+        "Step 4 Review terbuka dengan seluruh step terisi (data AUTOTEST; order hasil uji dibatalkan setelahnya)"
       ],
       "steps": [
         {
@@ -15608,27 +15656,29 @@
           "target": "Simpan"
         },
         {
-          "action": "click",
-          "target": "Konfirmasi Batal"
+          "action": "expect",
+          "target": "Pop up konfirmasi Simpan",
+          "value": "count=0"
         },
         {
           "action": "expect",
-          "target": "Heading Review",
+          "target": "Modal Order Berhasil Dibuat",
           "value": "visible"
         },
         {
           "action": "expect",
-          "target": "Toast Sukses",
-          "value": "count=0"
+          "target": "Teks Lanjut ke mana?",
+          "value": "visible"
         },
         {
           "action": "expect",
-          "target": "Baris Order Baru",
-          "value": "count=0"
+          "target": "Tombol Daftar Order dan Penugasan",
+          "value": "visible"
         }
       ],
       "expected": [
-        "Menolak konfirmasi Simpan tidak membuat order dan user tetap di Step 4"
+        "[REVISI 2026-12-14] Tidak ada pop up konfirmasi Simpan pada Step 4: klik Simpan langsung membuat order (POST /api/order 201) dan menampilkan modal \"Order Berhasil Dibuat ... Lanjut ke mana?\" dengan pilihan \"Daftar Order\"/\"Penugasan\"",
+        "Skenario \"menolak konfirmasi\" tidak berlaku; menahan order di Step 4 tidak dapat diuji (lihat juga REG-01: tombol Simpan tidak di-disable saat request berjalan)"
       ],
       "testData": {},
       "selectorHints": {
@@ -15658,12 +15708,18 @@
           "role": "row",
           "name": "/ORD-/",
           "testid": "order-row-new"
+        },
+        "Modal Order Berhasil Dibuat": {
+          "role": "dialog",
+          "name": "Order Berhasil Dibuat",
+          "testid": "dialog-order-sukses"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift (daftar spec-drift yang diketahui): Simpan final tanpa konfirmasi + modal \"Lanjut ke mana?\". Bukti: run 20261212-tahap4 NEG-057 (ORD7167239469). Konfirmasi simpan hanya ada pada Edit Order (tombol bernama \"Simpan\")."
     },
     {
       "id": "OMS015-NEG-058",
-      "title": "Filter Status tidak memuat status di luar sembilan status",
+      "title": "Filter Status memuat 9 status siklus ditambah 4 status alur lelang",
       "category": "negative",
       "priority": "medium",
       "requirement": "REQ-038",
@@ -15679,7 +15735,8 @@
         "@priority-medium",
         "@REQ-038",
         "@UI-103",
-        "@screen-daftar-order-filter"
+        "@screen-daftar-order-filter",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)"
@@ -15701,12 +15758,27 @@
         {
           "action": "expect",
           "target": "Opsi Status",
-          "value": "count=9"
+          "value": "count=13"
         },
         {
           "action": "expect",
           "target": "Opsi Menunggu Konfirmasi",
-          "value": "count=0"
+          "value": "count=1"
+        },
+        {
+          "action": "expect",
+          "target": "Opsi Ditolak",
+          "value": "count=1"
+        },
+        {
+          "action": "expect",
+          "target": "Opsi Konfirmasi Jadwal",
+          "value": "count=1"
+        },
+        {
+          "action": "expect",
+          "target": "Opsi Menunggu Jadwal",
+          "value": "count=1"
         },
         {
           "action": "expect",
@@ -15715,9 +15787,29 @@
         }
       ],
       "expected": [
-        "Tidak ada status di luar kesembilan status untuk order LTL/LCL (AC-038.5)"
+        "[REVISI 2026-12-14] Filter Status memuat 13 opsi: 9 status siklus (Isi Data Pengiriman, Isi Data Muatan, Isi Data Vendor, Review Order, Menunggu Penugasan, Ditugaskan, Proses Pengiriman, Terkirim, Dibatalkan) + 4 status alur lelang (Menunggu Konfirmasi, Ditolak, Konfirmasi Jadwal, Menunggu Jadwal); tidak ada status lain (mis. Draft)",
+        "Label \"Terkirim\" = enum SELESAI (alias Selesai/Terkirim, ASM-013). Pada data saat ini 4 status lelang berfungsi tetapi 0 order"
       ],
-      "testData": {},
+      "testData": {
+        "opsiSpec": [
+          "Isi Data Pengiriman",
+          "Isi Data Muatan",
+          "Isi Data Vendor",
+          "Review Order",
+          "Menunggu Penugasan",
+          "Ditugaskan",
+          "Proses Pengiriman",
+          "Terkirim",
+          "Dibatalkan"
+        ],
+        "opsiAlurLelang": [
+          "Menunggu Konfirmasi",
+          "Ditolak",
+          "Konfirmasi Jadwal",
+          "Menunggu Jadwal"
+        ],
+        "totalOpsi": 13
+      },
       "selectorHints": {
         "Daftar Order": {
           "role": "heading",
@@ -15742,15 +15834,31 @@
         "Opsi Menunggu Konfirmasi": {
           "role": "option",
           "name": "Menunggu Konfirmasi",
-          "testid": "filter-status-option-unknown1"
+          "testid": "filter-status-option-menunggu-konfirmasi"
         },
         "Opsi Draft": {
           "role": "option",
           "name": "Draft",
           "exact": true,
           "testid": "filter-status-option-unknown2"
+        },
+        "Opsi Ditolak": {
+          "role": "option",
+          "name": "Ditolak",
+          "testid": "filter-status-option-ditolak"
+        },
+        "Opsi Konfirmasi Jadwal": {
+          "role": "option",
+          "name": "Konfirmasi Jadwal",
+          "testid": "filter-status-option-konfirmasi-jadwal"
+        },
+        "Opsi Menunggu Jadwal": {
+          "role": "option",
+          "name": "Menunggu Jadwal",
+          "testid": "filter-status-option-menunggu-jadwal"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift (keputusan PO): filter Status = 9 status spec + 4 status alur lelang. Bukti: results/_verifikasi-ulang-filter-pelabuhan-ppn__20261214.md bagian A; run 20261212-tahap4 NEG-058. Temuan sampingan API status non-enum -> 500 = REG-14 (bukan bagian skenario ini)."
     },
     {
       "id": "OMS015-NEG-059",
@@ -15894,7 +16002,7 @@
     },
     {
       "id": "OMS015-NEG-061",
-      "title": "Aksi Edit tidak tersedia pada order Ditugaskan",
+      "title": "Aksi Edit aktif pada order Ditugaskan (matriks Edit PO)",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-041",
@@ -15911,7 +16019,8 @@
         "@priority-high",
         "@REQ-041",
         "@UI-103",
-        "@screen-daftar-order"
+        "@screen-daftar-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -15930,11 +16039,11 @@
         {
           "action": "expect",
           "target": "Menu Edit",
-          "value": "count=0"
+          "value": "enabled"
         }
       ],
       "expected": [
-        "Aksi Edit tidak tersedia pada status Ditugaskan (AC-041.1, AC-049.1)"
+        "[REVISI 2026-12-14] Aksi Edit tersedia dan aktif pada status Ditugaskan (Jumlah Armada/Kontainer, Vendor, Jenis Pengiriman terkunci di halaman Edit); AC-041.1/049.1 lama usang"
       ],
       "testData": {
         "idOrder": "ORD-LTL-0005"
@@ -15956,11 +16065,12 @@
           "name": "Edit",
           "testid": "row-action-edit"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks Edit PO 2026-11-26 (artifacts/edit-status-probe/mtx/MATRIKS.md). Bukti: run 20261212-tahap4 NEG-061 (ORD5660925797)."
     },
     {
       "id": "OMS015-NEG-062",
-      "title": "Aksi Edit tidak tersedia pada Proses Pengiriman Selesai dan Dibatalkan",
+      "title": "Aksi Edit aktif pada Proses Pengiriman dan Terkirim, nonaktif pada Dibatalkan (matriks Edit PO)",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-041",
@@ -15976,7 +16086,8 @@
         "@priority-high",
         "@REQ-041",
         "@UI-103",
-        "@screen-daftar-order"
+        "@screen-daftar-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -15995,7 +16106,7 @@
         {
           "action": "expect",
           "target": "Menu Edit",
-          "value": "count=0"
+          "value": "enabled"
         },
         {
           "action": "click",
@@ -16004,7 +16115,7 @@
         {
           "action": "expect",
           "target": "Menu Edit",
-          "value": "count=0"
+          "value": "enabled"
         },
         {
           "action": "click",
@@ -16013,11 +16124,11 @@
         {
           "action": "expect",
           "target": "Menu Edit",
-          "value": "count=0"
+          "value": "disabled"
         }
       ],
       "expected": [
-        "Edit tidak tersedia pada Proses Pengiriman, Selesai, dan Dibatalkan (AC-041.1)"
+        "[REVISI 2026-12-14] Edit aktif pada Proses Pengiriman dan Selesai/Terkirim (field dikunci lebih banyak); Edit nonaktif (disabled, tetap dirender) hanya pada Dibatalkan (AC-041.1 direvisi)"
       ],
       "testData": {
         "statusMatcherSelesai": "/(Selesai|Terkirim)/"
@@ -16051,11 +16162,12 @@
           "name": "Edit",
           "testid": "row-action-edit"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks Edit PO 2026-11-26 (artifacts/edit-status-probe/mtx/MATRIKS.md). Bukti: run 20261212-tahap4 NEG-062 (ORD5660926292 Proses, ORD5660926749 Terkirim, ORD6972111444 Dibatalkan)."
     },
     {
       "id": "OMS015-NEG-063",
-      "title": "Akses URL Edit Order langsung pada order Ditugaskan ditolak",
+      "title": "Akses URL Edit Order langsung: Ditugaskan membuka Edit (field terkunci), Dibatalkan dialihkan ke Detail",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-041",
@@ -16072,7 +16184,8 @@
         "@priority-high",
         "@REQ-041",
         "@UI-D07",
-        "@screen-edit-order"
+        "@screen-edit-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -16081,30 +16194,41 @@
       "steps": [
         {
           "action": "navigate",
-          "target": "URL Edit Order",
-          "value": "/order/ORD-LTL-0005/edit"
+          "target": "URL Edit Order order Ditugaskan (route UUID)",
+          "value": "/order/{uuidOrder}/edit"
         },
         {
           "action": "expect",
-          "target": "Pesan Tidak Dapat Diubah",
-          "value": "/Order tidak dapat diubah|tidak diizinkan/i"
+          "target": "Judul Edit Order",
+          "value": "visible"
+        },
+        {
+          "action": "expect",
+          "target": "Field Vendor terkunci",
+          "value": "disabled"
+        },
+        {
+          "action": "navigate",
+          "target": "URL Edit Order order Dibatalkan",
+          "value": "/order/{uuidOrderBatal}/edit"
+        },
+        {
+          "action": "expect",
+          "target": "Judul Edit Order",
+          "value": "count=0"
         },
         {
           "action": "expect",
           "target": "Judul Detail Order",
           "value": "visible"
-        },
-        {
-          "action": "expect",
-          "target": "Simpan Edit",
-          "value": "count=0"
         }
       ],
       "expected": [
-        "Akses langsung ke Edit Order ditolak, bukan hanya disembunyikan di UI (AC-041.2, EX-12)"
+        "[REVISI 2026-12-14] Order Ditugaskan: halaman Edit terbuka (Vendor/Jumlah terkunci per matriks PO), tanpa menyimpan; order Dibatalkan: URL /edit dialihkan ke Detail tanpa judul/tombol Edit (AC-041.2 direvisi)"
       ],
       "testData": {
-        "url": "/order/ORD-LTL-0005/edit"
+        "url": "/order/{uuidOrder}/edit",
+        "catatan": "Route Detail/Edit memakai UUID, bukan kode ORD. Jangan klik Simpan pada order milik pihak lain."
       },
       "selectorHints": {
         "URL Edit Order": {
@@ -16127,8 +16251,19 @@
           "name": "Simpan",
           "exact": true,
           "testid": "edit-order-save"
+        },
+        "Judul Edit Order": {
+          "role": "heading",
+          "name": "/Edit Order/",
+          "testid": "edit-order-title"
+        },
+        "Field Vendor terkunci": {
+          "role": "button",
+          "name": "/Vendor/",
+          "testid": "edit-order-vendor"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks Edit PO 2026-11-26 (artifacts/edit-status-probe/mtx/MATRIKS.md). Bukti: run 20261212-tahap4 NEG-063 (ORD6971585256 /edit terbuka); dibatalkan dialihkan: oms014 run 20261213-183000 NEG-022."
     },
     {
       "id": "OMS015-NEG-064",
@@ -17032,7 +17167,7 @@
     },
     {
       "id": "OMS015-NEG-076",
-      "title": "Menu aksi baris Ditugaskan tidak memuat Edit namun tetap memuat aksi lain",
+      "title": "Menu aksi baris Ditugaskan memuat Edit (aktif) beserta aksi lain",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-049",
@@ -17049,7 +17184,8 @@
         "@priority-high",
         "@REQ-049",
         "@UI-103",
-        "@screen-daftar-order"
+        "@screen-daftar-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -17068,26 +17204,41 @@
         {
           "action": "expect",
           "target": "Menu Edit",
-          "value": "count=0"
+          "value": "enabled"
         },
         {
           "action": "expect",
           "target": "Menu Detail",
-          "value": "visible"
+          "value": "enabled"
+        },
+        {
+          "action": "expect",
+          "target": "Menu Lihat Nomor DO",
+          "value": "enabled"
         },
         {
           "action": "expect",
           "target": "Menu Batalkan Order",
-          "value": "visible"
+          "value": "enabled"
+        },
+        {
+          "action": "expect",
+          "target": "Menu Order Kembali",
+          "value": "enabled"
         },
         {
           "action": "expect",
           "target": "Menu Riwayat Perubahan",
-          "value": "visible"
+          "value": "enabled"
+        },
+        {
+          "action": "expect",
+          "target": "Menu Lanjutkan Pengisian",
+          "value": "disabled"
         }
       ],
       "expected": [
-        "Baris Ditugaskan tetap memuat Detail, Batalkan Order, Riwayat Perubahan tanpa Edit (AC-049.3)"
+        "[REVISI 2026-12-14] Baris Ditugaskan memuat Detail, Lihat Nomor DO, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan (aktif); Lanjutkan Pengisian tampil disabled (AC-049.3 direvisi)"
       ],
       "testData": {
         "idOrder": "ORD-LTL-0005"
@@ -17124,11 +17275,12 @@
           "name": "Riwayat Perubahan",
           "testid": "row-action-riwayat-perubahan"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks Edit PO 2026-11-26 (artifacts/edit-status-probe/mtx/MATRIKS.md). Bukti: run 20261212-tahap4 NEG-076 (menu ORD5660925797)."
     },
     {
       "id": "OMS015-NEG-077",
-      "title": "Detail Order Ditugaskan tidak menampilkan tombol Edit Order",
+      "title": "Detail Order Ditugaskan menampilkan tombol Edit Order (aktif)",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-049",
@@ -17145,7 +17297,8 @@
         "@priority-high",
         "@REQ-049",
         "@UI-101",
-        "@screen-detail-order"
+        "@screen-detail-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -17155,12 +17308,12 @@
         {
           "action": "navigate",
           "target": "Detail Order",
-          "value": "/order/ORD-LTL-0005/detail"
+          "value": "/order/{uuidOrder}"
         },
         {
           "action": "expect",
           "target": "Tombol Edit Order",
-          "value": "count=0"
+          "value": "enabled"
         },
         {
           "action": "expect",
@@ -17169,7 +17322,7 @@
         }
       ],
       "expected": [
-        "Detail Order untuk order Ditugaskan tidak menampilkan tombol Edit Order (AC-049.2)"
+        "[REVISI 2026-12-14] Detail Order untuk order Ditugaskan menampilkan tombol Edit Order yang aktif dan tombol Batalkan Order (AC-049.2 direvisi; route Detail memakai UUID)"
       ],
       "testData": {
         "idOrder": "ORD-LTL-0005"
@@ -17190,11 +17343,12 @@
           "name": "Batalkan Order",
           "testid": "detail-cancel-order"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks Edit PO 2026-11-26 (artifacts/edit-status-probe/mtx/MATRIKS.md). Bukti: run 20261212-tahap4 NEG-077 (ORD5660925797)."
     },
     {
       "id": "OMS015-NEG-078",
-      "title": "Menu aksi Proses Pengiriman tanpa Edit dan Batalkan Order",
+      "title": "Menu aksi Proses Pengiriman: Edit aktif, Batalkan Order nonaktif",
       "category": "negative",
       "priority": "medium",
       "requirement": "REQ-048",
@@ -17212,12 +17366,13 @@
         "@priority-medium",
         "@REQ-048",
         "@UI-103",
-        "@screen-daftar-order"
+        "@screen-daftar-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
         "Terdapat order LTL ORD-LTL-0006 berstatus Proses Pengiriman",
-        "ASM-019"
+        "ASM-019 direvisi: item tidak relevan dirender disabled"
       ],
       "steps": [
         {
@@ -17232,31 +17387,41 @@
         {
           "action": "expect",
           "target": "Menu Edit",
-          "value": "count=0"
+          "value": "enabled"
         },
         {
           "action": "expect",
           "target": "Menu Batalkan Order",
-          "value": "count=0"
+          "value": "disabled"
         },
         {
           "action": "expect",
           "target": "Menu Detail",
-          "value": "visible"
+          "value": "enabled"
         },
         {
           "action": "expect",
           "target": "Menu Riwayat Perubahan",
-          "value": "visible"
+          "value": "enabled"
         },
         {
           "action": "expect",
-          "target": "Menu Lihat No. Resi",
-          "value": "visible"
+          "target": "Menu Lihat Nomor DO",
+          "value": "enabled"
+        },
+        {
+          "action": "expect",
+          "target": "Menu Lanjutkan Pengisian",
+          "value": "disabled"
+        },
+        {
+          "action": "expect",
+          "target": "Menu Order Kembali",
+          "value": "enabled"
         }
       ],
       "expected": [
-        "Menu Proses Pengiriman = Detail, Riwayat Perubahan, Lihat No. Resi (ASM-019)"
+        "[REVISI 2026-12-14] Menu Proses Pengiriman: Detail, Edit, Order Kembali, Riwayat Perubahan, Lihat Nomor DO aktif; Batalkan Order dan Lanjutkan Pengisian tampil disabled (dirender, tidak dihapus)"
       ],
       "testData": {
         "idOrder": "ORD-LTL-0006"
@@ -17298,7 +17463,8 @@
           "name": "Lihat No. Resi",
           "testid": "row-action-lihat-no-resi"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks Edit PO 2026-11-26 (artifacts/edit-status-probe/mtx/MATRIKS.md). \"Lihat No. Resi\" diganti \"Lihat Nomor DO\". Bukti: run 20261212-tahap4 NEG-078 (menu ORD5660926292)."
     },
     {
       "id": "OMS015-NEG-079",
@@ -18720,7 +18886,7 @@
     },
     {
       "id": "OMS015-EDG-006",
-      "title": "Pelabuhan Asal sama dengan Pelabuhan Tujuan",
+      "title": "Pelabuhan Asal sama dengan Pelabuhan Tujuan diblok saat klik Selanjutnya",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-007",
@@ -18738,12 +18904,13 @@
         "@priority-medium",
         "@REQ-007",
         "@UI-102",
-        "@screen-buat-order-step1-lcl"
+        "@screen-buat-order-step1-lcl",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
         "Jenis order LCL terpilih",
-        "ASM-006"
+        "ASM-006 usang: Pelabuhan Asal = Tujuan DIBLOK (keputusan PO 2026-12-14)"
       ],
       "steps": [
         {
@@ -18767,12 +18934,28 @@
         },
         {
           "action": "expect",
-          "target": "Heading Data Barang",
+          "target": "Heading Jenis Pengiriman",
           "value": "visible"
+        },
+        {
+          "action": "expect",
+          "target": "Pesan inline Pelabuhan Tujuan",
+          "value": "Pelabuhan Tujuan tidak boleh sama dengan Pelabuhan Asal"
+        },
+        {
+          "action": "expect",
+          "target": "Toast",
+          "value": "Lengkapi field harus berikut / Pelabuhan Tujuan sama dengan Pelabuhan Asal"
+        },
+        {
+          "action": "expect",
+          "target": "Heading Data Barang",
+          "value": "count=0"
         }
       ],
       "expected": [
-        "Pelabuhan asal = tujuan tidak diblok (ASM-006); skenario ini memverifikasi ada/tidaknya validasi"
+        "[REVISI 2026-12-14] Pelabuhan Asal = Tujuan diterima di dropdown (opsi sama tidak di-disable) tetapi diblok saat klik Selanjutnya: tertahan di Step 1, pesan inline \"Pelabuhan Tujuan tidak boleh sama dengan Pelabuhan Asal\" dan toast \"Lengkapi field harus berikut\"; server juga menolak (POST /api/order SUBMIT -> 400 pesan sama)",
+        "Simpan ke Draf dengan asal = tujuan tetap diterima (validasi hanya pada SUBMIT); berlaku sama untuk FCL dan Edit Order"
       ],
       "testData": {
         "pelabuhan": "Tanjung Perak (SUB)"
@@ -18802,8 +18985,24 @@
           "role": "heading",
           "name": "Data Barang",
           "testid": "section-data-barang"
+        },
+        "Pesan inline Pelabuhan Tujuan": {
+          "role": "text",
+          "name": "Pelabuhan Tujuan tidak boleh sama dengan Pelabuhan Asal",
+          "testid": "field-pelabuhan-tujuan-error"
+        },
+        "Toast": {
+          "role": "status",
+          "name": "/Lengkapi field harus berikut/",
+          "testid": "toast-validation"
+        },
+        "Heading Jenis Pengiriman": {
+          "role": "heading",
+          "name": "Jenis Pengiriman",
+          "testid": "section-jenis-rute"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift (keputusan PO): blok asal=tujuan menggantikan ASM-006. Bukti: results/_verifikasi-ulang-filter-pelabuhan-ppn__20261214.md bagian B (UI FCL/LCL/Edit + bypass API 400); run 20261212-tahap4 EDG-006."
     },
     {
       "id": "OMS015-EDG-007",
@@ -18959,7 +19158,7 @@
     },
     {
       "id": "OMS015-EDG-009",
-      "title": "No. WhatsApp PIC 9 digit ditolak",
+      "title": "No. WhatsApp PIC 9 digit diterima (panjang tidak divalidasi)",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-012",
@@ -18975,11 +19174,12 @@
         "@priority-medium",
         "@REQ-012",
         "@UI-097",
-        "@screen-buat-order-step1-ltl"
+        "@screen-buat-order-step1-ltl",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "ASM-023"
+        "Keputusan PO 2026-12-14: panjang WA PIC tidak divalidasi"
       ],
       "steps": [
         {
@@ -18998,17 +19198,17 @@
         },
         {
           "action": "expect",
-          "target": "Heading Jenis Pengiriman",
+          "target": "Heading Data Barang",
           "value": "visible"
         },
         {
           "action": "expect",
           "target": "Error No. WhatsApp Pengirim",
-          "value": "visible"
+          "value": "count=0"
         }
       ],
       "expected": [
-        "No. WhatsApp 9 digit (di bawah batas) ditolak (ASM-023)"
+        "[REVISI 2026-12-14] No. WhatsApp 9 digit diterima tanpa pesan validasi dan wizard lanjut ke Step 2"
       ],
       "testData": {
         "noWa": "081234567",
@@ -19040,12 +19240,18 @@
           "role": "text",
           "name": "/No\\. WhatsApp|digit|format/i",
           "testid": "field-wa-pengirim-error"
+        },
+        "Heading Data Barang": {
+          "role": "heading",
+          "name": "Data Barang",
+          "testid": "section-data-barang"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: panjang WA PIC tidak divalidasi. Bukti: run 20261212-tahap4 EDG-009."
     },
     {
       "id": "OMS015-EDG-010",
-      "title": "No. WhatsApp PIC 16 digit ditolak",
+      "title": "No. WhatsApp PIC 16 digit dipotong menjadi 15 digit dan diterima",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-012",
@@ -19061,11 +19267,12 @@
         "@priority-medium",
         "@REQ-012",
         "@UI-097",
-        "@screen-buat-order-step1-ltl"
+        "@screen-buat-order-step1-ltl",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "ASM-023"
+        "Keputusan PO 2026-12-14: panjang WA PIC tidak divalidasi; input dibatasi 15 digit"
       ],
       "steps": [
         {
@@ -19079,22 +19286,27 @@
           "value": "0812345678901234"
         },
         {
+          "action": "expect",
+          "target": "No. WhatsApp PIC Pengirim",
+          "value": "value=081234567890123"
+        },
+        {
           "action": "click",
           "target": "Selanjutnya"
         },
         {
           "action": "expect",
-          "target": "Heading Jenis Pengiriman",
+          "target": "Heading Data Barang",
           "value": "visible"
         },
         {
           "action": "expect",
           "target": "Error No. WhatsApp Pengirim",
-          "value": "visible"
+          "value": "count=0"
         }
       ],
       "expected": [
-        "No. WhatsApp 16 digit (di atas batas) ditolak (ASM-023)"
+        "[REVISI 2026-12-14] Digit ke-16 dipotong diam-diam (nilai field 15 digit \"081234567890123\"), tanpa pesan error; wizard lanjut ke Step 2"
       ],
       "testData": {
         "noWa": "0812345678901234",
@@ -19126,8 +19338,14 @@
           "role": "text",
           "name": "/No\\. WhatsApp|digit|format/i",
           "testid": "field-wa-pengirim-error"
+        },
+        "Heading Data Barang": {
+          "role": "heading",
+          "name": "Data Barang",
+          "testid": "section-data-barang"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: panjang WA PIC tidak divalidasi. Bukti: run 20261212-tahap4 EDG-010 (nilai field \"081234567890123\")."
     },
     {
       "id": "OMS015-EDG-011",
@@ -20444,7 +20662,8 @@
         "@priority-medium",
         "@REQ-023",
         "@UI-098",
-        "@screen-buat-order-step2"
+        "@screen-buat-order-step2",
+        "@bug-candidate-REG-11"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -20490,7 +20709,8 @@
           "name": "DO-001",
           "testid": "do-chip-DO-001"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] bug-candidate REG-11 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): Nomor DO duplikat DALAM SATU unit tidak dibuang (3 chip, 2 identik); tersimpan dobel termasuk beda huruf besar/kecil. Keputusan PO: Nomor DO sama di unit berbeda boleh (hanya duplikat dalam satu unit yang dilaporkan). Ekspektasi tidak diubah."
     },
     {
       "id": "OMS015-EDG-028",
@@ -22125,7 +22345,8 @@
         "@priority-high",
         "@REQ-037",
         "@UI-100",
-        "@screen-buat-order-step4"
+        "@screen-buat-order-step4",
+        "@bug-candidate-REG-01"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -22194,7 +22415,8 @@
           "name": "/ORD-/",
           "testid": "order-row-duplicate"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] bug-candidate REG-01 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): klik Simpan final dua kali (jeda >=100-200 ms) membuat DUA order identik (LTL: ORD7167239210+ORD7167239469; juga FTL/FCL). dblclick 0 ms hanya 1 order. Ekspektasi tidak diubah, kecuali bahwa pop up \"Ya, Simpan\" tidak ada lagi (spec-drift NEG-057: Simpan langsung membuat order)."
     },
     {
       "id": "OMS015-EDG-048",
@@ -22814,7 +23036,7 @@
     },
     {
       "id": "OMS015-EDG-055",
-      "title": "Order draft menampilkan Lanjutkan Pengisian bukan Edit",
+      "title": "Order draf menampilkan Lanjutkan Pengisian dan Edit (keduanya aktif; Edit = Lanjutkan Pengisian)",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-040",
@@ -22831,7 +23053,8 @@
         "@priority-medium",
         "@REQ-040",
         "@UI-103",
-        "@screen-daftar-order"
+        "@screen-daftar-order",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -22850,16 +23073,16 @@
         {
           "action": "expect",
           "target": "Menu Lanjutkan Pengisian",
-          "value": "visible"
+          "value": "enabled"
         },
         {
           "action": "expect",
           "target": "Menu Edit",
-          "value": "count=0"
+          "value": "enabled"
         }
       ],
       "expected": [
-        "Order draft menampilkan Lanjutkan Pengisian, bukan Edit (AC-040.2)"
+        "[REVISI 2026-12-14] Order draf menampilkan Lanjutkan Pengisian dan Edit yang sama-sama aktif (Edit pada draf membuka wizard seperti Lanjutkan Pengisian, matriks PO); Order Kembali disabled (AC-040.2 direvisi)"
       ],
       "testData": {
         "idOrder": "ORD-LTL-DRAFT4",
@@ -22887,7 +23110,8 @@
           "name": "Edit",
           "testid": "row-action-edit"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks Edit PO 2026-11-26 (artifacts/edit-status-probe/mtx/MATRIKS.md). Bukti: run 20261212-tahap4 EDG-055 (ORD7165842616 Review Order)."
     },
     {
       "id": "OMS015-EDG-056",
@@ -23380,7 +23604,7 @@
     },
     {
       "id": "OMS015-EDG-062",
-      "title": "Isi Riwayat Perubahan berbeda dengan isi Order Tidak Aktif",
+      "title": "Isi Riwayat Perubahan berbeda dengan isi Riwayat Pembatalan",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-051",
@@ -23398,7 +23622,8 @@
         "@priority-medium",
         "@REQ-051",
         "@UI-D06",
-        "@screen-riwayat-perubahan"
+        "@screen-riwayat-perubahan",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
@@ -23420,7 +23645,7 @@
         },
         {
           "action": "expect",
-          "target": "Kolom Histori Perubahan",
+          "target": "Kolom Histori Perubahan (Tanggal Perubahan, Aksi, Diubah Oleh, Total Perubahan)",
           "value": "visible"
         },
         {
@@ -23434,12 +23659,12 @@
         },
         {
           "action": "click",
-          "target": "Order Tidak Aktif"
+          "target": "Riwayat Pembatalan"
         },
         {
           "action": "expect",
           "target": "Kolom Alasan Pembatalan",
-          "value": "visible"
+          "value": "count=0"
         },
         {
           "action": "expect",
@@ -23448,7 +23673,7 @@
         }
       ],
       "expected": [
-        "Isi Riwayat Perubahan berbeda dari Order Tidak Aktif (AC-051.3)"
+        "[REVISI 2026-12-14] Isi Riwayat Perubahan (histori edit per order) berbeda dari Riwayat Pembatalan (daftar order dibatalkan lintas order); tidak ada kolom \"Alasan Pembatalan\" di keduanya - alasan ada di Detail order dibatalkan (AC-051.3 direvisi)"
       ],
       "testData": {},
       "selectorHints": {
@@ -23483,17 +23708,18 @@
           "name": "/close|tutup|kembali/i",
           "testid": "riwayat-perubahan-close"
         },
-        "Order Tidak Aktif": {
-          "role": "button",
-          "name": "Order Tidak Aktif",
-          "testid": "order-list-cancel-history"
-        },
         "Teks ID Order Diedit": {
           "role": "cell",
           "name": "ORD-LTL-0001",
           "testid": "riwayat-pembatalan-id"
+        },
+        "Riwayat Pembatalan": {
+          "role": "button",
+          "name": "Riwayat Pembatalan",
+          "testid": "order-list-cancel-history"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: toolbar \"Riwayat Pembatalan\" dan tanpa kolom alasan. Bukti: run 20261212-tahap4 EDG-062 (kolom Riwayat Perubahan \"Tanggal Perubahan Aksi Diubah Oleh Total Perubahan\"). Catatan terpisah: pembatalan tidak tercatat di Riwayat Perubahan (temuan lama, retest 2026-12-11)."
     },
     {
       "id": "OMS015-EDG-063",
@@ -23710,7 +23936,7 @@
     },
     {
       "id": "OMS015-EDG-065",
-      "title": "Menambah barang melalui Edit Order menambah entri No. Resi baru",
+      "title": "Menambah barang dan Nomor DO melalui Edit Order memperbarui pop up Data Nomor DO",
       "category": "edge",
       "priority": "high",
       "requirement": "REQ-053",
@@ -23728,18 +23954,19 @@
         "@priority-high",
         "@REQ-053",
         "@UI-104",
-        "@screen-pop-up-data-no-resi"
+        "@screen-pop-up-data-no-resi",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Order LTL ORD-LTL-0001 berstatus Menunggu Penugasan dengan 3 barang",
-        "ASM-021"
+        "Order LTL ORD-LTL-0001 berstatus Menunggu Penugasan dengan 3 barang dan Nomor DO terisi",
+        "ASM-021 direvisi: tidak ada resi per barang; Nomor DO bersifat order-level"
       ],
       "steps": [
         {
           "action": "navigate",
           "target": "Edit Order",
-          "value": "/order/ORD-LTL-0001/edit"
+          "value": "/order/{uuidOrder}/edit"
         },
         {
           "action": "click",
@@ -23747,7 +23974,7 @@
         },
         {
           "action": "check",
-          "target": "Checkbox SKU-ATK-001"
+          "target": "Checkbox SKU baru"
         },
         {
           "action": "click",
@@ -23755,8 +23982,13 @@
         },
         {
           "action": "fill",
-          "target": "Jumlah SKU-ATK-001",
+          "target": "Jumlah SKU baru",
           "value": "10"
+        },
+        {
+          "action": "fill",
+          "target": "Nomor DO tambahan",
+          "value": "<Nomor DO baru>"
         },
         {
           "action": "click",
@@ -23764,28 +23996,33 @@
         },
         {
           "action": "click",
-          "target": "Konfirmasi Ya Simpan"
+          "target": "Konfirmasi Simpan"
         },
         {
           "action": "click",
-          "target": "Buka Dialog Data No. Resi"
+          "target": "Buka Dialog Data Nomor DO"
         },
         {
           "action": "expect",
-          "target": "Baris Tabel Resi",
-          "value": "count=4"
+          "target": "Nama barang baru pada daftar barang pop up",
+          "value": "visible"
         },
         {
           "action": "expect",
-          "target": "Baris Resi SKU-ATK-001",
-          "value": "No. Resi terisi"
+          "target": "Nomor DO baru pada daftar DO pop up",
+          "value": "visible"
+        },
+        {
+          "action": "expect",
+          "target": "Nomor DO lama",
+          "value": "visible"
         }
       ],
       "expected": [
-        "Barang baru mendapat No. Resi baru; daftar resi diperbarui (AC-053.5, ASM-021)"
+        "[REVISI 2026-12-14] Pop up \"Data Nomor DO\" memuat nama barang baru dan Nomor DO baru yang ditambahkan; Nomor DO lama tetap ada (live: 2 DO -> 3 DO, 3 barang -> 4 barang). Tidak ada tabel resi per barang"
       ],
       "testData": {
-        "skuBaru": "SKU-ATK-001",
+        "skuBaru": "SKU-ATK-001 (live: IK-FOD-003)",
         "jumlahBarangAwal": 3,
         "jumlahBarangAkhir": 4
       },
@@ -23829,26 +24066,17 @@
           "testid": "dialog-confirm-yes",
           "scope": "role=dialog"
         },
-        "Buka Dialog Data No. Resi": {
+        "Buka Dialog Data Nomor DO": {
           "role": "menuitem",
-          "name": "Lihat No. Resi",
-          "testid": "row-action-lihat-no-resi"
-        },
-        "Baris Tabel Resi": {
-          "role": "row",
-          "name": "/SKU-/",
-          "testid": "resi-row"
-        },
-        "Baris Resi SKU-ATK-001": {
-          "role": "row",
-          "name": "/SKU-ATK-001/",
-          "testid": "resi-row-SKU-ATK-001"
+          "name": "Lihat Nomor DO",
+          "testid": "row-action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: \"Lihat No. Resi\"/\"Data No. Resi\"/tabel resi per barang diganti \"Lihat Nomor DO\"/\"Data Nomor DO\" (Nomor DO = identitas order, keputusan PO); pop up memuat daftar nama barang + daftar Nomor DO (tanpa pasangan DO-barang, tanpa tabel). Bukti: run 20261212-tahap4 EDG-065 (ORD7165668997 PATCH 200)."
     },
     {
       "id": "OMS015-EDG-066",
-      "title": "Menghapus barang melalui Edit Order menghapus entri No. Resi terkait",
+      "title": "Menghapus barang melalui Edit Order menghapus nama barang dari pop up Data Nomor DO tanpa mengubah Nomor DO order",
       "category": "edge",
       "priority": "high",
       "requirement": "REQ-053",
@@ -23866,18 +24094,19 @@
         "@priority-high",
         "@REQ-053",
         "@UI-104",
-        "@screen-pop-up-data-no-resi"
+        "@screen-pop-up-data-no-resi",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Order LTL ORD-LTL-0001 berstatus Menunggu Penugasan dengan 3 barang",
-        "ASM-021"
+        "Order LTL ORD-LTL-0001 berstatus Menunggu Penugasan dengan 3 barang dan Nomor DO terisi",
+        "ASM-021 direvisi: Nomor DO bersifat order-level, tidak dipasangkan dengan barang"
       ],
       "steps": [
         {
           "action": "navigate",
           "target": "Edit Order",
-          "value": "/order/ORD-LTL-0001/edit"
+          "value": "/order/{uuidOrder}/edit"
         },
         {
           "action": "click",
@@ -23889,28 +24118,28 @@
         },
         {
           "action": "click",
-          "target": "Konfirmasi Ya Simpan"
+          "target": "Konfirmasi Simpan"
         },
         {
           "action": "click",
-          "target": "Buka Dialog Data No. Resi"
+          "target": "Buka Dialog Data Nomor DO"
         },
         {
           "action": "expect",
-          "target": "Baris Tabel Resi",
-          "value": "count=2"
-        },
-        {
-          "action": "expect",
-          "target": "Baris Resi SKU-PPR-002",
+          "target": "Nama barang yang dihapus",
           "value": "count=0"
+        },
+        {
+          "action": "expect",
+          "target": "Daftar Nomor DO order",
+          "value": "tidak-berubah"
         }
       ],
       "expected": [
-        "Barang yang dihapus kehilangan entri resinya (AC-053.5, ASM-021)"
+        "[REVISI 2026-12-14] Nama barang yang dihapus hilang dari pop up \"Data Nomor DO\"; daftar Nomor DO order tetap utuh (tidak ada entri resi per barang yang ikut terhapus)"
       ],
       "testData": {
-        "skuDihapus": "SKU-PPR-002",
+        "skuDihapus": "SKU-PPR-002 (live: IK-FOD-001)",
         "jumlahBarangAkhir": 2
       },
       "selectorHints": {
@@ -23937,26 +24166,17 @@
           "testid": "dialog-confirm-yes",
           "scope": "role=dialog"
         },
-        "Buka Dialog Data No. Resi": {
+        "Buka Dialog Data Nomor DO": {
           "role": "menuitem",
-          "name": "Lihat No. Resi",
-          "testid": "row-action-lihat-no-resi"
-        },
-        "Baris Tabel Resi": {
-          "role": "row",
-          "name": "/SKU-/",
-          "testid": "resi-row"
-        },
-        "Baris Resi SKU-PPR-002": {
-          "role": "row",
-          "name": "/SKU-PPR-002/",
-          "testid": "resi-row-SKU-PPR-002"
+          "name": "Lihat Nomor DO",
+          "testid": "row-action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: \"Lihat No. Resi\"/\"Data No. Resi\"/tabel resi per barang diganti \"Lihat Nomor DO\"/\"Data Nomor DO\" (Nomor DO = identitas order, keputusan PO); pop up memuat daftar nama barang + daftar Nomor DO (tanpa pasangan DO-barang, tanpa tabel). Bukti: run 20261212-tahap4 EDG-066 (hapus IK-FOD-001; DO tetap 3)."
     },
     {
       "id": "OMS015-EDG-067",
-      "title": "No. Resi barang yang tetap ada tidak berubah setelah Edit Order",
+      "title": "Nomor DO lama tidak berubah setelah Edit Order",
       "category": "edge",
       "priority": "high",
       "requirement": "REQ-053",
@@ -23974,18 +24194,19 @@
         "@priority-high",
         "@REQ-053",
         "@UI-104",
-        "@screen-pop-up-data-no-resi"
+        "@screen-pop-up-data-no-resi",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Order LTL ORD-LTL-0001 berstatus Menunggu Penugasan dengan 3 barang",
-        "ASM-021: resi barang eksisting stabil"
+        "Order LTL ORD-LTL-0001 berstatus Menunggu Penugasan dengan 3 barang dan Nomor DO terisi",
+        "ASM-021 direvisi: tidak ada resi per barang"
       ],
       "steps": [
         {
           "action": "expect",
-          "target": "Resi SKU-PPR-001",
-          "value": "snapshot-resi-awal"
+          "target": "Daftar Nomor DO awal (dicatat)",
+          "value": "snapshot-do-awal"
         },
         {
           "action": "fill",
@@ -23994,16 +24215,16 @@
         },
         {
           "action": "click",
-          "target": "Buka Dialog Data No. Resi"
+          "target": "Buka Dialog Data Nomor DO"
         },
         {
           "action": "expect",
-          "target": "Resi SKU-PPR-001",
-          "value": "sama-dengan-snapshot-resi-awal"
+          "target": "Nomor DO lama",
+          "value": "sama-dengan-snapshot-do-awal (boleh bertambah, tidak berubah/hilang)"
         }
       ],
       "expected": [
-        "No. Resi barang yang tetap ada tidak berubah (ASM-021); mencegah resi berubah diam-diam pada public tracking"
+        "[REVISI 2026-12-14] Nomor DO yang sudah ada tidak berubah setelah Edit Order (hanya dapat bertambah bila ditambahkan user); mencegah identitas order berubah diam-diam pada public tracking"
       ],
       "testData": {
         "skuStabil": "SKU-PPR-001"
@@ -24020,16 +24241,17 @@
           "name": "helper: Edit Order > Pilih Barang > Simpan",
           "testid": "-"
         },
-        "Buka Dialog Data No. Resi": {
+        "Buka Dialog Data Nomor DO": {
           "role": "menuitem",
-          "name": "Lihat No. Resi",
-          "testid": "row-action-lihat-no-resi"
+          "name": "Lihat Nomor DO",
+          "testid": "row-action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: \"Lihat No. Resi\"/\"Data No. Resi\"/tabel resi per barang diganti \"Lihat Nomor DO\"/\"Data Nomor DO\" (Nomor DO = identitas order, keputusan PO); pop up memuat daftar nama barang + daftar Nomor DO (tanpa pasangan DO-barang, tanpa tabel). Bukti: run 20261212-tahap4 EDG-067 (DO lama tetap, DO baru bertambah)."
     },
     {
       "id": "OMS015-EDG-068",
-      "title": "Order dengan satu barang menampilkan satu baris resi",
+      "title": "Order dengan satu barang dan satu Nomor DO menampilkan satu nama barang dan satu baris Nomor DO",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-056",
@@ -24046,55 +24268,52 @@
         "@priority-medium",
         "@REQ-056",
         "@UI-104",
-        "@screen-pop-up-data-no-resi"
+        "@screen-pop-up-data-no-resi",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Terdapat order LTL berstatus Menunggu Penugasan dengan tepat 1 barang"
+        "Terdapat order LTL berstatus Menunggu Penugasan dengan tepat 1 barang dan 1 Nomor DO"
       ],
       "steps": [
         {
           "action": "click",
-          "target": "Buka Dialog Data No. Resi"
+          "target": "Buka Dialog Data Nomor DO"
         },
         {
           "action": "expect",
-          "target": "Baris Tabel Resi",
+          "target": "Nama barang",
+          "value": "count=1"
+        },
+        {
+          "action": "expect",
+          "target": "Baris Nomor DO dengan tombol Salin",
           "value": "count=1"
         },
         {
           "action": "expect",
           "target": "Kolom No. Resi",
-          "value": "visible"
+          "value": "count=0"
         }
       ],
       "expected": [
-        "Boundary bawah: satu barang menghasilkan satu baris resi (AC-053.4)"
+        "[REVISI 2026-12-14] Boundary bawah: satu barang dan satu Nomor DO menghasilkan satu nama barang dan satu baris Nomor DO (dengan tombol salin); tidak ada tabel/kolom No. Resi"
       ],
       "testData": {
         "jumlahBarang": 1
       },
       "selectorHints": {
-        "Buka Dialog Data No. Resi": {
+        "Buka Dialog Data Nomor DO": {
           "role": "menuitem",
-          "name": "Lihat No. Resi",
-          "testid": "row-action-lihat-no-resi"
-        },
-        "Baris Tabel Resi": {
-          "role": "row",
-          "name": "/SKU-/",
-          "testid": "resi-row"
-        },
-        "Kolom No. Resi": {
-          "role": "columnheader",
-          "name": "No. Resi",
-          "testid": "resi-col-no-resi"
+          "name": "Lihat Nomor DO",
+          "testid": "row-action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: \"Lihat No. Resi\"/\"Data No. Resi\"/tabel resi per barang diganti \"Lihat Nomor DO\"/\"Data Nomor DO\" (Nomor DO = identitas order, keputusan PO); pop up memuat daftar nama barang + daftar Nomor DO (tanpa pasangan DO-barang, tanpa tabel). Bukti: run 20261212-tahap4 EDG-068 (ORD7165703258)."
     },
     {
       "id": "OMS015-EDG-069",
-      "title": "Kolom Kode SKU dan Nama Barang pada dialog resi dapat di-sort",
+      "title": "Pop up Data Nomor DO memuat daftar nama barang dan Nomor DO tanpa tabel yang dapat di-sort",
       "category": "edge",
       "priority": "low",
       "requirement": "REQ-056",
@@ -24110,37 +24329,35 @@
         "@priority-low",
         "@REQ-056",
         "@UI-104",
-        "@screen-pop-up-data-no-resi"
+        "@screen-pop-up-data-no-resi",
+        "@revisi-20261214"
       ],
       "preconditions": [
         "User login sebagai Staff Operasional (Shipper)",
-        "Dialog Data No. Resi terbuka untuk order LTL dengan 7 barang"
+        "Dialog Data Nomor DO terbuka untuk order LTL dengan beberapa barang dan Nomor DO"
       ],
       "steps": [
         {
-          "action": "click",
-          "target": "Header Kolom Kode SKU"
+          "action": "expect",
+          "target": "Header kolom Kode SKU / Nama Barang sortable",
+          "value": "count=0"
         },
         {
           "action": "expect",
-          "target": "Urutan Baris",
-          "value": "asc-by-kode-sku"
-        },
-        {
-          "action": "click",
-          "target": "Header Kolom Nama Barang"
+          "target": "Daftar nama barang",
+          "value": "visible"
         },
         {
           "action": "expect",
-          "target": "Urutan Baris",
-          "value": "asc-by-nama-barang"
+          "target": "Daftar Nomor DO",
+          "value": "visible"
         }
       ],
       "expected": [
-        "Dua kolom sortable pada dialog resi berfungsi (UI-104 header sortable)"
+        "[REVISI 2026-12-14] Pop up tidak memiliki tabel; berisi daftar nama barang dan daftar Nomor DO sehingga tidak ada header sortable (UI-104 direvisi)"
       ],
       "testData": {
-        "jumlahBarang": 7
+        "jumlahBarang": ">=3 (live: 3 barang, 2 DO; 7 barang tidak tersedia)"
       },
       "selectorHints": {
         "Header Kolom Kode SKU": {
@@ -24158,7 +24375,8 @@
           "name": "/SKU-/",
           "testid": "resi-row"
         }
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: \"Lihat No. Resi\"/\"Data No. Resi\"/tabel resi per barang diganti \"Lihat Nomor DO\"/\"Data Nomor DO\" (Nomor DO = identitas order, keputusan PO); pop up memuat daftar nama barang + daftar Nomor DO (tanpa pasangan DO-barang, tanpa tabel). Bukti: run 20261212-tahap4 EDG-069 (header tabel popup kosong)."
     },
     {
       "id": "OMS015-EDG-070",

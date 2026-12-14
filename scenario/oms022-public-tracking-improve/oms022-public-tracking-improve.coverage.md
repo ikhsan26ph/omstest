@@ -149,3 +149,18 @@ Status: **F** = full (≥1 positive & ≥1 negative bertag REQ eksplisit), **P**
 3. **Opsional**: tag eksplisit `@ALT-04`/`@ALT-05` pada `POS-006/007` dan `POS-008/009/010` agar klaim `altFlowsCovered` di JSON akurat.
 4. **Rekomendasi tambahan (opsional, non-blocking)**: 1 edge scenario baru untuk output-encoding teks berasal-backend pada Riwayat; 1 stress scenario opsional untuk isolasi data pada >2 sesi paralel resi berbeda.
 5. Perbaiki inkonsistensi kosmetik judul `STR-007` (100 vs 101 entri).
+
+
+## Addendum — 2026-12-14 (revisi SPEC-DRIFT dari regresi tahap 4)
+
+Total skenario tetap **98** (tidak ada yang dihapus).
+
+| ID | Perubahan | Alasan |
+|---|---|---|
+| OMS022-EDG-013 | expected: pencarian kedua menambah chip/kartu (multi-DO) | tag-input Nomor DO |
+| OMS022-EDG-014 | expected: Enter pertama = chip, Enter kedua = cari (keyakinan sedang) | tag-input |
+| OMS022-EDG-015 | expected: tidak ada tombol reset; hapus chip tidak membersihkan hasil | tombol reset tidak ada |
+| selectorCatalog (resi-input/resi-submit/resi-clear), `source.revisi_2026-12-14` | dipetakan ke `#tracking-do`, "Lacak Pengiriman", reset tidak ada | selector live |
+| OMS022-POS-024/NEG-014/EDG-020/EDG-024/NEG-025/NEG-019 | catatan/tag saja | bug/kandidat PO, ekspektasi dipertahankan |
+
+Modal OTP/verifikasi 4 digit dan istilah "No. Resi" dinyatakan usang pada blok revisi di `analysis.md`. Rincian: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.

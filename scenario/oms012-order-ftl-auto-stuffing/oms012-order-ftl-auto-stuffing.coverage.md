@@ -267,3 +267,15 @@ Improvement "Nilai Barang" (Master Barang per koli → Buat Order). Sumber keben
 - Perilaku "Jumlah kosong" (EDG-061) sudah diputuskan user 2026-12-02: perilaku SESUAI.
 - Selector teks nilai master (`text-nilai-barang-{sku}`) adalah usulan; belum diharvest.
 - Verifikasi hanya FTL; jenis lain (FCL/LTL/LCL) di oms013–oms015 berdasar pengamatan 2026-11-20/23.
+
+---
+
+## Addendum — 2026-12-14 (Revisi spec-drift hasil regresi)
+
+Jumlah skenario **tidak berubah: 298** (tidak ada skenario ditambah/dihapus; RTM dan screenCoverage tetap). Revisi isi: **44 skenario** (ekspektasi/langkah/selector, ID tetap); tag **bug-candidate** tanpa perubahan ekspektasi: **6 skenario**. Rincian ID, alasan, dan sumber bukti: `results/_revisi-dok__oms012-013__20261214.md`. Ringkasan perubahan REQ/ASM: bagian "Revisi 2026-12-14" pada `*.analysis.md`.
+
+**Skenario direvisi (spec-drift):** POS-012, POS-013, POS-017, POS-018, POS-019, POS-022, POS-068, POS-106, POS-107, NEG-011, NEG-014, NEG-015, NEG-016, EDG-005, EDG-048, POS-079, NEG-063, POS-093, POS-087, STR-025, NEG-065, NEG-066, NEG-070, NEG-076, NEG-077, POS-082, POS-092, POS-095, POS-096, POS-097, POS-098, POS-099, POS-100, POS-101, NEG-079, NEG-080, NEG-081, NEG-083, NEG-085, EDG-055, EDG-056, POS-109, POS-108, NEG-069
+
+**Diberi tag bug-candidate (ekspektasi spec dipertahankan):** EDG-036 (REG-06), EDG-039 (REG-06), NEG-047 (REG-06), POS-050 (REG-06), POS-062 (REG-06), EDG-051 (REG-07)
+
+**Catatan cakupan:** area baru dari keputusan PO yang belum punya skenario khusus (tidak ditambahkan pada revisi ini): default PPN/PPh Step 3 dari `price-components/last` (draf/dibatalkan ikut dihitung, nilai 0 apa adanya); logout/login mempertahankan default.

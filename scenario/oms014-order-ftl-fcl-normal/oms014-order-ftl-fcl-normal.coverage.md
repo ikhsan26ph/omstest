@@ -234,3 +234,9 @@ Konsistensi `.feature` ↔ `.scenarios.json`: 185/185 ID cocok, tanpa ID ganda; 
 **Perilaku sesuai (diputuskan user 2026-12-02):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS014-EDG-039; sudah diputuskan user 2026-12-02: perilaku SESUAI).
 
 **Gap tersisa:** (1) Order Kembali sudah diverifikasi (FTL dan FCL) — belum dijadikan skenario terpisah; (2) FCL Step 2/3 plus Lanjutkan Pengisian, Edit Order, dan snapshot sudah diverifikasi ulang regression 2026-12-02 (OMS014-POS-082); (3) sanitasi di Buat Order diasumsikan sama dengan Master Barang (ASM-040); (4) angka Total Nilai Barang di Detail Order belum diamati langsung selain tidak adanya komponen Asuransi; (5) assertion `selectorHint` pada skenario baru bersifat usulan (belum diharvest).
+
+---
+
+## Addendum — Revisi Spec-Drift (2026-12-14)
+
+Dokumen direvisi mengikuti perilaku live (run regresi tahap 4 `20261213-183000`) dan keputusan PO; tidak ada skenario ditambah/dihapus (total tetap **185**, `summary` tidak berubah). **11 skenario direvisi** (ekspektasi/langkah/selector; tag `@revisi-20261214`): POS-016, POS-046, POS-053, POS-056, NEG-006, NEG-007, NEG-015, NEG-022, NEG-023, EDG-011, EDG-031. **4 skenario hanya diberi tag/catatan bug-candidate** (`@bug-candidate-REG-xx`, ekspektasi tetap): NEG-018 + EDG-012 (REG-07), EDG-020 (REG-02), EDG-006 (REG-11). Cakupan REQ tidak berubah (REQ-017, REQ-018, REQ-020, REQ-021, REQ-022, REQ-028, REQ-030, REQ-011, REQ-015 tetap tercakup oleh ID yang sama). Skenario `failed` yang sengaja TIDAK diubah karena menunggu keputusan PO atau FND lama: NEG-001, POS-054, POS-048, EDG-017, POS-041, EDG-035, POS-034, EDG-036, POS-072 (FND-11), EDG-037 (FND-07). Rincian dan bukti: `results/_revisi-dok__oms014-015__20261214.md`.

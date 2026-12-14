@@ -31,7 +31,7 @@
     "id": "TC-P-002",
     "category": "positive",
     "priority": "high",
-    "title": "Tabel Master Barang memuat 10 kolom yang benar",
+    "title": "Tabel Master Barang memuat 7 kolom fisik (3 kolom bertumpuk dua label) dengan 10 label berurutan",
     "requirements": [
       "REQ-002"
     ],
@@ -54,10 +54,11 @@
       }
     ],
     "expected": [
-      "Kolom tampil berurutan: No., Kode SKU, Nama Barang, Nilai Barang, Kubikasi, Dimensi, Berat, Kemasan, Status, Aksi"
+      "Header 7 kolom fisik: No., Kode SKU, \"Nama Barang / Nilai Barang\", \"Kubikasi / Dimensi\", \"Berat / Kemasan\", Status, Aksi",
+      "Ke-10 label tampil lengkap berurutan: No., Kode SKU, Nama Barang, Nilai Barang, Kubikasi, Dimensi, Berat, Kemasan, Status, Aksi (3 kolom berisi sub-header dan sel bertumpuk 2 baris)"
     ],
     "testData": {},
-    "notes": "Diverifikasi live 2026-12-02."
+    "notes": "Diverifikasi live 2026-12-02. | Revisi 2026-12-14 (SPEC-DRIFT): \"10 kolom\" dahulu salah baca header ter-flatten; live 7 kolom fisik. TC-P-003/004 membaca sub-baris sel (nilai/kubikasi/dimensi) bukan kolom terpisah."
   },
   {
     "id": "TC-P-003",
@@ -373,14 +374,14 @@
     ],
     "expected": [
       "POST /api/barangs 201 dengan payload items[0] berisi nilaiBarang 100000 (kodeSku, name, kemasanId, beratKg, panjangCm, lebarCm, tinggiCm)",
-      "Toast \"Data berhasil disimpan\" + \"1 barang baru telah ditambahkan\" (pola \"N barang baru telah ditambahkan\")",
+      "Toast \"Data berhasil disimpan\" + \"Barang baru telah ditambahkan\" (N=1 tanpa angka; N>=2: \"N barang baru telah ditambahkan\")",
       "Redirect ke /master/barang; barang tampil di daftar dengan \"Rp. 100.000\""
     ],
     "testData": {
       "kodeSku": "AUTOTEST-20261202-NBA",
       "nilaiBarang": 100000
     },
-    "notes": "Verifikasi 2026-12-02 dilakukan dengan 2 baris sekaligus (lihat TC-P-010); teks toast untuk 1 barang diturunkan dari pola. Cleanup: hapus semua barang AUTOTEST-<tanggal>-* yang dibuat skenario ini lewat Hapus data (jangan hapus data lain)."
+    "notes": "Verifikasi 2026-12-02 dilakukan dengan 2 baris sekaligus (lihat TC-P-010); teks toast untuk 1 barang diturunkan dari pola. Cleanup: hapus semua barang AUTOTEST-<tanggal>-* yang dibuat skenario ini lewat Hapus data (jangan hapus data lain). | Revisi 2026-12-14 (SPEC-DRIFT): teks toast 1 barang diverifikasi live 2026-12-11 = \"Data berhasil disimpan\" + \"Barang baru telah ditambahkan\" (tanpa angka); pola \"N barang baru telah ditambahkan\" hanya untuk N>=2 (TC-P-010)."
   },
   {
     "id": "TC-P-010",

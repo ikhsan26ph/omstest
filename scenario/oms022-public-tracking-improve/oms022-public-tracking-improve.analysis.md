@@ -6,6 +6,24 @@
 > **Aplikasi:** Order Management System (OMS) — halaman **Public Tracking** (kanal publik, tanpa login).
 > **Modul terkait:** `oms015-order-ltl-lcl-universal` (REQ-052…REQ-058) — sumber **No. Resi** yang menjadi kunci masuk public tracking.
 
+> ## Revisi 2026-12-14 — penyesuaian SPEC-DRIFT terhadap aplikasi live (regresi tahap 4)
+> Sumber: `results/_triage__oms022-public-tracking-improve__20261212-tahap4.md`, `results/_oms017-state-tracking__20261212.md`, keputusan PO final. Log: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.
+> **Dokumen ini ditulis sebelum implementasi dan banyak istilahnya usang. Baca tabel padanan berikut lebih dulu:**
+>
+> | Dokumen (usang) | Live 2026-12 |
+> |---|---|
+> | "No. Resi" / "No. Perjalanan" (TRC.../RES...) sebagai kunci | **Nomor DO** (identitas order); input `#tracking-do`, placeholder "Masukkan Nomor DO..." (tag-input: Enter membuat chip "Hapus <DO>", maks. 10 DO) |
+> | Form submit satu langkah; hasil langsung stepper+riwayat | **2 langkah**: "Lacak Pengiriman" -> kartu ringkas -> tombol "Lihat Detail <DO> ..." -> halaman `/tracking/<ORD>.<token>` (link bertoken) |
+> | Verifikasi 4 digit terakhir WA / modal OTP | **TIDAK ADA - disengaja** (keputusan PO). Seluruh UI-OTP, `otp-digit-*`, toast "Data yang diinputkan salah" usang |
+> | Label stepper "Pick Up" -> "On Delivery" -> "Delivered" | **"Muat"** -> "On Delivery" -> "Delivered" |
+> | Tombol reset | Tidak ada; hanya chip "Hapus <DO>" |
+> | Lihat No. Perjalanan / No. Resi di Detail Order | **"Lihat Nomor DO"** (popup "Data Nomor DO"); TRC/RES hilang |
+> | `testDataSeeds` LKL... | tidak ada di staging; pakai Nomor DO AUTOTEST-* (state bertahap: `_oms017-state-tracking__20261212.md`) |
+> | Brand "PT. OMESH" | "Prahu Hub - OMS" |
+>
+> Skenario yang direvisi: OMS022-EDG-013/014/015 (multi-DO tag-input, Enter, tanpa tombol reset). Skenario lain memakai istilah lama pada teks tetapi dinilai passed terhadap perilaku live setara (POS-026, NEG-001..003, NEG-016, EDG-001..005, EDG-021, POS-029/030); executor harus memetakan sesuai tabel di atas dan selector-map `shared/selector-map-tracking.md`. Bug/kandidat dipertahankan: FND-OMS022-01 (varian CY), NEG-025 (Multipoint), stepper "Muat" aktif tanpa event (POS-024/NEG-014/EDG-020, menunggu PO), NEG-019 (tanpa Coba Lagi).
+
+
 ## Ringkasan Modul
 
 Modul **OMS-022** adalah **penyempurnaan (improve)** halaman **Public Tracking** pada OMS. Halaman ini dipakai **pengirim/penerima** untuk memantau progres pengiriman menggunakan **No. Resi**, tanpa perlu login.

@@ -1,5 +1,31 @@
 # Selector Map — Public Tracking (`/tracking`)
 
+> ## PEMBARUAN 2026-12-14 (PALING AKURAT — baca ini dulu; section 2026-09-02 s.d. 2026-09-20 di bawah USANG pada hal Nomor Perjalanan/OTP)
+> Sumber: regresi tahap 4 oms022 (`results/_triage__oms022-public-tracking-improve__20261212-tahap4.md`, skrip `artifacts/explore-scripts/oms022-regresi-20261212.js` dan `oms022-lib-20261211.js`), keputusan PO final. Hanya dari bukti run; tidak ada harvest baru.
+>
+> **Keputusan PO (final, disengaja):** public tracking memakai **Nomor DO** sebagai kunci + link bertoken `/tracking/<ORD>.<token>`, **TANPA verifikasi 4 digit WA/OTP**. Seluruh baris `UI-OTP` (modal "Masukkan 4 Digit Terakhir Nomor Telepon Penerima", `otp-digit-*`, tombol Verifikasi/Tutup, toast "Data yang diinputkan salah", `Close toast`), istilah "Nomor Perjalanan"/"No. Resi", data uji `TRC...`/`RES...`/OTP, dan redirect `/tracking/<no>` -> `/tracking?resi=<no>` **USANG**.
+>
+> | Elemen | Selector live | Catatan |
+> |---|---|---|
+> | Input pencarian | `#tracking-do` (placeholder `Masukkan Nomor DO...`; `getByPlaceholder` juga bisa) | tag-input multi-DO: **Enter pertama membuat chip**, Enter kedua pada input kosong (atau klik tombol) memicu pencarian; maks. 10 DO; pemisah koma diterima (`DO1,DO3`) |
+> | Tombol cari | `getByRole('button', { name: 'Lacak Pengiriman' })` | disabled saat input kosong; `click()` biasa cukup |
+> | Chip DO | `getByRole('button', { name: 'Hapus <Nomor DO>' })` | menghapus chip TIDAK membersihkan kartu hasil; tidak ada tombol Reset; membuka ulang `/tracking` = state awal |
+> | Judul hasil | `getByText('Hasil Pencarian')` | muncul juga pada state error |
+> | Kartu hasil | `getByRole('button', { name: /^Lihat Detail/ })` (aria-label `Lihat Detail <Nomor DO> <hint>`) | satu kartu per Nomor DO (satu per unit/order); pencarian berikutnya MENAMBAH kartu |
+> | Navigasi detail | klik kartu -> URL `/tracking/ORD<...>.<token>` (`page.waitForURL(/\/tracking\/ORD/)`) | alur 2 langkah, tanpa modal verifikasi |
+> | Ringkasan | label `Nomor DO` (exact) di header detail | menggantikan "No. Perjalanan" |
+> | Stepper | label teks `Muat` -> `On Delivery` -> `Delivered` (`getByText(/^(On Delivery\|Delivered)$/)`); label tahap pertama kini **"Muat"** (bukan "Pick Up") | state dari kelas lingkaran `.rounded-full` (`h-11`): `bg-brand-500` = completed, `bg-brand-100` = current, `bg-gray-100` = pending; tidak ada `data-state`/testid |
+> | Riwayat | heading `Riwayat Pengiriman`; item "Barang telah dimuat ..." (muat), "Barang telah diterima ..." (bongkar), entri sintetis "berangkat ke lokasi bongkar / dalam perjalanan menuju lokasi bongkar" | urutan terbaru dulu; riwayat kosong: teks "Belum ada riwayat pengiriman ..." |
+> | Tidak ditemukan | teks mengandung "tidak ditemukan" | input `#tracking-do` tetap visible |
+> | Error sistem (500/abort `/search`) | toast + teks mentah "Internal Server Error" di "Hasil Pencarian" | tanpa tombol "Coba Lagi" (NEG-019, gap desain) |
+> | Brand | link `Prahu Hub - OMS` | rebrand 2026-09 |
+>
+> **Tanpa kontrol selain `#tracking-do`** di area hasil dan halaman detail (0 input/dropdown lain). **Link/tombol "Lihat Nomor DO"** (popup "Data Nomor DO") ada di Detail Order sisi admin dan menggantikan "Lihat No. Perjalanan/No. Resi" (TRC/RES hilang).
+>
+> **Data uji live (Nomor DO; bukan `LKL...`/`TRC...`):** `AUTOTEST-20261211-DO-N2-3` (Normal Delivered), `-N2-2` (Selesai Muat), `-N2-1` (tanpa event), `AUTOTEST-20261211-DO-K1-1` (FCL CY to Door On Delivery), `AUTOTEST-20261211-DO-999` (order Dibatalkan -> tidak ditemukan); `AUTOTEST-20261212-DO-MPT-1/-2` (Multipoint 2x2 bertahap), `-MD-1/-MD-2` (Multi Drop 2), `-MP-1/-MP-2` (Multi Pick Up 2 FTL), `-FMP-1/-FMP-2` (FCL Multi Pick Up 2); data pihak lain: `DO-QC0912-FTL-{normal,multipickup,multipoint,multidrop}-A`, `DO-QC0912-FCL-normal-door-door-A`, `qwe` (Multipoint 3x3 Terkirim; milik pihak lain, read-only). State bertahap: `results/_oms017-state-tracking__20261212.md`.
+>
+> **Perilaku live yang menunggu keputusan/bug:** stepper "Muat" `current` sejak Ditugaskan tanpa event (kandidat PO); FND-OMS022-01 (FCL CY to Door On Delivery tanpa entri sintetis, bug); NEG-025 (Multipoint menawarkan Bongkar ke-1 setelah Muat ke-1; kandidat bug); tie-break timestamp sama bukan prioritas.
+
 > Dihasilkan oleh `/harvest-selectors oms022-public-tracking-improve`, 2026-09-02.
 > Modul ini **tidak punya `ui-inventory.md`**, jadi indeks layar diambil dari tabel UI-Txx di
 > `scenario/oms022-public-tracking-improve/oms022-public-tracking-improve.analysis.md` (baris 428-438).

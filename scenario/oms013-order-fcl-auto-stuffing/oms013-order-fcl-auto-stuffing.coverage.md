@@ -231,3 +231,15 @@ Improvement Nilai Barang (Master Barang per koli → Buat Order). Sumber kebenar
 **Perilaku sesuai (diputuskan user 2026-12-02):** Jumlah kosong menampilkan nilai per koli dan kolom Rp barang tanpa nilai master kosong (OMS013-EDG-017; sudah diputuskan user 2026-12-02: perilaku SESUAI).
 
 **Gap tersisa:** (1) Lanjutkan Pengisian, Edit Order, Detail, snapshot, dan Order Kembali FCL sudah diverifikasi regression 2026-12-02 (semua lolos) — Order Kembali belum dijadikan skenario terpisah; (2) perilaku FCL Step 2/3 sudah diverifikasi ulang regression 2026-12-02; (3) sanitasi input di Buat Order diasumsikan sama dengan Master Barang (ASM-25); (4) angka Total Nilai Barang di Detail Order FCL belum diamati langsung.
+
+---
+
+## Addendum — 2026-12-14 (Revisi spec-drift hasil regresi)
+
+Jumlah skenario **tidak berubah: 86** (tidak ada skenario ditambah/dihapus; RTM dan screenCoverage tetap). Revisi isi: **18 skenario** (ekspektasi/langkah/selector, ID tetap); tag **bug-candidate** tanpa perubahan ekspektasi: **4 skenario**. Rincian ID, alasan, dan sumber bukti: `results/_revisi-dok__oms012-013__20261214.md`. Ringkasan perubahan REQ/ASM: bagian "Revisi 2026-12-14" pada `*.analysis.md`.
+
+**Skenario direvisi (spec-drift):** NEG-001, POS-014, POS-024, POS-025, POS-026, NEG-010, NEG-007, NEG-015, EDG-007, EDG-008, EDG-013, POS-027, POS-029, POS-030, POS-031, POS-034, POS-032, POS-002
+
+**Diberi tag bug-candidate (ekspektasi spec dipertahankan):** POS-033 (REG-06), EDG-012 (REG-06), EDG-004 (REG-11), STR-008 (REG-01)
+
+**Catatan cakupan:** area baru dari keputusan PO yang belum punya skenario khusus (tidak ditambahkan pada revisi ini): Pelabuhan Asal = Tujuan diblok (inline + server 400, juga Edit Order; Draf diterima); default PPN/PPh dari `price-components/last`.

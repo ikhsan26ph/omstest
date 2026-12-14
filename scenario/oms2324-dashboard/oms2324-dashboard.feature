@@ -42,7 +42,8 @@ Feature: Dashboard OMS2324
     Then sistem menampilkan card armada yang memiliki badge "Melewati SLA"
     And sistem menyembunyikan card yang tidak melewati SLA
 
-  @negative @priority-high @REQ-003 @screen-monitoring
+  # 2026-12-14 bug-candidate FND-OMS2324-03: ekspektasi REQ-003 (H-1) dipertahankan.
+  @negative @priority-high @REQ-003 @screen-monitoring @bug-candidate @FND-OMS2324-03
   Scenario: OMS2324-DASHBOARD-NEG-003 - Filter Belum Ada Pencatatan menolak order yang belum H-1 tanggal pemuatan
     Given user berada di halaman "Monitoring"
     When user mengklik tombol "Belum Ada Pencatatan"

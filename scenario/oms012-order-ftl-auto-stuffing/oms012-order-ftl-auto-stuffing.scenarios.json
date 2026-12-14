@@ -908,8 +908,8 @@
       "steps": [
         {
           "action": "expect",
-          "target": "card-jenis-pengiriman",
-          "value": "Jenis Pengiriman dan Rute"
+          "target": "heading-jenis-pengiriman",
+          "value": "Jenis Pengiriman"
         },
         {
           "action": "expect",
@@ -923,8 +923,13 @@
         },
         {
           "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Normal — mengikuti jumlah baris Data Pengirim & Data Penerima"
+        },
+        {
+          "action": "expect",
           "target": "select-tipe-pengiriman",
-          "value": "visible"
+          "value": "not-exists"
         },
         {
           "action": "expect",
@@ -938,7 +943,8 @@
         }
       ],
       "expected": [
-        "Struktur, urutan, dan label section Step 1 sama dengan Order FTL TMS (AC-009.3)",
+        "Step 1 memuat section \"Jenis Pengiriman\", \"Data Pengirim\", dan \"Data Penerima\" (judul penuh \"Jenis Pengiriman dan Rute\" hanya di Detail/Review/Edit)",
+        "Tipe Pengiriman ditampilkan sebagai paragraf read-only yang diturunkan otomatis dari jumlah baris Muat/Bongkar, bukan select (spec 2026-09)",
         "Field wajib bertanda asterisk pada label (AC-014.2)"
       ],
       "testData": {},
@@ -972,12 +978,23 @@
           "role": "region",
           "name": "Data Penerima",
           "testid": "card-data-penerima"
+        },
+        "heading-jenis-pengiriman": {
+          "role": "heading",
+          "name": "Jenis Pengiriman",
+          "testid": "heading-jenis-pengiriman"
+        },
+        "text-tipe-pengiriman": {
+          "role": "text",
+          "name": "Tipe Pengiriman:",
+          "testid": "text-tipe-pengiriman"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Step 1 berjudul \"Jenis Pengiriman\" (bukan \"Jenis Pengiriman dan Rute\"); Tipe Pengiriman bukan select melainkan paragraf auto-derive (spec order-form Muat/Bongkar 2026-09). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-012); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json."
     },
     {
       "id": "OMS012-POS-013",
-      "title": "Dropdown Tipe Pengiriman memuat tepat empat opsi",
+      "title": "Tipe Pengiriman diturunkan otomatis dan bukan dropdown",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-010",
@@ -987,39 +1004,40 @@
       ],
       "steps": [
         {
-          "action": "click",
+          "action": "expect",
           "target": "select-tipe-pengiriman",
+          "value": "not-exists"
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Normal"
+        },
+        {
+          "action": "click",
+          "target": "btn-tambah-lokasi-muat",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "option-normal",
-          "value": "Normal"
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multipickup"
+        },
+        {
+          "action": "click",
+          "target": "btn-tambah-lokasi-bongkar",
+          "value": ""
         },
         {
           "action": "expect",
-          "target": "option-multipickup",
-          "value": "Multipickup"
-        },
-        {
-          "action": "expect",
-          "target": "option-multidrop",
-          "value": "Multidrop"
-        },
-        {
-          "action": "expect",
-          "target": "option-multipoint",
-          "value": "Multipoint"
-        },
-        {
-          "action": "expect",
-          "target": "select-tipe-pengiriman",
-          "value": "optionCount=4"
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multipoint"
         }
       ],
       "expected": [
-        "Dropdown memuat tepat empat opsi (AC-010.1)",
-        "Tidak ada opsi lain di luar empat nilai valid"
+        "Tidak ada dropdown Tipe Pengiriman; paragraf read-only \"Tipe Pengiriman: <nilai> — mengikuti jumlah baris Data Pengirim & Data Penerima\"",
+        "Nilai hanya salah satu dari empat nilai valid: Normal (1 Muat + 1 Bongkar), Multipickup (>1 Muat), Multidrop (>1 Bongkar), Multipoint (keduanya >1) (AC-010.1 diturunkan)",
+        "Default Normal"
       ],
       "testData": {
         "opsiValid": [
@@ -1054,8 +1072,24 @@
           "role": "option",
           "name": "Multipoint",
           "testid": "option-tipe-multipoint"
+        },
+        "text-tipe-pengiriman": {
+          "role": "text",
+          "name": "Tipe Pengiriman:",
+          "testid": "text-tipe-pengiriman"
+        },
+        "btn-tambah-lokasi-muat": {
+          "role": "button",
+          "name": "Tambah Lokasi Muat",
+          "testid": "btn-tambah-lokasi-muat"
+        },
+        "btn-tambah-lokasi-bongkar": {
+          "role": "button",
+          "name": "Tambah Lokasi Bongkar",
+          "testid": "btn-tambah-lokasi-bongkar"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Dropdown 4 opsi Tipe Pengiriman sudah tidak ada; Tipe diturunkan otomatis dari jumlah baris Muat/Bongkar (Normal/Multipickup/Multidrop/Multipoint). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-013); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-011)."
     },
     {
       "id": "OMS012-POS-014",
@@ -1253,29 +1287,29 @@
       ],
       "steps": [
         {
-          "action": "select",
-          "target": "select-tipe-pengiriman",
-          "value": "Multipickup"
-        },
-        {
           "action": "expect",
-          "target": "block-pickup-1",
-          "value": "Pick Up 1"
-        },
-        {
-          "action": "expect",
-          "target": "btn-tambah-baris",
+          "target": "btn-tambah-lokasi-muat",
           "value": "visible"
         },
         {
           "action": "click",
-          "target": "btn-tambah-baris",
+          "target": "btn-tambah-lokasi-muat",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "block-pickup-2",
-          "value": "Pick Up 2"
+          "target": "block-muat-1",
+          "value": "Muat 1"
+        },
+        {
+          "action": "expect",
+          "target": "block-muat-2",
+          "value": "Muat 2"
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multipickup"
         },
         {
           "action": "expect",
@@ -1284,13 +1318,14 @@
         }
       ],
       "expected": [
-        "Section pengirim berulang dengan tombol Tambah Baris Input (AC-013.2)",
-        "Section penerima tetap tunggal untuk tipe Multipickup",
-        "Tombol hapus tidak tersedia pada blok pertama (UI-06)"
+        "Section pengirim berulang dengan label \"Muat n\" dan tombol \"Tambah Lokasi Muat\" (AC-013.2, spec 2026-09)",
+        "Tipe Pengiriman otomatis menjadi Multipickup; section penerima tetap tunggal",
+        "Tombol hapus tersedia pada semua blok Muat selama jumlah blok >= 2 (spec 2026-09; UI-06 lama \"tidak ada pada blok pertama\" tidak berlaku)"
       ],
       "testData": {
-        "tipePengiriman": "Multipickup",
-        "jumlahPickUp": 2
+        "tipePengiriman": "Multipickup (auto-derive)",
+        "jumlahPickUp": 2,
+        "jumlahMuat": 2
       },
       "selectorHints": {
         "select-tipe-pengiriman": {
@@ -1317,8 +1352,29 @@
           "role": "region",
           "name": "Data Penerima",
           "testid": "card-data-penerima"
+        },
+        "block-muat-1": {
+          "role": "group",
+          "name": "Muat 1",
+          "testid": "block-muat-1"
+        },
+        "block-muat-2": {
+          "role": "group",
+          "name": "Muat 2",
+          "testid": "block-muat-2"
+        },
+        "btn-tambah-lokasi-muat": {
+          "role": "button",
+          "name": "Tambah Lokasi Muat",
+          "testid": "btn-tambah-lokasi-muat"
+        },
+        "text-tipe-pengiriman": {
+          "role": "text",
+          "name": "Tipe Pengiriman:",
+          "testid": "text-tipe-pengiriman"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Label blok \"Pick Up n\" -> \"Muat n\", tombol \"Tambah Baris Input\" -> \"Tambah Lokasi Muat\"; Tipe auto-derive (tidak dipilih); tombol hapus ada di semua baris saat >=2 blok (bukan hanya blok >1). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-017); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json."
     },
     {
       "id": "OMS012-POS-018",
@@ -1332,24 +1388,24 @@
       ],
       "steps": [
         {
-          "action": "select",
-          "target": "select-tipe-pengiriman",
-          "value": "Multidrop"
-        },
-        {
           "action": "click",
-          "target": "btn-tambah-baris",
+          "target": "btn-tambah-lokasi-bongkar",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "block-dropoff-1",
-          "value": "Drop Off 1"
+          "target": "block-bongkar-1",
+          "value": "Bongkar 1"
         },
         {
           "action": "expect",
-          "target": "block-dropoff-2",
-          "value": "Drop Off 2"
+          "target": "block-bongkar-2",
+          "value": "Bongkar 2"
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multidrop"
         },
         {
           "action": "expect",
@@ -1358,11 +1414,13 @@
         }
       ],
       "expected": [
-        "Section penerima berulang (Drop Off 1..N), pengirim tunggal (AC-013.3)"
+        "Section penerima berulang dengan label \"Bongkar 1..N\" dan tombol \"Tambah Lokasi Bongkar\", pengirim tunggal (AC-013.3, spec 2026-09)",
+        "Tipe Pengiriman otomatis menjadi Multidrop"
       ],
       "testData": {
-        "tipePengiriman": "Multidrop",
-        "jumlahDropOff": 2
+        "tipePengiriman": "Multidrop (auto-derive)",
+        "jumlahDropOff": 2,
+        "jumlahBongkar": 2
       },
       "selectorHints": {
         "select-tipe-pengiriman": {
@@ -1389,8 +1447,29 @@
           "role": "region",
           "name": "Data Pengirim",
           "testid": "card-data-pengirim"
+        },
+        "block-bongkar-1": {
+          "role": "group",
+          "name": "Bongkar 1",
+          "testid": "block-bongkar-1"
+        },
+        "block-bongkar-2": {
+          "role": "group",
+          "name": "Bongkar 2",
+          "testid": "block-bongkar-2"
+        },
+        "btn-tambah-lokasi-bongkar": {
+          "role": "button",
+          "name": "Tambah Lokasi Bongkar",
+          "testid": "btn-tambah-lokasi-bongkar"
+        },
+        "text-tipe-pengiriman": {
+          "role": "text",
+          "name": "Tipe Pengiriman:",
+          "testid": "text-tipe-pengiriman"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Label blok \"Drop Off n\" -> \"Bongkar n\", tombol -> \"Tambah Lokasi Bongkar\"; Tipe auto-derive. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-018); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json."
     },
     {
       "id": "OMS012-POS-019",
@@ -1404,44 +1483,51 @@
       ],
       "steps": [
         {
-          "action": "select",
-          "target": "select-tipe-pengiriman",
-          "value": "Multipoint"
+          "action": "click",
+          "target": "btn-tambah-lokasi-muat",
+          "value": ""
         },
         {
           "action": "click",
-          "target": "btn-tambah-baris",
+          "target": "btn-tambah-lokasi-bongkar",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "block-pickup-1",
-          "value": "Pick Up 1"
+          "target": "block-muat-1",
+          "value": "Muat 1"
         },
         {
           "action": "expect",
-          "target": "block-pickup-2",
-          "value": "Pick Up 2"
+          "target": "block-muat-2",
+          "value": "Muat 2"
         },
         {
           "action": "expect",
-          "target": "block-dropoff-1",
-          "value": "Drop Off 1"
+          "target": "block-bongkar-1",
+          "value": "Bongkar 1"
         },
         {
           "action": "expect",
-          "target": "block-dropoff-2",
-          "value": "Drop Off 2"
+          "target": "block-bongkar-2",
+          "value": "Bongkar 2"
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multipoint"
         }
       ],
       "expected": [
-        "Kedua section berulang untuk tipe Multipoint (AC-013.4)",
-        "Minimal 2 pengirim DAN 2 penerima (ASM-006)"
+        "Kedua section berulang (Muat n dan Bongkar n) untuk tipe Multipoint (AC-013.4)",
+        "Minimal 2 pengirim DAN 2 penerima (ASM-006); Tipe Pengiriman otomatis Multipoint"
       ],
       "testData": {
-        "tipePengiriman": "Multipoint",
+        "tipePengiriman": "Multipoint (auto-derive)",
         "jumlahPickUp": 2,
-        "jumlahDropOff": 2
+        "jumlahDropOff": 2,
+        "jumlahMuat": 2,
+        "jumlahBongkar": 2
       },
       "selectorHints": {
         "select-tipe-pengiriman": {
@@ -1463,8 +1549,19 @@
           "role": "button",
           "name": "Tambah Baris Input",
           "testid": "btn-tambah-baris"
+        },
+        "block-muat-2": {
+          "role": "group",
+          "name": "Muat 2",
+          "testid": "block-muat-2"
+        },
+        "block-bongkar-2": {
+          "role": "group",
+          "name": "Bongkar 2",
+          "testid": "block-bongkar-2"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Label \"Pick Up n/Drop Off n\" -> \"Muat n/Bongkar n\"; Tipe Multipoint dipicu otomatis oleh >=2 Muat dan >=2 Bongkar. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-019); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json."
     },
     {
       "id": "OMS012-POS-020",
@@ -1629,9 +1726,9 @@
           "value": "2"
         },
         {
-          "action": "select",
-          "target": "select-tipe-pengiriman",
-          "value": "Normal"
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Normal"
         },
         {
           "action": "select",
@@ -1686,7 +1783,7 @@
       ],
       "expected": [
         "Validasi Step 1 lolos dan wizard berpindah ke Step 2 (AC-015.3)",
-        "Tombol Selanjutnya berubah dari disabled menjadi enabled setelah form lengkap (UI-05)"
+        "Tombol Selanjutnya enabled sejak form kosong; validasi dijalankan saat tombol diklik (UI-05 diperbarui); Tipe Pengiriman Normal otomatis"
       ],
       "testData": {
         "jenisArmada": "Tronton Box",
@@ -1754,8 +1851,14 @@
           "role": "button",
           "name": "Selanjutnya",
           "testid": "btn-selanjutnya"
+        },
+        "text-tipe-pengiriman": {
+          "role": "text",
+          "name": "Tipe Pengiriman:",
+          "testid": "text-tipe-pengiriman"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Tombol Selanjutnya sudah enabled sejak form kosong (validasi baru saat diklik), bukan disabled->enabled; tidak ada select Tipe Pengiriman (Normal otomatis). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-022)."
     },
     {
       "id": "OMS012-POS-023",
@@ -3524,7 +3627,8 @@
           "name": "Belum ada barang",
           "testid": "empty-state-barang-armada-2"
         }
-      }
+      },
+      "notes": "bug-candidate REG-06 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2. Ekspektasi spec dipertahankan (bukan spec-drift). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json; results/_verifikasi-ulang-form-order__20261214.md (butir 4)."
     },
     {
       "id": "OMS012-POS-051",
@@ -4330,7 +4434,8 @@
           "name": "Jumlah Armada",
           "testid": "input-jumlah-armada"
         }
-      }
+      },
+      "notes": "bug-candidate REG-06 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2. Ekspektasi spec dipertahankan (bukan spec-drift). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json; results/_verifikasi-ulang-form-order__20261214.md (butir 4)."
     },
     {
       "id": "OMS012-POS-063",
@@ -4666,33 +4771,28 @@
       "steps": [
         {
           "action": "expect",
-          "target": "link-detail-multipickup",
+          "target": "link-lihat-detail",
           "value": "Lihat Detail"
         },
         {
           "action": "click",
-          "target": "link-detail-multipickup",
+          "target": "link-lihat-detail",
           "value": ""
         },
         {
           "action": "expect",
           "target": "modal-detail-alamat",
-          "value": "Detail Multipickup"
-        },
-        {
-          "action": "expect",
-          "target": "detail-alamat-item-1",
-          "value": "Pick Up 1 - Kota Surabaya"
+          "value": "Data Pengirim"
         },
         {
           "action": "expect",
           "target": "modal-detail-alamat",
-          "value": "itemCount=3"
+          "value": "itemCount=3 (daftar bernomor, matcher toleran)"
         }
       ],
       "expected": [
-        "Tipe multi menampilkan label + text link yang membuka rincian alamat (AC-050.2)",
-        "Rincian konsisten dengan alamat yang diinput di Step 1 (AC-050.3)"
+        "Tipe multi menampilkan label + text link \"Lihat Detail\" yang membuka modal rincian alamat (AC-050.2)",
+        "Judul modal \"Data Pengirim\" (Multipickup) atau \"Data Penerima\" (Multidrop); item berupa daftar bernomor alamat Muat/Bongkar sesuai Step 1 (AC-050.3)"
       ],
       "testData": {
         "tipePengiriman": "Multipickup",
@@ -4713,8 +4813,14 @@
           "role": "listitem",
           "name": "Pick Up 1",
           "testid": "detail-alamat-item-1"
+        },
+        "link-lihat-detail": {
+          "role": "link",
+          "name": "Lihat Detail",
+          "testid": "link-lihat-detail"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Modal ringkasan alamat multi berjudul \"Data Pengirim\" (Multipickup) / \"Data Penerima\" (Multidrop), bukan \"Detail Multipickup\"; item bernomor mengikuti label \"Muat n\", bukan \"Pick Up n\". Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json; results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-068); results/oms013 triage 20261211 (POS-032 keputusan 2026-09-05)."
     },
     {
       "id": "OMS012-POS-069",
@@ -5343,7 +5449,7 @@
         {
           "action": "expect",
           "target": "filter-status",
-          "value": "optionCount=9"
+          "value": "optionCount=13 (tanpa \"Semua Status\")"
         },
         {
           "action": "expect",
@@ -5359,11 +5465,31 @@
           "action": "expect",
           "target": "filter-status",
           "value": "Dibatalkan"
+        },
+        {
+          "action": "expect",
+          "target": "filter-status",
+          "value": "Menunggu Konfirmasi"
+        },
+        {
+          "action": "expect",
+          "target": "filter-status",
+          "value": "Ditolak"
+        },
+        {
+          "action": "expect",
+          "target": "filter-status",
+          "value": "Konfirmasi Jadwal"
+        },
+        {
+          "action": "expect",
+          "target": "filter-status",
+          "value": "Menunggu Jadwal"
         }
       ],
       "expected": [
-        "Kolom Status menampilkan salah satu dari 9 status (AC-059.1)",
-        "Label 'Isi Data Pengiriman' & 'Selesai' dicocokkan matcher toleran /Isi Data (Dasar|Pengiriman)/ dan /Terkirim|Selesai/ (ASM-027)"
+        "Kolom Status menampilkan salah satu dari 9 status siklus order (AC-059.1); Filter Status memuat 9 status tersebut + 4 status alur lelang (13 opsi)",
+        "Label \"Isi Data Pengiriman\" & \"Terkirim\" (enum SELESAI) dicocokkan matcher toleran /Isi Data (Dasar|Pengiriman)/ dan /Terkirim|Selesai/ (ASM-027)"
       ],
       "testData": {
         "statusList": [
@@ -5374,8 +5500,14 @@
           "Menunggu Penugasan",
           "Ditugaskan",
           "Proses Pengiriman",
-          "Selesai",
+          "Terkirim (SELESAI)",
           "Dibatalkan"
+        ],
+        "statusLelang": [
+          "Menunggu Konfirmasi",
+          "Ditolak",
+          "Konfirmasi Jadwal",
+          "Menunggu Jadwal"
         ]
       },
       "selectorHints": {
@@ -5394,7 +5526,8 @@
           "name": "Status Order",
           "testid": "chip-status-order"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Filter Status memuat 9 status spec + 4 status alur lelang (Menunggu Konfirmasi, Ditolak, Konfirmasi Jadwal, Menunggu Jadwal) = 13 opsi di luar \"Semua Status\"; \"Terkirim\" = enum SELESAI. Keputusan PO final. Sumber: results/_verifikasi-ulang-filter-pelabuhan-ppn__20261214.md (A); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-063); results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-079)."
     },
     {
       "id": "OMS012-POS-080",
@@ -5512,7 +5645,7 @@
     },
     {
       "id": "OMS012-POS-082",
-      "title": "Order berstatus Ditugaskan hanya dapat dilihat detailnya",
+      "title": "Order berstatus Ditugaskan dapat dilihat detailnya dan diedit terbatas",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-062",
@@ -5533,18 +5666,18 @@
         },
         {
           "action": "expect",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": "visible"
         },
         {
           "action": "expect",
           "target": "action-edit",
-          "value": "hidden"
+          "value": "enabled"
         }
       ],
       "expected": [
-        "Order berstatus Ditugaskan tidak menampilkan aksi Edit (AC-062.1)",
-        "Assertion tidak memakai 'menu berisi tepat N item' karena ada aksi tak terspesifikasi 'Order Kembali' (ASM-029)"
+        "Order berstatus Ditugaskan menampilkan Detail, Lihat Nomor DO, dan Edit aktif (AC-062.1 diperbarui sesuai MATRIKS PO 2026-11-26)",
+        "Assertion tidak memakai 'menu berisi tepat N item' karena ada aksi 'Order Kembali' & 'Riwayat Perubahan' (ASM-029)"
       ],
       "testData": {
         "status": "Ditugaskan"
@@ -5569,8 +5702,14 @@
           "role": "menuitem",
           "name": "Edit",
           "testid": "action-edit"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Ditugaskan menampilkan Edit aktif (terbatas: Jumlah Armada & Vendor terkunci) dan \"Lihat Nomor DO\"; bukan lagi \"hanya Detail\". Sumber: artifacts/edit-status-probe/mtx/MATRIKS.md (keputusan PO 2026-11-26, shared/decisions.md); results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-082); Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\".."
     },
     {
       "id": "OMS012-POS-083",
@@ -5895,7 +6034,7 @@
       ],
       "expected": [
         "Pembatalan yang berhasil mengubah status menjadi Dibatalkan (AC-066.3)",
-        "Alasan pembatalan tersimpan & dapat dilihat pada Order Tidak Aktif/Detail Order (AC-068.4)"
+        "Alasan pembatalan tersimpan & dapat dilihat pada Detail Order (cancelReason); order muncul pada halaman Riwayat Pembatalan (AC-068.4)"
       ],
       "testData": {
         "alasan": "Permintaan customer dibatalkan"
@@ -5921,7 +6060,8 @@
           "name": "Dibatalkan",
           "testid": "chip-status-order"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Label halaman \"Order Tidak Aktif\" -> \"Riwayat Pembatalan\"; alasan pembatalan dilihat di Detail Order (kolom alasan tidak ada di list riwayat). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-093); results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-087 passed)."
     },
     {
       "id": "OMS012-POS-088",
@@ -6190,7 +6330,7 @@
     },
     {
       "id": "OMS012-POS-092",
-      "title": "Menu aksi status Ditugaskan memuat Lihat No. Perjalanan",
+      "title": "Menu aksi status Ditugaskan memuat Lihat Nomor DO dan Edit aktif",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-070",
@@ -6206,7 +6346,7 @@
         },
         {
           "action": "expect",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": "visible"
         },
         {
@@ -6222,11 +6362,11 @@
         {
           "action": "expect",
           "target": "action-edit",
-          "value": "hidden"
+          "value": "enabled"
         }
       ],
       "expected": [
-        "Status Ditugaskan memuat Lihat No. Perjalanan dan tidak memuat Edit (AC-070.1, AC-070.2)",
+        "Status Ditugaskan memuat Lihat Nomor DO dan Edit aktif (AC-070.1, AC-070.2 diperbarui)",
         "Aksi 'Order Kembali' pada desain tidak diasumsikan hilang (ASM-029)"
       ],
       "testData": {
@@ -6247,12 +6387,18 @@
           "role": "menuitem",
           "name": "Edit",
           "testid": "action-edit"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Aksi \"Lihat No. Perjalanan\" diganti \"Lihat Nomor DO\" (Nomor DO = identitas order, keputusan PO); Edit aktif di Ditugaskan (MATRIKS PO 2026-11-26). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-092); artifacts/edit-status-probe/mtx/MATRIKS.md (keputusan PO 2026-11-26, shared/decisions.md); Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\".."
     },
     {
       "id": "OMS012-POS-093",
-      "title": "Order Tidak Aktif pada toolbar menampilkan seluruh order yang dibatalkan",
+      "title": "Riwayat Pembatalan pada toolbar menampilkan seluruh order yang dibatalkan",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-071",
@@ -6269,23 +6415,23 @@
         {
           "action": "expect",
           "target": "page-title",
-          "value": "Order Tidak Aktif"
+          "value": "Riwayat Pembatalan Order"
         },
         {
           "action": "expect",
           "target": "table-riwayat-pembatalan",
-          "value": "rowCount=3"
+          "value": "rowCount>=3 (semua baris berstatus Dibatalkan)"
         },
         {
           "action": "expect",
           "target": "table-riwayat-pembatalan",
-          "value": "Alasan Pembatalan"
+          "value": "kolom: ID Order, Vendor, Kota Asal, Warehouse Asal, Kota Tujuan, Warehouse Tujuan, Total Harga, Status"
         }
       ],
       "expected": [
-        "Tombol Order Tidak Aktif berada pada toolbar Daftar Order (AC-071.1)",
-        "Menampilkan daftar seluruh order yang pernah dibatalkan (AC-071.2, AC-071.4)",
-        "Layar tidak memiliki desain — selector tentatif (ASM-043)"
+        "Tombol \"Riwayat Pembatalan\" berada pada toolbar Daftar Order (AC-071.1; label lama \"Order Tidak Aktif\" diganti)",
+        "Menampilkan daftar seluruh order berstatus Dibatalkan (AC-071.2, AC-071.4); semua baris berstatus Dibatalkan",
+        "List tidak memuat kolom \"Alasan Pembatalan\"; alasan dilihat di Detail Order (AC-071.3 diperbarui)"
       ],
       "testData": {
         "jumlahOrderDibatalkan": 3
@@ -6306,7 +6452,8 @@
           "name": "Order Tidak Aktif",
           "testid": "table-riwayat-pembatalan"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Tombol toolbar bernama \"Riwayat Pembatalan\" (route /order/riwayat-pembatalan), bukan \"Order Tidak Aktif\" (keputusan PO final); list tidak memiliki kolom \"Alasan Pembatalan\" (alasan ada di Detail Order dan API cancelReason). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-093); results/_retest-tiket__20261211.md (Order Tidak Aktif spek 1)."
     },
     {
       "id": "OMS012-POS-094",
@@ -6367,13 +6514,13 @@
     },
     {
       "id": "OMS012-POS-095",
-      "title": "Public tracking dengan No. Perjalanan valid menampilkan progress",
+      "title": "Public tracking dengan Nomor DO valid menampilkan progress",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-072",
       "screen": "Public Tracking",
       "preconditions": [
-        "Terdapat No. Perjalanan TRC79289802 pada order yang sudah ditugaskan"
+        "Terdapat Nomor DO pada order yang sudah ditugaskan (mis. AUTOTEST-20261211-DO-N1-1)"
       ],
       "steps": [
         {
@@ -6383,8 +6530,8 @@
         },
         {
           "action": "fill",
-          "target": "input-no-perjalanan",
-          "value": "TRC79289802"
+          "target": "input-nomor-do",
+          "value": "Nomor DO order yang sudah ditugaskan"
         },
         {
           "action": "click",
@@ -6394,20 +6541,21 @@
         {
           "action": "expect",
           "target": "tracking-result",
-          "value": "TRC79289802"
+          "value": "kode order terkait"
         },
         {
           "action": "expect",
           "target": "tracking-result",
-          "value": "progress perjalanan"
+          "value": "Riwayat/progress perjalanan"
         }
       ],
       "expected": [
-        "Nomor perjalanan dapat dipakai sebagai kunci pencarian public tracking (AC-072.1)",
+        "Nomor DO dapat dipakai sebagai kunci pencarian public tracking tanpa login dan tanpa verifikasi 4 digit WA (AC-072.1 diperbarui; link bertoken \"Salin link tracking\" juga tersedia)",
         "Hasil tracking menampilkan progress perjalanan armada terkait (AC-072.2)"
       ],
       "testData": {
-        "noPerjalanan": "TRC79289802"
+        "noPerjalanan": "TRC79289802",
+        "nomorDo": "AUTOTEST-20261211-DO-N1-1"
       },
       "selectorHints": {
         "input-no-perjalanan": {
@@ -6424,12 +6572,18 @@
           "role": "region",
           "name": "Hasil Tracking",
           "testid": "tracking-result"
+        },
+        "input-nomor-do": {
+          "role": "textbox",
+          "name": "Nomor DO",
+          "testid": "input-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Public tracking memakai Nomor DO (bukan No. Perjalanan TRC) sebagai kunci, atau link bertoken (disengaja; tanpa verifikasi 4 digit WA). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-095); Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\".."
     },
     {
       "id": "OMS012-POS-096",
-      "title": "Jumlah No. Perjalanan sama dengan Jumlah Armada order",
+      "title": "Jumlah baris pop up Data Nomor DO sama dengan Jumlah Armada order",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-073",
@@ -6445,28 +6599,28 @@
         },
         {
           "action": "click",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "modal-no-perjalanan",
-          "value": "Data No. Perjalanan"
+          "target": "modal-nomor-do",
+          "value": "Data Nomor DO"
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
+          "target": "row-nomor-do",
           "value": "rowCount=2"
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "nomor unik per baris"
+          "target": "row-nomor-do",
+          "value": "setiap baris = satu armada (Nopol•Jenis Armada) + Nomor DO"
         }
       ],
       "expected": [
-        "Order dengan Jumlah Armada N menghasilkan N nomor perjalanan (AC-073.2)",
-        "Setiap nomor unik dan terikat pada satu armada (AC-073.3)"
+        "Order dengan Jumlah Armada N menghasilkan N baris pada pop up \"Data Nomor DO\" (AC-073.2)",
+        "Setiap baris terikat pada satu armada; Nomor DO boleh sama antar unit berbeda (keputusan PO)"
       ],
       "testData": {
         "jumlahArmada": 2
@@ -6486,12 +6640,28 @@
           "role": "listitem",
           "name": "No. Perjalanan",
           "testid": "row-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
+        },
+        "modal-nomor-do": {
+          "role": "dialog",
+          "name": "Data Nomor DO",
+          "testid": "modal-nomor-do"
+        },
+        "row-nomor-do": {
+          "role": "row",
+          "name": "Nomor DO",
+          "testid": "row-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Baris pop up per armada; Nomor DO yang sama di unit berbeda diperbolehkan (keputusan PO), sehingga keunikan antar-baris tidak lagi diasumsikan. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-095/100/101, NEG-083, EDG-055); results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-096)."
     },
     {
       "id": "OMS012-POS-097",
-      "title": "Order FTL menampilkan informasi No. Perjalanan",
+      "title": "Order FTL menampilkan informasi Nomor DO",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-074",
@@ -6507,7 +6677,7 @@
         },
         {
           "action": "click",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": ""
         },
         {
@@ -6517,17 +6687,17 @@
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "TRC79289802"
+          "target": "row-nomor-do",
+          "value": "Nomor DO armada (mis. AUTOTEST-20261211-DO-N1-1)"
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "Fuso Box"
+          "target": "row-nomor-do",
+          "value": "Nopol•Jenis Armada"
         }
       ],
       "expected": [
-        "Order FTL menampilkan No. Perjalanan (AC-074.1) beserta Nopol dan Jenis Armada"
+        "Order FTL menampilkan Nomor DO per armada pada pop up (AC-074.1) beserta Nopol dan Jenis Armada (format \"<Nopol>•<Jenis Armada>\")"
       ],
       "testData": {
         "jenisOrder": "FTL",
@@ -6543,12 +6713,23 @@
           "role": "listitem",
           "name": "No. Perjalanan",
           "testid": "row-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
+        },
+        "row-nomor-do": {
+          "role": "row",
+          "name": "Nomor DO",
+          "testid": "row-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-100/101); results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-097)."
     },
     {
       "id": "OMS012-POS-098",
-      "title": "Aksi Lihat No. Perjalanan muncul setelah proses penugasan",
+      "title": "Aksi Lihat Nomor DO muncul setelah proses penugasan",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-075",
@@ -6565,12 +6746,12 @@
         },
         {
           "action": "expect",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": "hidden"
         },
         {
           "action": "navigate",
-          "target": "/order/daftar",
+          "target": "/order",
           "value": "reload setelah penugasan vendor"
         },
         {
@@ -6580,13 +6761,13 @@
         },
         {
           "action": "expect",
-          "target": "action-lihat-no-perjalanan",
-          "value": "visible"
+          "target": "action-lihat-nomor-do",
+          "value": "visible (order memiliki Nomor DO)"
         }
       ],
       "expected": [
         "Sebelum penugasan aksi tidak tersedia (AC-075.1)",
-        "Setelah status menjadi Ditugaskan aksi muncul (AC-075.2)"
+        "Setelah status menjadi Ditugaskan dan order memiliki Nomor DO, aksi \"Lihat Nomor DO\" muncul (AC-075.2 diperbarui)"
       ],
       "testData": {
         "statusAwal": "Menunggu Penugasan",
@@ -6602,12 +6783,18 @@
           "role": "menuitem",
           "name": "Lihat No. Perjalanan",
           "testid": "action-lihat-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Aksi baru muncul pada order Ditugaskan yang memiliki Nomor DO; tidak tampil pada order Menunggu Penugasan/draft. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-098); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-070)."
     },
     {
       "id": "OMS012-POS-099",
-      "title": "Pop up Data No. Perjalanan menampilkan data per armada",
+      "title": "Pop up Data Nomor DO menampilkan data per armada",
       "category": "positive",
       "priority": "high",
       "requirement": "REQ-076",
@@ -6618,33 +6805,33 @@
       "steps": [
         {
           "action": "expect",
-          "target": "modal-no-perjalanan",
-          "value": "Data No. Perjalanan"
+          "target": "modal-nomor-do",
+          "value": "Data Nomor DO"
         },
         {
           "action": "expect",
           "target": "chip-id-order",
-          "value": "ID Order: ORD-20260607009"
+          "value": "ID Order: ORD<kode order>"
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "TRC79289802"
+          "target": "row-nomor-do",
+          "value": "Nopol•Jenis Armada (mis. L8001BB•CDE)"
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "L 1892 PGS"
+          "target": "row-nomor-do",
+          "value": "Nomor DO armada"
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "Fuso Box"
+          "target": "btn-salin",
+          "value": "Salin <ID Order>, Salin link tracking, Salin <Nomor DO>"
         }
       ],
       "expected": [
-        "Pop up berjudul Data No. Perjalanan dengan satu baris per armada (AC-076.1, AC-076.2)",
-        "Setiap baris menampilkan No. Perjalanan, Nopol, dan Jenis Armada (AC-076.3)"
+        "Pop up berjudul \"Data Nomor DO\" dengan satu baris per armada (AC-076.1, AC-076.2)",
+        "Setiap baris menampilkan \"<Nopol>•<Jenis Armada>\" dan Nomor DO; tombol \"Salin <ID Order>\", \"Salin link tracking\", dan \"Salin <Nomor DO>\" tersedia (AC-076.3 diperbarui)"
       ],
       "testData": {
         "idOrder": "ORD-20260607009",
@@ -6665,12 +6852,23 @@
           "role": "listitem",
           "name": "No. Perjalanan",
           "testid": "row-no-perjalanan"
+        },
+        "modal-nomor-do": {
+          "role": "dialog",
+          "name": "Data Nomor DO",
+          "testid": "modal-nomor-do"
+        },
+        "btn-salin": {
+          "role": "button",
+          "name": "Salin",
+          "testid": "btn-salin"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-100/NEG-083); results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-099)."
     },
     {
       "id": "OMS012-POS-100",
-      "title": "Icon copy menyalin No. Perjalanan ke clipboard",
+      "title": "Icon copy pada pop up Data Nomor DO menyalin ke clipboard",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-077",
@@ -6682,32 +6880,33 @@
       "steps": [
         {
           "action": "expect",
-          "target": "btn-copy-no-perjalanan",
+          "target": "btn-salin-nomor-do",
           "value": "visible"
         },
         {
           "action": "click",
-          "target": "btn-copy-no-perjalanan",
+          "target": "btn-salin-nomor-do",
           "value": ""
         },
         {
           "action": "expect",
           "target": "toast-tersalin",
-          "value": "Tersalin"
+          "value": "Tersalin (bila ada)"
         },
         {
           "action": "expect",
           "target": "clipboard",
-          "value": "TRC79289802"
+          "value": "Nomor DO baris tersebut"
         }
       ],
       "expected": [
-        "Setiap No. Perjalanan disertai icon copy (AC-077.1)",
-        "Klik menyalin ke clipboard (AC-077.2) dengan umpan balik visual (AC-077.3)",
+        "Setiap Nomor DO disertai tombol salin \"Salin <Nomor DO>\" (AC-077.1)",
+        "Klik menyalin Nomor DO ke clipboard (AC-077.2; verifikasi live masih diperlukan) dengan umpan balik visual (AC-077.3)",
         "Toast 'Tersalin' tidak ada di desain — selector tentatif (ASM-043)"
       ],
       "testData": {
-        "noPerjalanan": "TRC79289802"
+        "noPerjalanan": "TRC79289802",
+        "nomorDo": "AUTOTEST-20261211-DO-N2-1"
       },
       "selectorHints": {
         "btn-copy-no-perjalanan": {
@@ -6719,12 +6918,18 @@
           "role": "status",
           "name": "Tersalin",
           "testid": "toast-tersalin"
+        },
+        "btn-salin-nomor-do": {
+          "role": "button",
+          "name": "Salin <Nomor DO>",
+          "testid": "btn-salin-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Tombol salin kini per nilai: \"Salin <ID Order>\", \"Salin link tracking\", \"Salin <Nomor DO>\". Run 2026-12-13 hanya memverifikasi \"Salin <ID Order>\" menyalin ID Order; perilaku \"Salin <Nomor DO>\" belum diverifikasi live. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-100)."
     },
     {
       "id": "OMS012-POS-101",
-      "title": "Detail Order menampilkan No. Perjalanan untuk order yang sudah ditugaskan",
+      "title": "Detail Order menampilkan Nomor DO per armada untuk order yang sudah ditugaskan",
       "category": "positive",
       "priority": "medium",
       "requirement": "REQ-078",
@@ -6736,23 +6941,17 @@
         {
           "action": "expect",
           "target": "card-detail-no-perjalanan",
-          "value": "No. Perjalanan"
+          "value": "not-exists (tidak ada blok No. Perjalanan/TRC)"
         },
         {
           "action": "expect",
-          "target": "card-detail-no-perjalanan",
-          "value": "TRC79289802"
-        },
-        {
-          "action": "expect",
-          "target": "card-detail-no-perjalanan",
-          "value": "rowCount=2"
+          "target": "detail-nomor-do",
+          "value": "Nomor DO per armada (mis. AUTOTEST-20261211-DO-N2-1..3)"
         }
       ],
       "expected": [
-        "Detail Order menampilkan No. Perjalanan untuk order yang sudah ditugaskan (AC-078.1)",
-        "Nilai identik dengan isi pop up Data No. Perjalanan (AC-078.2)",
-        "Blok ini belum ada di desain Detail Order — selector tentatif (ASM-043)"
+        "Detail Order tidak memuat blok No. Perjalanan/TRC; Nomor DO tiap armada tampil pada rincian Data Barang (AC-078.1 diperbarui)",
+        "Nilai identik dengan isi pop up \"Data Nomor DO\" (AC-078.2)"
       ],
       "testData": {
         "jumlahArmada": 2,
@@ -6763,8 +6962,14 @@
           "role": "region",
           "name": "No. Perjalanan",
           "testid": "card-detail-no-perjalanan"
+        },
+        "detail-nomor-do": {
+          "role": "text",
+          "name": "Nomor DO",
+          "testid": "detail-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Detail Order tidak memuat blok No. Perjalanan/TRC; Nomor DO tampil pada Data Barang per armada. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-101)."
     },
     {
       "id": "OMS012-POS-102",
@@ -7031,13 +7236,13 @@
       "steps": [
         {
           "action": "expect",
-          "target": "subsection-pickup-1-armada-1",
-          "value": "Pick Up 1"
+          "target": "subsection-muat-1-armada-1",
+          "value": "Muat 1"
         },
         {
           "action": "expect",
-          "target": "subsection-pickup-2-armada-1",
-          "value": "Pick Up 2"
+          "target": "subsection-muat-2-armada-1",
+          "value": "Muat 2"
         },
         {
           "action": "expect",
@@ -7046,7 +7251,7 @@
         },
         {
           "action": "fill",
-          "target": "input-nomor-do-pickup-1-armada-1",
+          "target": "input-nomor-do-muat-1-armada-1",
           "value": "DO-P1-001"
         },
         {
@@ -7056,8 +7261,8 @@
         }
       ],
       "expected": [
-        "Tipe multi memiliki satu field Nomor DO per sub-section alamat (ASM-036)",
-        "Selector Nomor DO di-scope ke sub-section, bukan ke armada"
+        "Tipe multi memiliki satu field Nomor DO per sub-section alamat Muat (ASM-036)",
+        "Selector Nomor DO di-scope ke sub-section, bukan ke armada; label sub-section \"Muat n\" (spec 2026-09)"
       ],
       "testData": {
         "tipePengiriman": "Multipickup",
@@ -7083,8 +7288,24 @@
           "role": "listitem",
           "name": "Nomor DO",
           "testid": "chip-nomor-do"
+        },
+        "subsection-muat-1-armada-1": {
+          "role": "group",
+          "name": "Muat 1",
+          "testid": "subsection-muat-1-armada-1"
+        },
+        "subsection-muat-2-armada-1": {
+          "role": "group",
+          "name": "Muat 2",
+          "testid": "subsection-muat-2-armada-1"
+        },
+        "input-nomor-do-muat-1-armada-1": {
+          "role": "textbox",
+          "name": "Nomor DO",
+          "testid": "input-nomor-do-muat-1-armada-1"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Label sub-section \"Pick Up n\" -> \"Muat n\" (live: \"Alamat Muat n\"). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-106)."
     },
     {
       "id": "OMS012-POS-107",
@@ -7104,13 +7325,13 @@
         },
         {
           "action": "expect",
-          "target": "subsection-pickup-1-dropoff-1-armada-1",
-          "value": "Pick Up 1"
+          "target": "subsection-muat-1-bongkar-1-armada-1",
+          "value": "Muat 1 x Bongkar 1"
         },
         {
           "action": "expect",
-          "target": "subsection-pickup-2-dropoff-2-armada-1",
-          "value": "Drop Off 2"
+          "target": "subsection-muat-2-bongkar-2-armada-1",
+          "value": "Muat 2 x Bongkar 2"
         },
         {
           "action": "expect",
@@ -7119,7 +7340,7 @@
         }
       ],
       "expected": [
-        "Jumlah sub-section per armada = jumlah Pick Up × jumlah Drop Off (ASM-008/ASM-035)",
+        "Jumlah sub-section per armada = jumlah Muat x jumlah Bongkar (ASM-008/ASM-035); label \"Muat i / Bongkar j\"",
         "Checkbox Tambahkan Asuransi tetap di level armada (ASM-037)"
       ],
       "testData": {
@@ -7147,8 +7368,19 @@
           "role": "checkbox",
           "name": "Tambahkan Asuransi",
           "testid": "checkbox-asuransi-armada-1"
+        },
+        "subsection-muat-1-bongkar-1-armada-1": {
+          "role": "group",
+          "name": "Muat 1 Bongkar 1",
+          "testid": "subsection-muat-1-bongkar-1-armada-1"
+        },
+        "subsection-muat-2-bongkar-2-armada-1": {
+          "role": "group",
+          "name": "Muat 2 Bongkar 2",
+          "testid": "subsection-muat-2-bongkar-2-armada-1"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Label sub-section kartesian \"Pick Up i x Drop Off j\" -> \"Muat i x Bongkar j\" (live: \"Alamat Muat i / Alamat Bongkar j\"). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json; results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json."
     },
     {
       "id": "OMS012-POS-108",
@@ -7185,12 +7417,12 @@
         {
           "action": "expect",
           "target": "canvas-visualisasi-3d",
-          "value": "Drag: putar 360° • Scroll: zoom • Klik 2×: reset"
+          "value": "Drag: putar 360° • Panah keyboard / tombol: geser • Scroll: zoom • Klik 2×: reset • Klik pintu: buka/tutup"
         }
       ],
       "expected": [
         "Detail Order memuat tombol Visualisasi Muatan yang membuka pop up (UI-16/UI-17)",
-        "Pop up hanya memiliki tombol tutup ✕ tanpa footer"
+        "Pop up hanya memiliki tombol tutup tanpa footer; teks petunjuk kontrol 3D mengikuti teks live terbaru"
       ],
       "testData": {},
       "selectorHints": {
@@ -7214,7 +7446,8 @@
           "name": "Visualisasi Muatan 3D",
           "testid": "canvas-visualisasi-3d"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Teks petunjuk kontrol 3D berubah menjadi \"Drag: putar 360° • Panah keyboard / tombol: geser • Scroll: zoom • Klik 2×: reset • Klik pintu: buka/tutup\". (Bagian tab \"Armada 1\" TIDAK diubah: gap desain POS-060, menunggu keputusan.) Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261211-093602.md + results/oms012-order-ftl-auto-stuffing__20261211-093602.json (POS-108)."
     },
     {
       "id": "OMS012-POS-109",
@@ -7224,18 +7457,18 @@
       "requirement": "REQ-001",
       "screen": "Daftar Order",
       "preconditions": [
-        "User terautentikasi sebagai Shipper - Staff Operasional"
+        "User terautentikasi (akun uji: Admin Utama; badge role = Administrator)"
       ],
       "steps": [
         {
           "action": "navigate",
-          "target": "/order/daftar",
+          "target": "/order",
           "value": ""
         },
         {
           "action": "expect",
           "target": "app-brand",
-          "value": "Mentari Sumber Kertas"
+          "value": "Prahu Hub - OMS1"
         },
         {
           "action": "expect",
@@ -7244,13 +7477,13 @@
         },
         {
           "action": "expect",
-          "target": "kuota-order-widget",
-          "value": "Kuota Order"
+          "target": "kuota-penggunaan",
+          "value": "Kuota Penggunaan <terpakai>/<batas> (sidebar)"
         },
         {
           "action": "expect",
           "target": "user-role-badge",
-          "value": "Staff Operasional"
+          "value": "badge role sesuai akun login (Administrator)"
         },
         {
           "action": "expect",
@@ -7269,11 +7502,11 @@
         }
       ],
       "expected": [
-        "Shell global (brand, nav, kuota, badge role, notifikasi, breadcrumb) tersedia (UI-00)",
+        "Shell global (brand, nav, kuota penggunaan di sidebar, badge role sesuai akun, notifikasi, breadcrumb) tersedia (UI-00)",
         "Assertion menu aktif sidebar TIDAK dijadikan kriteria (ASM-042)"
       ],
       "testData": {
-        "role": "Staff Operasional"
+        "role": "Administrator (akun uji)"
       },
       "selectorHints": {
         "app-brand": {
@@ -7305,8 +7538,14 @@
           "role": "button",
           "name": "Notifikasi",
           "testid": "btn-notifikasi"
+        },
+        "kuota-penggunaan": {
+          "role": "text",
+          "name": "Kuota Penggunaan",
+          "testid": "kuota-penggunaan"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Shell live: brand \"Prahu Hub - OMS1\" (rebrand), tidak ada widget \"Kuota Order\" (diganti \"Kuota Penggunaan 0/300\" di sidebar), badge role sesuai akun login (Administrator); akun uji Admin, bukan Staff Operasional. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-109); shared/selector-map-* (rebrand)."
     },
     {
       "id": "OMS012-NEG-001",
@@ -7847,7 +8086,7 @@
     },
     {
       "id": "OMS012-NEG-011",
-      "title": "Tipe Pengiriman tidak memuat opsi di luar empat nilai valid",
+      "title": "Tipe Pengiriman tidak memuat nilai di luar empat nilai valid",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-010",
@@ -7857,28 +8096,53 @@
       ],
       "steps": [
         {
-          "action": "click",
+          "action": "expect",
           "target": "select-tipe-pengiriman",
+          "value": "not-exists"
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Normal"
+        },
+        {
+          "action": "click",
+          "target": "btn-tambah-lokasi-muat",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "select-tipe-pengiriman",
-          "value": "not-contains:Multipick"
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multipickup"
+        },
+        {
+          "action": "click",
+          "target": "btn-tambah-lokasi-bongkar",
+          "value": ""
         },
         {
           "action": "expect",
-          "target": "select-tipe-pengiriman",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multipoint"
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "not-contains:Multipick "
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
           "value": "not-contains:Multi Drop"
         },
         {
           "action": "expect",
-          "target": "select-tipe-pengiriman",
+          "target": "text-tipe-pengiriman",
           "value": "not-contains:Regular"
         }
       ],
       "expected": [
-        "Nilai valid tepat 4 (V1) — opsi lain tidak boleh tersedia"
+        "Nilai Tipe Pengiriman hanya Normal/Multipickup/Multidrop/Multipoint (V1); tidak ada cara memilih nilai lain karena bukan input"
       ],
       "testData": {
         "opsiTidakValid": [
@@ -7892,8 +8156,14 @@
           "role": "combobox",
           "name": "Tipe Pengiriman",
           "testid": "select-tipe-pengiriman"
+        },
+        "text-tipe-pengiriman": {
+          "role": "text",
+          "name": "Tipe Pengiriman:",
+          "testid": "text-tipe-pengiriman"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Select/dropdown Tipe Pengiriman tidak ada; Tipe auto-derive. Premis diganti: nilai paragraf hanya salah satu dari empat nilai valid untuk kombinasi baris Muat/Bongkar manapun. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-011 blocked); spec order-form Muat/Bongkar 2026-09."
     },
     {
       "id": "OMS012-NEG-012",
@@ -7989,14 +8259,19 @@
       "requirement": "REQ-013",
       "screen": "Buat Order - Step 1 Data Pengiriman",
       "preconditions": [
-        "Tipe pengiriman Multipickup dipilih",
-        "Hanya Pick Up 1 yang terisi"
+        "Lokasi Muat ditambah sehingga Tipe auto-derive = Multipickup",
+        "Hanya Muat 1 yang terisi; Muat 2 kosong"
       ],
       "steps": [
         {
-          "action": "select",
-          "target": "select-tipe-pengiriman",
-          "value": "Multipickup"
+          "action": "click",
+          "target": "btn-tambah-lokasi-muat",
+          "value": ""
+        },
+        {
+          "action": "expect",
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Multipickup"
         },
         {
           "action": "click",
@@ -8005,8 +8280,8 @@
         },
         {
           "action": "expect",
-          "target": "toast-error",
-          "value": "Minimal 2 alamat pengirim untuk tipe Multipickup"
+          "target": "error-drop-point-asal-muat-2",
+          "value": "Drop Point Asal harus dipilih"
         },
         {
           "action": "expect",
@@ -8015,8 +8290,8 @@
         }
       ],
       "expected": [
-        "Multipickup mensyaratkan >= 2 pengirim (REQ-013, ASM-006)",
-        "Teks pesan bersifat inferensi — pakai matcher toleran"
+        "Baris Muat tambahan yang kosong menahan navigasi: pesan inline \"Drop Point Asal harus dipilih\" pada Muat 2 dan toast \"Lengkapi field harus berikut ... Drop Point Asal (Muat 2)\" (REQ-013)",
+        "Teks pesan literal lama tidak dipakai; gunakan matcher toleran"
       ],
       "testData": {
         "tipePengiriman": "Multipickup",
@@ -8038,43 +8313,44 @@
           "name": "Selanjutnya",
           "testid": "btn-selanjutnya"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Tipe Multipickup dipicu otomatis oleh jumlah baris Muat; pesan literal \"Minimal 2 alamat pengirim...\" tidak ada, live memakai validasi field wajib pada blok Muat 2 (maksud: baris Muat tambahan tidak boleh kosong). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-014 passed dengan catatan)."
     },
     {
       "id": "OMS012-NEG-015",
-      "title": "Menghapus Drop Off hingga tersisa satu pada Multidrop ditolak",
+      "title": "Menghapus Bongkar hingga tersisa satu pada Multidrop mengembalikan Tipe Pengiriman menjadi Normal",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-013",
       "screen": "Buat Order - Step 1 Data Pengiriman",
       "preconditions": [
-        "Tipe pengiriman Multidrop dengan tepat 2 blok Drop Off"
+        "Tipe pengiriman Multidrop dengan tepat 2 blok Bongkar"
       ],
       "steps": [
         {
           "action": "expect",
-          "target": "btn-hapus-dropoff-1",
-          "value": "not-exists"
+          "target": "btn-hapus-bongkar-1",
+          "value": "visible"
         },
         {
           "action": "click",
-          "target": "btn-hapus-dropoff-2",
+          "target": "btn-hapus-bongkar-2",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "toast-error",
-          "value": "Minimal 2 alamat penerima untuk tipe Multidrop"
+          "target": "block-bongkar-2",
+          "value": "not-exists"
         },
         {
           "action": "expect",
-          "target": "block-dropoff-2",
-          "value": "visible"
+          "target": "text-tipe-pengiriman",
+          "value": "Tipe Pengiriman: Normal"
         }
       ],
       "expected": [
-        "Baris tidak dapat dihapus bila akan menyisakan < minimum (AC-013.2, ASM-006)",
-        "Tombol hapus tidak tersedia pada blok pertama (UI-06)"
+        "Hapus baris diizinkan hingga tersisa 1 blok; Tipe Pengiriman otomatis kembali Normal (spec 2026-09: ikon hapus di semua baris saat >=2)",
+        "Tidak ada toast error \"Minimal 2 alamat penerima\" (aturan minimum per tipe tidak berlaku karena tipe diturunkan dari jumlah baris)"
       ],
       "testData": {
         "tipePengiriman": "Multidrop"
@@ -8099,8 +8375,29 @@
           "role": "alert",
           "name": "Minimal 2 alamat penerima",
           "testid": "toast-error"
+        },
+        "btn-hapus-bongkar-1": {
+          "role": "button",
+          "name": "Hapus",
+          "testid": "btn-hapus-bongkar-1"
+        },
+        "btn-hapus-bongkar-2": {
+          "role": "button",
+          "name": "Hapus",
+          "testid": "btn-hapus-bongkar-2"
+        },
+        "block-bongkar-2": {
+          "role": "group",
+          "name": "Bongkar 2",
+          "testid": "block-bongkar-2"
+        },
+        "text-tipe-pengiriman": {
+          "role": "text",
+          "name": "Tipe Pengiriman:",
+          "testid": "text-tipe-pengiriman"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Dengan Tipe auto-derive, menghapus blok hingga tersisa satu bukan kesalahan: baris dihapus dan Tipe kembali Normal (tombol hapus tersedia di semua baris saat >=2). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-015, sub-klasifikasi gap desain vs spec-drift: lihat daftar perlu keputusan)."
     },
     {
       "id": "OMS012-NEG-016",
@@ -8120,13 +8417,28 @@
         },
         {
           "action": "expect",
-          "target": "error-tipe-pengiriman",
-          "value": "Tipe Pengiriman harus diisi"
+          "target": "error-jenis-armada",
+          "value": "Jenis Armada harus dipilih"
+        },
+        {
+          "action": "expect",
+          "target": "error-jumlah-armada",
+          "value": "Jumlah Armada harus diisi"
         },
         {
           "action": "expect",
           "target": "error-drop-point-asal",
-          "value": "Drop Point Asal harus diisi"
+          "value": "Drop Point Asal harus dipilih"
+        },
+        {
+          "action": "expect",
+          "target": "error-pic-pengirim",
+          "value": "PIC Pengirim harus diisi"
+        },
+        {
+          "action": "expect",
+          "target": "error-wa-pengirim",
+          "value": "No. WhatsApp PIC harus diisi"
         },
         {
           "action": "expect",
@@ -8135,8 +8447,8 @@
         }
       ],
       "expected": [
-        "Navigasi ditahan dan pesan validasi inline muncul pada field terkait (AC-014.1)",
-        "Tombol Selanjutnya dapat pula dalam keadaan disabled sebelum form lengkap (UI-05/018)"
+        "Navigasi ditahan dan pesan validasi inline muncul pada field wajib terkait (AC-014.1); tidak ada pesan \"Tipe Pengiriman harus diisi\"",
+        "Tombol Selanjutnya enabled sejak form kosong (UI-05/018 diperbarui)"
       ],
       "testData": {},
       "selectorHints": {
@@ -8154,8 +8466,24 @@
           "role": "alert",
           "name": "Drop Point Asal harus diisi",
           "testid": "error-drop-point-asal"
+        },
+        "error-jenis-armada": {
+          "role": "alert",
+          "name": "Jenis Armada harus dipilih",
+          "testid": "error-jenis-armada"
+        },
+        "error-jumlah-armada": {
+          "role": "alert",
+          "name": "Jumlah Armada harus diisi",
+          "testid": "error-jumlah-armada"
+        },
+        "error-pic-pengirim": {
+          "role": "alert",
+          "name": "PIC Pengirim harus diisi",
+          "testid": "error-pic-pengirim"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Tidak ada field/pesan \"Tipe Pengiriman harus diisi\" (Tipe auto-derive); Selanjutnya enabled dan validasi muncul saat diklik; pesan live: Jenis Armada harus dipilih, Jumlah Armada harus diisi, Drop Point harus dipilih, PIC Pengirim harus diisi, No. WhatsApp PIC harus diisi. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-016)."
     },
     {
       "id": "OMS012-NEG-017",
@@ -9788,7 +10116,8 @@
           "name": "Jenis Armada",
           "testid": "select-jenis-armada"
         }
-      }
+      },
+      "notes": "bug-candidate REG-06 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2. Ekspektasi spec dipertahankan (bukan spec-drift). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json; results/_verifikasi-ulang-form-order__20261214.md (butir 4)."
     },
     {
       "id": "OMS012-NEG-048",
@@ -10560,7 +10889,7 @@
     },
     {
       "id": "OMS012-NEG-063",
-      "title": "Dropdown Status tidak memuat status di luar sembilan nilai",
+      "title": "Dropdown Status hanya memuat sembilan status spec ditambah empat status alur lelang",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-059",
@@ -10587,11 +10916,17 @@
         {
           "action": "expect",
           "target": "filter-status",
-          "value": "optionCount=9"
+          "value": "optionCount=13 (tanpa \"Semua Status\")"
+        },
+        {
+          "action": "expect",
+          "target": "filter-status",
+          "value": "contains:Menunggu Konfirmasi, Ditolak, Konfirmasi Jadwal, Menunggu Jadwal"
         }
       ],
       "expected": [
-        "Hanya 9 status yang valid pada modul ini (REQ-059)"
+        "Opsi valid = 9 status spec + 4 status alur lelang (REQ-059 diperbarui); status lain (mis. Menunggu Pembayaran, Kadaluarsa) tidak boleh ada",
+        "Opsi \"Terkirim\" mengirim nilai enum SELESAI"
       ],
       "testData": {},
       "selectorHints": {
@@ -10600,7 +10935,8 @@
           "name": "Status",
           "testid": "filter-status"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Spec lama \"tepat 9 status\" tidak berlaku; PO menetapkan 9 status spec + 4 status alur lelang; status asing lain tetap tidak boleh ada. Sumber: results/_verifikasi-ulang-filter-pelabuhan-ppn__20261214.md (A.1-A.3); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-063)."
     },
     {
       "id": "OMS012-NEG-064",
@@ -10661,7 +10997,7 @@
     },
     {
       "id": "OMS012-NEG-065",
-      "title": "Order berstatus Proses Pengiriman tidak menampilkan aksi Edit",
+      "title": "Order berstatus Proses Pengiriman menampilkan Edit aktif dan Batalkan Order nonaktif",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-061",
@@ -10678,12 +11014,17 @@
         {
           "action": "expect",
           "target": "action-edit",
-          "value": "not-exists"
+          "value": "enabled"
         },
         {
           "action": "expect",
           "target": "action-lanjutkan-pengisian",
-          "value": "not-exists"
+          "value": "disabled"
+        },
+        {
+          "action": "expect",
+          "target": "action-batalkan-order",
+          "value": "disabled"
         },
         {
           "action": "expect",
@@ -10692,7 +11033,8 @@
         }
       ],
       "expected": [
-        "Order di luar rentang draft s.d. Menunggu Penugasan tidak dapat diedit (AC-062.2, matriks INF ASM-016)"
+        "Proses Pengiriman: Edit AKTIF (field Jenis Armada, Jumlah Armada, Vendor terkunci; data pengirim/penerima, PIC, harga, tanggal masih bisa diubah) sesuai MATRIKS PO 2026-11-26 (AC-062.2 lama tidak berlaku)",
+        "Batalkan Order dan Lanjutkan Pengisian tampil tetapi disabled; Detail tampil"
       ],
       "testData": {
         "status": "Proses Pengiriman"
@@ -10713,28 +11055,45 @@
           "name": "Detail",
           "testid": "action-detail"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Menu Aksi Proses Pengiriman: Edit aktif (field sebagian terkunci), Batalkan Order disabled, Lanjutkan Pengisian disabled (MATRIKS PO 2026-11-26). Sumber: artifacts/edit-status-probe/mtx/MATRIKS.md (keputusan PO 2026-11-26, shared/decisions.md); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-065)."
     },
     {
       "id": "OMS012-NEG-066",
-      "title": "Akses URL Edit Order untuk order Ditugaskan ditolak",
+      "title": "Akses URL Edit Order: order Ditugaskan membuka halaman Edit (field terkunci), order Dibatalkan dialihkan ke Detail",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-062",
       "screen": "Edit Order",
       "preconditions": [
-        "Order ORD67890792 berstatus Ditugaskan"
+        "Order berstatus Ditugaskan (mis. ORD6963359710)",
+        "Order berstatus Dibatalkan"
       ],
       "steps": [
         {
           "action": "navigate",
-          "target": "/order/ORD67890792/edit",
+          "target": "/order/{uuid-ditugaskan}/edit",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "toast-error",
-          "value": "Order tidak dapat diedit pada status ini"
+          "target": "page-title",
+          "value": "Edit Order"
+        },
+        {
+          "action": "expect",
+          "target": "input-jumlah-armada",
+          "value": "disabled"
+        },
+        {
+          "action": "expect",
+          "target": "btn-pilih-vendor",
+          "value": "disabled"
+        },
+        {
+          "action": "navigate",
+          "target": "/order/{uuid-dibatalkan}/edit",
+          "value": ""
         },
         {
           "action": "expect",
@@ -10748,10 +11107,11 @@
         }
       ],
       "expected": [
-        "Akses URL Edit langsung ditolak (redirect/pesan error), bukan sekadar disembunyikan (AC-062.3, EX-16)"
+        "URL Edit order Ditugaskan membuka halaman Edit dengan Jumlah Armada dan Vendor terkunci (MATRIKS)",
+        "URL Edit order Dibatalkan dialihkan ke Detail Order dan tombol Edit Order tidak tampil (AC-062.3 hanya berlaku untuk Dibatalkan)"
       ],
       "testData": {
-        "idOrder": "ORD67890792",
+        "idOrder": "ORD6963359710",
         "status": "Ditugaskan"
       },
       "selectorHints": {
@@ -10769,8 +11129,19 @@
           "role": "button",
           "name": "Edit Order",
           "testid": "btn-edit-order"
+        },
+        "input-jumlah-armada": {
+          "role": "spinbutton",
+          "name": "Jumlah Armada",
+          "testid": "input-jumlah-armada"
+        },
+        "btn-pilih-vendor": {
+          "role": "button",
+          "name": "Pilih Vendor",
+          "testid": "btn-pilih-vendor"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Hanya order Dibatalkan yang URL Edit-nya ditolak/dialihkan ke Detail; Ditugaskan boleh diedit dengan Jumlah Armada & Vendor terkunci (MATRIKS PO 2026-11-26). Sumber: artifacts/edit-status-probe/mtx/MATRIKS.md (keputusan PO 2026-11-26, shared/decisions.md); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-066)."
     },
     {
       "id": "OMS012-NEG-067",
@@ -10892,7 +11263,12 @@
         {
           "action": "expect",
           "target": "modal-konfirmasi-simpan",
-          "value": "visible"
+          "value": "Anda yakin ingin menyimpan perubahan? (tombol Batal / Simpan)"
+        },
+        {
+          "action": "expect",
+          "target": "request-tulis",
+          "value": "0 sebelum konfirmasi"
         },
         {
           "action": "expect",
@@ -10906,8 +11282,8 @@
         }
       ],
       "expected": [
-        "Klik Simpan wajib menampilkan pop up konfirmasi terlebih dahulu (AC-065.3)",
-        "Pop up tidak ada di desain — assertion memakai role=dialog (ASM-039)"
+        "Klik Simpan wajib menampilkan dialog konfirmasi (\"Batal\" / \"Simpan\") terlebih dahulu; tidak ada request tulis sebelum konfirmasi (AC-065.3)",
+        "Dialog dideteksi via role=dialog (ASM-039)"
       ],
       "testData": {
         "hargaBaru": 20000000
@@ -10928,7 +11304,8 @@
           "name": "Konfirmasi Simpan",
           "testid": "modal-konfirmasi-simpan"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Tombol konfirmasi pada dialog simpan edit bernama \"Simpan\" (bukan \"Ya\"); dialog: \"Anda yakin ingin menyimpan perubahan?\" dengan tombol Batal/Simpan; tanpa request tulis sebelum konfirmasi. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-069 passed dengan catatan); results/_tahap4-brief.md (drift diketahui)."
     },
     {
       "id": "OMS012-NEG-070",
@@ -10950,16 +11327,17 @@
         {
           "action": "expect",
           "target": "action-batalkan-order",
-          "value": "not-exists"
+          "value": "disabled"
         },
         {
           "action": "expect",
-          "target": "action-lihat-no-perjalanan",
-          "value": "visible"
+          "target": "action-lihat-nomor-do",
+          "value": "visible (bila order memiliki Nomor DO)"
         }
       ],
       "expected": [
-        "Batalkan Order tidak tersedia setelah status Proses Pengiriman (AC-066.2, EX-18)"
+        "Batalkan Order tidak dapat dijalankan setelah status Proses Pengiriman: item tampil dalam keadaan disabled (AC-066.2, EX-18)",
+        "\"Lihat Nomor DO\" tampil pada order yang memiliki Nomor DO; order tanpa Nomor DO (mis. ORD6963209868) tidak menampilkannya"
       ],
       "testData": {
         "status": "Proses Pengiriman"
@@ -10979,8 +11357,14 @@
           "role": "menuitem",
           "name": "Lihat No. Perjalanan",
           "testid": "action-lihat-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Batalkan Order pada Proses Pengiriman tampil tetapi disabled (bukan tidak dirender); aksi \"Lihat No. Perjalanan\" diganti \"Lihat Nomor DO\" yang hanya muncul bila order memiliki Nomor DO. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-070); Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\".."
     },
     {
       "id": "OMS012-NEG-071",
@@ -11250,7 +11634,7 @@
     },
     {
       "id": "OMS012-NEG-076",
-      "title": "Menu aksi status draft tidak memuat Edit",
+      "title": "Menu aksi status draft memuat Lanjutkan Pengisian dan Edit aktif",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-069",
@@ -11266,23 +11650,28 @@
         },
         {
           "action": "expect",
-          "target": "action-edit",
-          "value": "not-exists"
-        },
-        {
-          "action": "expect",
-          "target": "action-lihat-no-perjalanan",
-          "value": "not-exists"
-        },
-        {
-          "action": "expect",
           "target": "action-lanjutkan-pengisian",
-          "value": "visible"
+          "value": "enabled"
+        },
+        {
+          "action": "expect",
+          "target": "action-edit",
+          "value": "enabled"
+        },
+        {
+          "action": "expect",
+          "target": "action-order-kembali",
+          "value": "disabled"
+        },
+        {
+          "action": "expect",
+          "target": "action-lihat-nomor-do",
+          "value": "not-exists"
         }
       ],
       "expected": [
-        "Opsi yang tidak berlaku tidak dirender (AC-069.2)",
-        "Pada status draft perubahan dilakukan via Lanjutkan Pengisian (ASM-025)"
+        "Draft: Lanjutkan Pengisian dan Edit aktif (Edit = Lanjutkan Pengisian), Order Kembali disabled (AC-069.2 diperbarui, ASM-025)",
+        "Aksi \"Lihat Nomor DO\" tidak dirender pada draft"
       ],
       "testData": {
         "status": "Isi Data Vendor"
@@ -11302,12 +11691,23 @@
           "role": "menuitem",
           "name": "Lihat No. Perjalanan",
           "testid": "action-lihat-no-perjalanan"
+        },
+        "action-order-kembali": {
+          "role": "menuitem",
+          "name": "Order Kembali",
+          "testid": "action-order-kembali"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Pada status draft menu Edit = jalur Lanjutkan Pengisian dan keduanya aktif; Order Kembali disabled; tanpa Lihat Nomor DO (MATRIKS PO 2026-11-26). Sumber: artifacts/edit-status-probe/mtx/MATRIKS.md (keputusan PO 2026-11-26, shared/decisions.md); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-076)."
     },
     {
       "id": "OMS012-NEG-077",
-      "title": "Menu aksi status Ditugaskan tidak memuat Edit",
+      "title": "Menu aksi status Ditugaskan memuat Edit aktif dan Lihat Nomor DO",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-070",
@@ -11324,16 +11724,21 @@
         {
           "action": "expect",
           "target": "action-edit",
-          "value": "not-exists"
+          "value": "enabled"
         },
         {
           "action": "expect",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": "visible"
+        },
+        {
+          "action": "expect",
+          "target": "action-lanjutkan-pengisian",
+          "value": "disabled"
         }
       ],
       "expected": [
-        "Status Ditugaskan: Edit TIDAK tersedia, Lihat No. Perjalanan tersedia (AC-070.1, AC-070.2)"
+        "Status Ditugaskan: Edit aktif, Lihat Nomor DO tersedia (AC-070.1/070.2 diperbarui); Lanjutkan Pengisian disabled"
       ],
       "testData": {
         "status": "Ditugaskan"
@@ -11348,8 +11753,14 @@
           "role": "menuitem",
           "name": "Lihat No. Perjalanan",
           "testid": "action-lihat-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Ditugaskan: Edit aktif (Jumlah Armada & Vendor terkunci) sesuai MATRIKS PO; \"Lihat No. Perjalanan\" diganti \"Lihat Nomor DO\". Sumber: artifacts/edit-status-probe/mtx/MATRIKS.md (keputusan PO 2026-11-26, shared/decisions.md); results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-077); Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\".."
     },
     {
       "id": "OMS012-NEG-078",
@@ -11405,7 +11816,7 @@
     },
     {
       "id": "OMS012-NEG-079",
-      "title": "Public tracking dengan nomor perjalanan tidak valid",
+      "title": "Public tracking dengan Nomor DO tidak valid",
       "category": "negative",
       "priority": "medium",
       "requirement": "REQ-072",
@@ -11415,8 +11826,13 @@
       ],
       "steps": [
         {
+          "action": "navigate",
+          "target": "/tracking",
+          "value": ""
+        },
+        {
           "action": "fill",
-          "target": "input-no-perjalanan",
+          "target": "input-nomor-do",
           "value": "TRC00000000"
         },
         {
@@ -11427,7 +11843,7 @@
         {
           "action": "expect",
           "target": "empty-state-tracking",
-          "value": "No. Perjalanan tidak ditemukan"
+          "value": "tidak ditemukan; Pastikan Nomor DO yang Anda masukkan sudah benar (matcher toleran)"
         },
         {
           "action": "expect",
@@ -11436,10 +11852,11 @@
         }
       ],
       "expected": [
-        "Nomor tidak valid menampilkan pesan tidak ditemukan, bukan data order lain"
+        "Nomor DO tidak valid menampilkan pesan \"... tidak ditemukan. Pastikan Nomor DO yang Anda masukkan sudah benar\", bukan data order lain"
       ],
       "testData": {
-        "noPerjalanan": "TRC00000000"
+        "noPerjalanan": "TRC00000000",
+        "nomorDo": "TRC00000000"
       },
       "selectorHints": {
         "input-no-perjalanan": {
@@ -11454,40 +11871,41 @@
         },
         "empty-state-tracking": {
           "role": "status",
-          "name": "No. Perjalanan tidak ditemukan",
+          "name": "tidak ditemukan",
           "testid": "empty-state-tracking"
+        },
+        "input-nomor-do": {
+          "role": "textbox",
+          "name": "Nomor DO",
+          "testid": "input-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Pesan tidak ditemukan live berisi \"Nomor DO\" (\"... tidak ditemukan. Pastikan Nomor DO yang Anda masukkan sudah benar\"); URL /tracking?do=<nilai>; kunci = Nomor DO. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-079); Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\".."
     },
     {
       "id": "OMS012-NEG-080",
-      "title": "No. Perjalanan tidak dapat diinput atau diedit manual",
+      "title": "Nomor DO pada pop up Data Nomor DO tidak dapat diinput atau diedit manual",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-073",
       "screen": "Pop up Data No. Perjalanan",
       "preconditions": [
-        "Pop up Data No. Perjalanan terbuka untuk order 2 armada"
+        "Pop up Data Nomor DO terbuka untuk order 2 armada"
       ],
       "steps": [
         {
-          "action": "fill",
-          "target": "row-no-perjalanan",
-          "value": "TRC-MANUAL-01"
+          "action": "expect",
+          "target": "row-nomor-do",
+          "value": "tidak ada field input/textarea untuk mengisi atau mengedit Nomor DO"
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "TRC79289802"
-        },
-        {
-          "action": "expect",
-          "target": "row-no-perjalanan",
-          "value": "not-contains:TRC-MANUAL-01"
+          "target": "row-nomor-do",
+          "value": "tetap menampilkan Nomor DO asli"
         }
       ],
       "expected": [
-        "User tidak dapat menginput/mengedit nomor perjalanan secara manual (AC-073.1)"
+        "User tidak dapat menginput/mengedit Nomor DO dari pop up; hanya baca dan tombol salin (AC-073.1)"
       ],
       "testData": {
         "percobaan": "TRC-MANUAL-01"
@@ -11498,11 +11916,12 @@
           "name": "No. Perjalanan",
           "testid": "row-no-perjalanan"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Nomor DO diisi user di wizard Step 2 (bukan di pop up) dan pop up bersifat read-only. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-080 passed dengan catatan)."
     },
     {
       "id": "OMS012-NEG-081",
-      "title": "Order jenis LTL tidak menampilkan aksi Lihat No. Perjalanan",
+      "title": "Aksi Lihat No. Perjalanan tidak ada pada order jenis apa pun; LTL Ditugaskan memakai Lihat Nomor DO",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-074",
@@ -11523,12 +11942,18 @@
         },
         {
           "action": "expect",
+          "target": "action-lihat-nomor-do",
+          "value": "visible (LTL Ditugaskan ber-Nomor DO)"
+        },
+        {
+          "action": "expect",
           "target": "action-detail",
           "value": "visible"
         }
       ],
       "expected": [
-        "Order jenis selain FTL/FCL tidak menampilkan aksi maupun informasi No. Perjalanan (AC-074.3)"
+        "Aksi \"Lihat No. Perjalanan\" tidak ada pada order jenis apa pun (AC-074.3 diperbarui)",
+        "Order LTL Ditugaskan yang memiliki Nomor DO menampilkan \"Lihat Nomor DO\""
       ],
       "testData": {
         "jenisOrder": "LTL",
@@ -11544,8 +11969,14 @@
           "role": "menuitem",
           "name": "Lihat No. Perjalanan",
           "testid": "action-lihat-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Aksi lama tidak ada di menu mana pun (lulus secara vakum); order LTL Ditugaskan yang memiliki Nomor DO menampilkan \"Lihat Nomor DO\". Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-081 passed dengan catatan, ORD6971585256)."
     },
     {
       "id": "OMS012-NEG-082",
@@ -11595,7 +12026,7 @@
     },
     {
       "id": "OMS012-NEG-083",
-      "title": "Jumlah baris pop up tidak boleh berbeda dari jumlah armada",
+      "title": "Jumlah baris pop up Data Nomor DO tidak boleh berbeda dari jumlah armada",
       "category": "negative",
       "priority": "high",
       "requirement": "REQ-076",
@@ -11611,17 +12042,17 @@
         },
         {
           "action": "click",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
+          "target": "row-nomor-do",
           "value": "rowCount=3"
         }
       ],
       "expected": [
-        "Jumlah baris sama dengan jumlah armada pada order (AC-076.4, AC-073.2)"
+        "Jumlah baris sama dengan jumlah armada pada order (AC-076.4, AC-073.2); tombol Salin tidak dihitung sebagai baris"
       ],
       "testData": {
         "jumlahArmada": 3
@@ -11636,8 +12067,14 @@
           "role": "listitem",
           "name": "No. Perjalanan",
           "testid": "row-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-083 passed: 3 armada = 3 baris DO)."
     },
     {
       "id": "OMS012-NEG-084",
@@ -11692,7 +12129,7 @@
     },
     {
       "id": "OMS012-NEG-085",
-      "title": "Detail Order yang belum ditugaskan tidak menampilkan No. Perjalanan",
+      "title": "Detail Order yang belum ditugaskan tidak menampilkan blok No. Perjalanan",
       "category": "negative",
       "priority": "medium",
       "requirement": "REQ-078",
@@ -11713,7 +12150,7 @@
         }
       ],
       "expected": [
-        "No. Perjalanan hanya ditampilkan untuk order yang sudah ditugaskan (AC-078.1)"
+        "Detail Order tidak memuat blok No. Perjalanan/TRC; aksi \"Lihat Nomor DO\" belum tersedia sebelum Ditugaskan (AC-078.1 diperbarui)"
       ],
       "testData": {
         "status": "Menunggu Penugasan"
@@ -11729,7 +12166,8 @@
           "name": "Menunggu Penugasan",
           "testid": "chip-status-order"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Blok No. Perjalanan tidak ada di Detail manapun; Nomor DO isian wizard tampil sebagai bagian Data Barang pada semua status. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (NEG-085 passed secara vakum)."
     },
     {
       "id": "OMS012-NEG-086",
@@ -12083,7 +12521,7 @@
     },
     {
       "id": "OMS012-EDG-005",
-      "title": "No. WhatsApp PIC sepanjang sembilan digit ditolak",
+      "title": "No. WhatsApp PIC sepanjang sembilan digit diterima (panjang tidak divalidasi)",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-009",
@@ -12105,16 +12543,17 @@
         {
           "action": "expect",
           "target": "error-wa-pengirim",
-          "value": "No. WhatsApp PIC tidak valid"
+          "value": "not-exists"
         },
         {
           "action": "expect",
-          "target": "step-1",
+          "target": "step-2",
           "value": "active"
         }
       ],
       "expected": [
-        "Di bawah batas bawah (10 digit) ditolak (ASM-005)"
+        "Panjang minimum No. WhatsApp PIC TIDAK divalidasi (keputusan PO 2026-12-14): 9 digit lolos ke Step 2 tanpa pesan error",
+        "Karakter non-digit dibuang dan input dipotong maksimal 15 digit (observasi live; ASM-005 batas bawah 10 digit tidak berlaku)"
       ],
       "testData": {
         "noWa": "081234567",
@@ -12131,7 +12570,8 @@
           "name": "No. WhatsApp PIC tidak valid",
           "testid": "error-wa-pengirim"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO final 2026-12-14: panjang No. WhatsApp PIC tidak divalidasi (dibiarkan). 9 digit tidak ditolak; huruf dibuang; dipotong 15 digit. Bukan bug, bukan tiket. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (EDG-005); shared/tickets/2026-12-14-regresi-kandidat-bug.md (\"Tidak dijadikan tiket\": panjang WA dibiarkan)."
     },
     {
       "id": "OMS012-EDG-006",
@@ -13692,7 +14132,8 @@
           "name": "Belum ada barang",
           "testid": "empty-state-barang-armada-2"
         }
-      }
+      },
+      "notes": "bug-candidate REG-06 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2. Ekspektasi spec dipertahankan (bukan spec-drift). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json; results/_verifikasi-ulang-form-order__20261214.md (butir 4)."
     },
     {
       "id": "OMS012-EDG-037",
@@ -13875,7 +14316,8 @@
           "name": "Drop Off 2",
           "testid": "table-barang-dropoff-2-armada-1"
         }
-      }
+      },
+      "notes": "bug-candidate REG-06 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2. Ekspektasi spec dipertahankan (bukan spec-drift). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json; results/_verifikasi-ulang-form-order__20261214.md (butir 4)."
     },
     {
       "id": "OMS012-EDG-040",
@@ -14287,7 +14729,7 @@
     },
     {
       "id": "OMS012-EDG-048",
-      "title": "Tanggal Permintaan Muat di masa lalu ditolak",
+      "title": "Tanggal Permintaan Muat di masa lalu diterima",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-048",
@@ -14299,7 +14741,7 @@
         {
           "action": "fill",
           "target": "input-tanggal-permintaan-muat",
-          "value": "01/01/2020 08:00"
+          "value": "tanggal lampau (picker, mis. 30/11/2026 08:00 pada run 13/12/2026)"
         },
         {
           "action": "click",
@@ -14309,19 +14751,19 @@
         {
           "action": "expect",
           "target": "error-tanggal-permintaan-muat",
-          "value": "Tanggal Permintaan Muat tidak boleh di masa lalu"
+          "value": "not-exists"
         },
         {
           "action": "expect",
-          "target": "step-3",
+          "target": "step-4",
           "value": "active"
         }
       ],
       "expected": [
-        "Tanggal di masa lalu ditolak (ASM-018 — asumsi, wajib konfirmasi)"
+        "Tanggal di masa lalu DITERIMA (keputusan PO 2026-12-14): tidak ada pesan error, wizard lanjut ke Step 4 (ASM-018 tidak berlaku)"
       ],
       "testData": {
-        "tanggal": "01/01/2020 08:00"
+        "tanggal": "tanggal lampau yang tersedia di picker"
       },
       "selectorHints": {
         "input-tanggal-permintaan-muat": {
@@ -14334,7 +14776,8 @@
           "name": "Tanggal Permintaan Muat tidak boleh di masa lalu",
           "testid": "error-tanggal-permintaan-muat"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO final 2026-12-14: tanggal muat masa lalu diperbolehkan; picker tidak menonaktifkan tanggal lampau. Bukan bug. Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (EDG-048); shared/tickets/2026-12-14-regresi-kandidat-bug.md (\"Tidak dijadikan tiket\")."
     },
     {
       "id": "OMS012-EDG-049",
@@ -14505,7 +14948,8 @@
           "name": "PPh maksimal 100",
           "testid": "error-pph"
         }
-      }
+      },
+      "notes": "bug-candidate REG-07 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): PPh 101% diterima UI (Total Rp 0); server menolak >100 (400, batas 0..100), UI tidak memvalidasi. Ekspektasi spec dipertahankan (bukan spec-drift). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (EDG-051); results/_verifikasi-ulang-form-order__20261214.md (butir 2)."
     },
     {
       "id": "OMS012-EDG-052",
@@ -14672,7 +15116,7 @@
     },
     {
       "id": "OMS012-EDG-055",
-      "title": "Order dengan satu armada menghasilkan satu baris No. Perjalanan",
+      "title": "Order dengan satu armada menghasilkan satu baris pada pop up Data Nomor DO",
       "category": "edge",
       "priority": "medium",
       "requirement": "REQ-076",
@@ -14688,22 +15132,22 @@
         },
         {
           "action": "click",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
+          "target": "row-nomor-do",
           "value": "rowCount=1"
         },
         {
           "action": "expect",
-          "target": "modal-no-perjalanan",
-          "value": "Data No. Perjalanan"
+          "target": "modal-nomor-do",
+          "value": "Data Nomor DO"
         }
       ],
       "expected": [
-        "Boundary minimum: 1 armada = 1 baris No. Perjalanan (AC-076.4)"
+        "Boundary minimum: 1 armada = 1 baris Nomor DO (AC-076.4)"
       ],
       "testData": {
         "jumlahArmada": 1
@@ -14718,12 +15162,23 @@
           "role": "listitem",
           "name": "No. Perjalanan",
           "testid": "row-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
+        },
+        "modal-nomor-do": {
+          "role": "dialog",
+          "name": "Data Nomor DO",
+          "testid": "modal-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (EDG-055 passed: 1 armada = 1 baris DO)."
     },
     {
       "id": "OMS012-EDG-056",
-      "title": "Mengubah Jumlah Armada sebelum penugasan menyesuaikan jumlah No. Perjalanan",
+      "title": "Mengubah Jumlah Armada sebelum penugasan menyesuaikan jumlah baris Nomor DO",
       "category": "edge",
       "priority": "high",
       "requirement": "REQ-073",
@@ -14749,22 +15204,22 @@
         },
         {
           "action": "navigate",
-          "target": "/order/daftar",
+          "target": "/order",
           "value": "setelah penugasan vendor"
         },
         {
           "action": "click",
-          "target": "action-lihat-no-perjalanan",
+          "target": "action-lihat-nomor-do",
           "value": ""
         },
         {
           "action": "expect",
-          "target": "row-no-perjalanan",
+          "target": "row-nomor-do",
           "value": "rowCount=4"
         }
       ],
       "expected": [
-        "Mengubah Jumlah Armada sebelum penugasan menyesuaikan jumlah nomor perjalanan (AC-073.4)"
+        "Mengubah Jumlah Armada sebelum penugasan menyesuaikan jumlah baris pada pop up \"Data Nomor DO\" (AC-073.4)"
       ],
       "testData": {
         "jumlahArmadaLama": 2,
@@ -14785,8 +15240,14 @@
           "role": "listitem",
           "name": "No. Perjalanan",
           "testid": "row-no-perjalanan"
+        },
+        "action-lihat-nomor-do": {
+          "role": "menuitem",
+          "name": "Lihat Nomor DO",
+          "testid": "action-lihat-nomor-do"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Keputusan PO: Nomor DO menjadi identitas order; aksi \"Lihat No. Perjalanan\"/nomor TRC sudah tidak ada, diganti aksi \"Lihat Nomor DO\" dan pop up \"Data Nomor DO\". Premis tetap (tersimpan: Jumlah Armada 3->4 = Detail 4); verifikasi baris pop up setelah penugasan tetap butuh Tambah Penugasan (oms017). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (EDG-056 blocked)."
     },
     {
       "id": "OMS012-EDG-057",
@@ -16268,7 +16729,7 @@
     },
     {
       "id": "OMS012-STR-025",
-      "title": "Order Tidak Aktif berisi lima ribu order",
+      "title": "Riwayat Pembatalan berisi lima ribu order",
       "category": "stress",
       "priority": "medium",
       "requirement": "REQ-071",
@@ -16285,7 +16746,7 @@
         {
           "action": "expect",
           "target": "page-title",
-          "value": "Order Tidak Aktif"
+          "value": "Riwayat Pembatalan Order"
         },
         {
           "action": "expect",
@@ -16315,7 +16776,8 @@
           "name": "Order Tidak Aktif",
           "testid": "table-riwayat-pembatalan"
         }
-      }
+      },
+      "notes": "Revisi 2026-12-14 (SPEC-DRIFT): Label \"Order Tidak Aktif\" -> \"Riwayat Pembatalan Order\" (keputusan PO final). Sumber: results/_triage__oms012-order-ftl-auto-stuffing__20261213-180125.md + results/oms012-order-ftl-auto-stuffing__20261213-180125.json (POS-093)."
     },
     {
       "id": "OMS012-STR-026",
@@ -18163,5 +18625,66 @@
       "ASM-023 — mekanisme Batch Order tidak dirinci spec; POS-005, NEG-003, STR-017 memakai selector tentatif.",
       "ASM-043 — layar tanpa desain (Order Tidak Aktif/Perubahan, Batch Order, modal Pilih Jenis Armada, loading & toast) memakai selector generik."
     ]
-  }
+  },
+  "revisionLog": [
+    {
+      "date": "2026-12-14",
+      "type": "spec-drift",
+      "scenariosRevised": [
+        "OMS012-POS-012",
+        "OMS012-POS-013",
+        "OMS012-POS-017",
+        "OMS012-POS-018",
+        "OMS012-POS-019",
+        "OMS012-POS-022",
+        "OMS012-POS-068",
+        "OMS012-POS-106",
+        "OMS012-POS-107",
+        "OMS012-NEG-011",
+        "OMS012-NEG-014",
+        "OMS012-NEG-015",
+        "OMS012-NEG-016",
+        "OMS012-EDG-005",
+        "OMS012-EDG-048",
+        "OMS012-POS-079",
+        "OMS012-NEG-063",
+        "OMS012-POS-093",
+        "OMS012-POS-087",
+        "OMS012-STR-025",
+        "OMS012-NEG-065",
+        "OMS012-NEG-066",
+        "OMS012-NEG-070",
+        "OMS012-NEG-076",
+        "OMS012-NEG-077",
+        "OMS012-POS-082",
+        "OMS012-POS-092",
+        "OMS012-POS-095",
+        "OMS012-POS-096",
+        "OMS012-POS-097",
+        "OMS012-POS-098",
+        "OMS012-POS-099",
+        "OMS012-POS-100",
+        "OMS012-POS-101",
+        "OMS012-NEG-079",
+        "OMS012-NEG-080",
+        "OMS012-NEG-081",
+        "OMS012-NEG-083",
+        "OMS012-NEG-085",
+        "OMS012-EDG-055",
+        "OMS012-EDG-056",
+        "OMS012-POS-109",
+        "OMS012-POS-108",
+        "OMS012-NEG-069"
+      ],
+      "bugCandidateTagged": [
+        "OMS012-EDG-036",
+        "OMS012-EDG-039",
+        "OMS012-NEG-047",
+        "OMS012-POS-050",
+        "OMS012-POS-062",
+        "OMS012-EDG-051"
+      ],
+      "detail": "results/_revisi-dok__oms012-013__20261214.md"
+    }
+  ]
 }

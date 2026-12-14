@@ -1504,7 +1504,7 @@
   },
   {
    "id": "OMS000-POS-018",
-   "title": "Form penugasan menyediakan opsi Sopir dan Pengurus pada seluruh state produk",
+   "title": "Form penugasan: Mode Penugasan (Sopir/Pengurus) tampil pada tenant dengan TMS; pada OMS-only disembunyikan dan penugasan otomatis ke Pengurus",
    "category": "positive",
    "priority": "high",
    "requirement": [
@@ -1521,7 +1521,7 @@
     "@OMS000-POS-018"
    ],
    "preconditions": [
-    "Opsi Sopir TIDAK boleh disabled pada OMS (REQ-024, AC-024.1)"
+    "Mode Penugasan tampil per card hanya bila tenant memiliki produk TMS; OMS-only menyembunyikan Mode Penugasan dan banner PIC dan payload otomatis usePengurus:true (REQ-094 modul oms017, revisi 2026-11-27) - MENUNGGU KONFIRMASI PO atas REQ-021/024 versi lama"
    ],
    "steps": [
     {
@@ -1547,17 +1547,17 @@
     {
      "action": "expect",
      "target": "assignment-assignee-type-sopir",
-     "value": "visible & enabled"
+     "value": "visible & enabled pada TMS-only dan gabungan; tidak ada pada OMS-only"
     },
     {
      "action": "expect",
      "target": "assignment-assignee-type-pengurus",
-     "value": "visible & enabled"
+     "value": "visible & enabled pada TMS-only dan gabungan; tidak ada pada OMS-only"
     }
    ],
    "expected": [
-    "Kedua opsi pelaksana tersedia pada TMS, OMS, gabungan",
-    "Opsi Sopir tidak disabled pada OMS"
+    "products [\"TMS\"] dan [\"TMS\",\"OMS\"]: opsi \"Tugaskan ke Sopir\" dan \"Tugaskan ke Pengurus\" tampil dan enabled (default Sopir)",
+    "products [\"OMS\"] (OMS-only): blok Mode Penugasan dan banner PIC TIDAK dirender; penugasan tersimpan otomatis modePenugasan=PENGURUS (usePengurus:true)"
    ],
    "examples": [
     {
@@ -1601,7 +1601,8 @@
      "name": "/^pengurus/i",
      "testid": "assignment-assignee-type-pengurus"
     }
-   }
+   },
+   "notes": "Revisi 2026-12-14 (MENUNGGU KONFIRMASI PO): ekspektasi lama = \"Kedua opsi pelaksana tersedia pada TMS, OMS, gabungan; opsi Sopir tidak disabled pada OMS\" (REQ-021/024 lama, dasar FND-05 critical 2026-09-07). Live 20261211/12 & verifikasi 2026-12-14: OMS-only tidak merender Mode Penugasan sama sekali; semua penugasan OMS-only bermode PENGURUS. FND-05 diusulkan ditutup sebagai \"diubah oleh REQ-094 (oms017)\"."
   },
   {
    "id": "OMS000-POS-019",
@@ -1931,7 +1932,7 @@
   },
   {
    "id": "OMS000-POS-022",
-   "title": "OMS — penugasan ke Sopir tetap dapat disimpan dan tidak diblokir",
+   "title": "OMS-only - Mode Penugasan tidak dirender dan penugasan tersimpan otomatis ke Pengurus (usePengurus:true), tidak masuk apps sopir",
    "category": "positive",
    "priority": "high",
    "requirement": [
@@ -1948,7 +1949,7 @@
     "@OMS000-POS-022"
    ],
    "preconditions": [
-    "Opsi Sopir wajib enabled pada OMS — bila disabled itu defect REQ-024"
+    "OMS-only: opsi \"Tugaskan ke Sopir\" tidak tersedia (REQ-094 modul oms017); MENUNGGU KONFIRMASI PO atas REQ-024 lama (\"OMS + Sopir tetap dapat disimpan\")"
    ],
    "steps": [
     {
@@ -1967,19 +1968,14 @@
      "value": ""
     },
     {
-     "action": "check",
-     "target": "assignment-assignee-type-sopir",
-     "value": "Sopir"
-    },
-    {
      "action": "select",
      "target": "assignment-order-select",
-     "value": "ORD769797FSH"
+     "value": "order AUTOTEST FTL Menunggu Penugasan"
     },
     {
-     "action": "select",
-     "target": "assignment-driver-select",
-     "value": "Sopir A"
+     "action": "expect",
+     "target": "assignment-assignee-type-sopir",
+     "value": "tidak ada (count=0)"
     },
     {
      "action": "click",
@@ -1993,17 +1989,12 @@
     },
     {
      "action": "expect",
-     "target": "assignment-row-ORD769797FSH",
-     "value": "visible"
-    },
-    {
-     "action": "expect",
-     "target": "assignment-form-error",
-     "value": "toHaveCount(0)"
+     "target": "API penugasan",
+     "value": "modePenugasan=PENGURUS, usePengurus=true"
     }
    ],
    "expected": [
-    "Penugasan ke sopir tersimpan pada OMS",
+    "Opsi Sopir tidak ada pada OMS-only; penugasan tersimpan otomatis modePenugasan=PENGURUS (usePengurus:true)",
     "Tidak ada pemblokiran/validasi error"
    ],
    "testData": {
@@ -2012,8 +2003,7 @@
     "products": [
      "OMS"
     ],
-    "orderId": "ORD769797FSH",
-    "driver": "Sopir A"
+    "orderId": "order AUTOTEST FTL Menunggu Penugasan"
    },
    "selectorHints": {
     "assignment-assignee-type-sopir": {
@@ -2041,7 +2031,8 @@
      "name": null,
      "testid": "assignment-form-error"
     }
-   }
+   },
+   "notes": "Revisi 2026-12-14 (MENUNGGU KONFIRMASI PO): ekspektasi lama = \"Penugasan ke sopir tersimpan pada OMS; tidak ada pemblokiran\" (REQ-024 lama, ALT-14). Live: opsi Sopir tidak dirender di OMS-only; penugasan OMS-only otomatis PENGURUS (POS-028/POS-023 contoh OMS). Belum diuji: apakah server menolak POST dengan usePengurus:false di OMS-only."
   },
   {
    "id": "OMS000-POS-023",
@@ -8918,7 +8909,8 @@
      "name": "log/mock push provider",
      "testid": "driver.pushEvent"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis)."
   },
   {
    "id": "OMS000-NEG-021",
@@ -9049,7 +9041,8 @@
      "name": "$.data.length",
      "testid": "driver.assignmentCount"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis)."
   },
   {
    "id": "OMS000-NEG-023",
@@ -9138,7 +9131,8 @@
      "name": null,
      "testid": "assignment-form-error"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis). Premis \"tanpa memilih tipe pelaksana\" tak tercapai: default Sopir pada TMS, tidak ada Mode di OMS-only."
   },
   {
    "id": "OMS000-NEG-024",
@@ -9432,7 +9426,8 @@
      "name": "/ORD111LAMA/i",
      "testid": "assignment-row-ORD111LAMA"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis)."
   },
   {
    "id": "OMS000-NEG-028",
@@ -9523,7 +9518,8 @@
      "name": "$.data.length",
      "testid": "driver.assignmentCount"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis)."
   },
   {
    "id": "OMS000-NEG-029",
@@ -10996,7 +10992,9 @@
     "@UF-4",
     "@screen-master-moda",
     "@screen-error",
-    "@OMS000-NEG-043"
+    "@OMS000-NEG-043",
+    "@bug-candidate",
+    "@REG-13"
    ],
    "preconditions": [
     "Assertion ketiadaan wajib dipasangkan dengan guard (aturan 5 UI Inventory)"
@@ -11083,7 +11081,8 @@
      "name": null,
      "testid": "error-403-page"
     }
-   }
+   },
+   "notes": "bug-candidate FND-07 / REG-13 (2026-12-14, severity turun dari Critical ke Low): GET /api/pelabuhans & /api/pelayarans = 200 untuk token Vendor/Admin; detail per id dan endpoint tulis tertolak; Vendor memang memerlukan list ini di Tambah Penugasan FCL (guard entitlement FCL/LCL yang dimaksud). Ekspektasi dipertahankan."
   },
   {
    "id": "OMS000-NEG-044",
@@ -12059,7 +12058,9 @@
     "@ALT-12",
     "@screen-sidebar-shipper",
     "@screen-error",
-    "@OMS000-NEG-053"
+    "@OMS000-NEG-053",
+    "@bug-candidate",
+    "@REG-13"
    ],
    "preconditions": [
     "ASM-37 — menu lama tetap tampil sebelum refresh BUKAN bug; yang wajib adalah guard server"
@@ -12135,7 +12136,8 @@
      "name": "/(muat ulang|refresh)/i",
      "testid": "session-expired-banner"
     }
-   }
+   },
+   "notes": "bug-candidate FND-07 / REG-13 (2026-12-14, severity turun dari Critical ke Low): GET /api/pelabuhans & /api/pelayarans = 200 untuk token Vendor/Admin; detail per id dan endpoint tulis tertolak; Vendor memang memerlukan list ini di Tambah Penugasan FCL (guard entitlement FCL/LCL yang dimaksud). Ekspektasi dipertahankan."
   },
   {
    "id": "OMS000-NEG-054",
@@ -12248,7 +12250,9 @@
     "@AC-097.2",
     "@screen-error",
     "@screen-api-entitlement",
-    "@OMS000-NEG-055"
+    "@OMS000-NEG-055",
+    "@bug-candidate",
+    "@REG-13"
    ],
    "preconditions": [
     "Token shipper dari sesi login"
@@ -12295,7 +12299,8 @@
      "name": "res.status()",
      "testid": "expect.statusForbidden"
     }
-   }
+   },
+   "notes": "bug-candidate FND-07 / REG-13 (2026-12-14, severity turun dari Critical ke Low): GET /api/pelabuhans & /api/pelayarans = 200 untuk token Vendor/Admin; detail per id dan endpoint tulis tertolak; Vendor memang memerlukan list ini di Tambah Penugasan FCL (guard entitlement FCL/LCL yang dimaksud). Ekspektasi dipertahankan."
   },
   {
    "id": "OMS000-NEG-056",
@@ -12646,7 +12651,9 @@
     "@screen-driver-app",
     "@screen-sidebar-vendor",
     "@screen-sidebar-shipper",
-    "@OMS000-NEG-060"
+    "@OMS000-NEG-060",
+    "@bug-candidate",
+    "@REG-13"
    ],
    "preconditions": [
     "Entitlement OMS-only dengan moda darat"
@@ -12714,7 +12721,8 @@
      "name": "$.data.length",
      "testid": "driver.assignmentCount"
     }
-   }
+   },
+   "notes": "bug-candidate FND-07 / REG-13 (2026-12-14, severity turun dari Critical ke Low): GET /api/pelabuhans & /api/pelayarans = 200 untuk token Vendor/Admin; detail per id dan endpoint tulis tertolak; Vendor memang memerlukan list ini di Tambah Penugasan FCL (guard entitlement FCL/LCL yang dimaksud). Ekspektasi dipertahankan."
   },
   {
    "id": "OMS000-EDG-001",
@@ -13989,7 +13997,9 @@
     "@screen-master-moda",
     "@screen-sidebar-shipper",
     "@screen-error",
-    "@OMS000-EDG-019"
+    "@OMS000-EDG-019",
+    "@bug-candidate",
+    "@REG-13"
    ],
    "preconditions": [
     "Halaman master pelabuhan sedang terbuka"
@@ -14060,7 +14070,8 @@
      "name": null,
      "testid": "error-403-page"
     }
-   }
+   },
+   "notes": "bug-candidate FND-07 / REG-13 (2026-12-14, severity turun dari Critical ke Low): GET /api/pelabuhans & /api/pelayarans = 200 untuk token Vendor/Admin; detail per id dan endpoint tulis tertolak; Vendor memang memerlukan list ini di Tambah Penugasan FCL (guard entitlement FCL/LCL yang dimaksud). Ekspektasi dipertahankan."
   },
   {
    "id": "OMS000-EDG-020",
@@ -15439,7 +15450,8 @@
      "name": "$.data[?(@.orderId=='<idOrder>')]",
      "testid": "driver.assignmentItem"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis)."
   },
   {
    "id": "OMS000-EDG-037",
@@ -15808,7 +15820,9 @@
     "@AC-097.1",
     "@screen-error",
     "@screen-sidebar-vendor",
-    "@OMS000-EDG-041"
+    "@OMS000-EDG-041",
+    "@bug-candidate",
+    "@REG-13"
    ],
    "preconditions": [
     "Token vendor dari sesi login vendor"
@@ -15849,7 +15863,8 @@
      "name": "res.status()",
      "testid": "expect.statusForbidden"
     }
-   }
+   },
+   "notes": "bug-candidate FND-07 / REG-13 (2026-12-14, severity turun dari Critical ke Low): GET /api/pelabuhans & /api/pelayarans = 200 untuk token Vendor/Admin; detail per id dan endpoint tulis tertolak; Vendor memang memerlukan list ini di Tambah Penugasan FCL (guard entitlement FCL/LCL yang dimaksud). Ekspektasi dipertahankan."
   },
   {
    "id": "OMS000-EDG-042",
@@ -16005,7 +16020,8 @@
      "name": "$.data[]",
      "testid": "driver.assignmentList"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis)."
   },
   {
    "id": "OMS000-EDG-044",
@@ -16256,7 +16272,8 @@
      "name": "atribut data-assignment-channel=\"driver-app|web\"",
      "testid": "assignment-row-channel"
     }
-   }
+   },
+   "notes": "catatan 2026-12-14: terkait REQ-021/024 lama (OMS+Sopir tetap bisa) yang diusulkan usang oleh REQ-094 oms017 - MENUNGGU KONFIRMASI PO; ekspektasi tidak diubah (blocked: apps sopir/Driver Hub/akun Staff atau premis)."
   },
   {
    "id": "OMS000-EDG-047",

@@ -168,13 +168,13 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan tombol "Sebelumnya"
     And sistem menampilkan tombol "Simpan ke Draf"
 
-  @positive @priority-medium @REQ-003 @UI-096 @screen-daftar-order
+  @positive @priority-medium @REQ-003 @UI-096 @screen-daftar-order @revisi-20261214
   Scenario: OMS015-POS-007 Toolbar Daftar Order menyediakan Buat Order dan Batch Order
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Daftar Order"
     Then sistem menampilkan tombol "Buat Order"
     And sistem menampilkan tombol "Batch Order"
-    And sistem menampilkan tombol "Order Tidak Aktif"
+    And sistem menampilkan tombol "Riwayat Pembatalan"
     And sistem menampilkan tombol "Filter"
 
   @positive @priority-medium @REQ-003 @UI-D08 @UI-103 @screen-batch-order
@@ -188,14 +188,15 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user diarahkan ke halaman "Daftar Order"
     And sistem menampilkan badge jenis order "LTL" pada 3 baris order hasil batch
 
-  @positive @priority-medium @REQ-003 @REQ-010 @REQ-024 @REQ-055 @UI-D08 @screen-batch-order
-  Scenario: OMS015-POS-009 Order hasil batch mengikuti rule 1 unit muatan, tipe Normal, dan No. Resi
+  @positive @priority-medium @REQ-003 @REQ-010 @REQ-024 @REQ-055 @UI-D08 @screen-batch-order @revisi-20261214
+  Scenario: OMS015-POS-009 Order hasil batch mengikuti rule 1 unit muatan, tipe Normal, dan Nomor DO
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL hasil Batch Order berstatus "Menunggu Penugasan"
     When user membuka halaman "Detail Order" untuk order tersebut
     Then sistem menampilkan "Tipe Pengiriman : Normal"
     And sistem tidak menampilkan field "Jumlah Armada" pada "Detail Order"
-    And sistem menampilkan section "No. Resi"
+    And sistem menampilkan "Nomor DO" pada section "Data Barang"
+    And sistem tidak menampilkan section "No. Resi"
     And sistem menampilkan tabel Data Barang dalam satu grup tunggal
 
   @positive @priority-high @REQ-004 @REQ-013 @UI-098 @UI-D01 @screen-buat-order-step2
@@ -1268,15 +1269,16 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then user diarahkan ke halaman "Buat Order — Step 3 Vendor dan Harga"
     And sistem menampilkan step "Vendor dan Harga" dalam state "active"
 
-  @positive @priority-medium @REQ-050 @UI-D05 @screen-riwayat-pembatalan
-  Scenario: OMS015-POS-105 Order Tidak Aktif menampilkan seluruh order yang pernah dibatalkan
+  @positive @priority-medium @REQ-050 @UI-D05 @screen-riwayat-pembatalan @revisi-20261214
+  Scenario: OMS015-POS-105 Riwayat Pembatalan menampilkan seluruh order yang pernah dibatalkan
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat 3 order berstatus "Dibatalkan"
     And user berada di halaman "Daftar Order"
-    When user mengklik tombol "Order Tidak Aktif"
-    Then sistem menampilkan "Order Tidak Aktif"
-    And sistem menampilkan 3 baris pada daftar "Order Tidak Aktif"
-    And sistem menampilkan kolom "Alasan Pembatalan"
+    When user mengklik tombol "Riwayat Pembatalan"
+    Then sistem menampilkan "Riwayat Pembatalan Order"
+    And sistem menampilkan ketiga order tersebut pada daftar
+    And sistem tidak menampilkan kolom "Alasan Pembatalan"
+    And alasan pembatalan tampil pada "Detail Order" masing-masing
 
   @positive @priority-medium @REQ-051 @UI-D06 @screen-riwayat-perubahan
   Scenario: OMS015-POS-106 Riwayat Perubahan menampilkan histori order yang dipilih saja
@@ -1371,17 +1373,17 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then isi clipboard sama dengan "LKL7920830903"
     And sistem menampilkan "Tersalin"
 
-  @positive @priority-medium @REQ-058 @UI-101 @screen-detail-order
-  Scenario: OMS015-POS-114 No. Resi tampil pada Detail Order LTL dan identik dengan pop up
+  @positive @priority-medium @REQ-058 @UI-101 @screen-detail-order @revisi-20261214
+  Scenario: OMS015-POS-114 Nomor DO tampil pada Detail Order LTL dan identik dengan pop up Data Nomor DO
     Given user login sebagai "Staff Operasional (Shipper)"
-    And terdapat order LTL berstatus "Menunggu Penugasan" dengan ID "ORD-LTL-0001"
+    And terdapat order LTL berstatus "Menunggu Penugasan" dengan ID "ORD-LTL-0001" dan Nomor DO terisi
     When user membuka halaman "Detail Order" untuk order "ORD-LTL-0001"
-    Then sistem menampilkan "No. Resi"
-    And sistem menampilkan daftar No. Resi untuk seluruh barang order
+    Then sistem menampilkan "Nomor DO" pada section "Data Barang"
+    And sistem tidak menampilkan "No. Resi"
     When user kembali ke halaman "Daftar Order"
     And user mengklik tombol "Aksi" pada baris "ORD-LTL-0001"
-    And user mengklik menu "Lihat No. Resi"
-    Then sistem menampilkan daftar No. Resi yang identik dengan halaman "Detail Order"
+    And user mengklik menu "Lihat Nomor DO"
+    Then sistem menampilkan daftar Nomor DO yang identik dengan halaman "Detail Order"
 
   # ==========================================================================
   # BAGIAN 2 — SKENARIO NEGATIF (NEG-001 .. NEG-090)
@@ -1530,14 +1532,15 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan "Drop Point Asal harus diisi"
     And sistem tidak menampilkan "PIC Pengirim harus diisi"
 
-  @negative @priority-medium @REQ-012 @UI-097 @screen-buat-order-step1-ltl
-  Scenario: OMS015-NEG-018 No. WhatsApp PIC berisi huruf ditolak
+  @negative @priority-medium @REQ-012 @UI-097 @screen-buat-order-step1-ltl @revisi-20261214
+  Scenario: OMS015-NEG-018 No. WhatsApp PIC berisi huruf dibuang otomatis (hanya digit)
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 1 Data Pengiriman (LTL)"
     When user mengisi field "No. WhatsApp PIC Pengirim" dengan "08ab12cd34"
-    And user mengklik tombol "Selanjutnya"
-    Then user tetap berada di halaman "Buat Order — Step 1 Data Pengiriman (LTL)"
-    And sistem menampilkan pesan validasi pada field "No. WhatsApp PIC Pengirim"
+    Then nilai field "No. WhatsApp PIC Pengirim" adalah "081234"
+    When user mengklik tombol "Selanjutnya"
+    Then user diarahkan ke halaman "Buat Order — Step 2 Data Barang"
+    And sistem tidak menampilkan pesan validasi pada field "No. WhatsApp PIC Pengirim"
 
   @negative @priority-high @REQ-012 @REQ-007 @UI-102 @screen-buat-order-step1-lcl
   Scenario: OMS015-NEG-019 Selanjutnya LCL tanpa Pelabuhan Asal ditahan
@@ -1808,7 +1811,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then user tetap berada di halaman "Buat Order — Step 3 Vendor dan Harga"
     And sistem menampilkan pesan validasi pada field "Harga"
 
-  @negative @priority-medium @REQ-029 @UI-099 @screen-buat-order-step3
+  @negative @priority-medium @REQ-029 @UI-099 @screen-buat-order-step3 @bug-candidate-REG-07
   Scenario: OMS015-NEG-046 PPN di luar range 0 sampai 100 ditolak
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 3 Vendor dan Harga" untuk order LTL
@@ -1819,16 +1822,15 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then user tetap berada di halaman "Buat Order — Step 3 Vendor dan Harga"
     And sistem menampilkan pesan validasi pada field "PPN"
 
-  @negative @priority-medium @REQ-029 @UI-099 @screen-buat-order-step3
-  Scenario: OMS015-NEG-047 Tanggal Permintaan Muat di masa lalu ditolak
+  @negative @priority-medium @REQ-029 @UI-099 @screen-buat-order-step3 @revisi-20261214
+  Scenario: OMS015-NEG-047 Tanggal Permintaan Muat di masa lalu diterima (tidak divalidasi)
     Given user login sebagai "Staff Operasional (Shipper)"
-    And tanggal sistem saat ini adalah "26/08/2026"
     And user berada di halaman "Buat Order — Step 3 Vendor dan Harga" untuk order LTL
     When user melengkapi seluruh field wajib Step 3
-    And user mengisi field "Tanggal Permintaan Muat" dengan "01/01/2026 08:00"
+    And user memilih tanggal lampau pada picker "Tanggal Permintaan Muat"
     And user mengklik tombol "Selanjutnya"
-    Then user tetap berada di halaman "Buat Order — Step 3 Vendor dan Harga"
-    And sistem menampilkan pesan validasi pada field "Tanggal Permintaan Muat"
+    Then user diarahkan ke halaman "Buat Order — Step 4 Review"
+    And sistem tidak menampilkan pesan validasi pada field "Tanggal Permintaan Muat"
 
   @negative @priority-high @REQ-030 @REQ-033 @UI-099 @screen-buat-order-step3
   Scenario: OMS015-NEG-048 Waktu Perjalanan LTL kosong menahan navigasi
@@ -1916,26 +1918,25 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then user diarahkan ke halaman "Daftar Order"
     And sistem tidak menampilkan order baru pada "Daftar Order"
 
-  @negative @priority-high @REQ-037 @UI-D03 @screen-pop-up-konfirmasi
-  Scenario: OMS015-NEG-057 Menolak konfirmasi Simpan menahan order di Step 4
+  @negative @priority-high @REQ-037 @UI-D03 @screen-pop-up-konfirmasi @revisi-20261214
+  Scenario: OMS015-NEG-057 Simpan final di Step 4 langsung membuat order tanpa pop up konfirmasi (modal "Lanjut ke mana?")
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 4 Review" dengan seluruh step terisi
     When user mengklik tombol "Simpan"
-    And user mengklik tombol "Batal" pada pop up konfirmasi
-    Then user tetap berada di halaman "Buat Order — Step 4 Review"
-    And sistem tidak menampilkan "Order berhasil disimpan"
-    And sistem tidak membuat order baru
+    Then sistem tidak menampilkan pop up konfirmasi Simpan
+    And sistem menampilkan modal "Order Berhasil Dibuat" dengan teks "Lanjut ke mana?"
+    And sistem menampilkan pilihan "Daftar Order" dan "Penugasan"
 
   # -------- R6. Status Order --------
 
-  @negative @priority-medium @REQ-038 @UI-103 @screen-daftar-order-filter
-  Scenario: OMS015-NEG-058 Filter Status tidak memuat status di luar sembilan status
+  @negative @priority-medium @REQ-038 @UI-103 @screen-daftar-order-filter @revisi-20261214
+  Scenario: OMS015-NEG-058 Filter Status memuat 9 status siklus ditambah 4 status alur lelang
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Filter"
     And user mengklik dropdown "Status"
-    Then sistem menampilkan tepat 9 opsi pada dropdown "Status"
-    And sistem tidak menampilkan opsi "Menunggu Konfirmasi"
+    Then sistem menampilkan tepat 13 opsi pada dropdown "Status"
+    And sistem menampilkan 9 status siklus order beserta opsi "Menunggu Konfirmasi", "Ditolak", "Konfirmasi Jadwal", dan "Menunggu Jadwal"
     And sistem tidak menampilkan opsi "Draft"
 
   @negative @priority-medium @REQ-039 @UI-103 @screen-daftar-order
@@ -1957,36 +1958,37 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
 
   # -------- R7. Hak Edit Order --------
 
-  @negative @priority-high @REQ-041 @REQ-049 @UI-103 @screen-daftar-order
-  Scenario: OMS015-NEG-061 Aksi Edit tidak tersedia pada order Ditugaskan
+  @negative @priority-high @REQ-041 @REQ-049 @UI-103 @screen-daftar-order @revisi-20261214
+  Scenario: OMS015-NEG-061 Aksi Edit aktif pada order Ditugaskan (matriks Edit PO)
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL berstatus "Ditugaskan" dengan ID "ORD-LTL-0005"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris "ORD-LTL-0005"
-    Then sistem tidak menampilkan menu "Edit"
+    Then item menu "Edit" tampil dan aktif
 
-  @negative @priority-high @REQ-041 @UI-103 @screen-daftar-order
-  Scenario: OMS015-NEG-062 Aksi Edit tidak tersedia pada Proses Pengiriman Selesai dan Dibatalkan
+  @negative @priority-high @REQ-041 @UI-103 @screen-daftar-order @revisi-20261214
+  Scenario: OMS015-NEG-062 Aksi Edit aktif pada Proses Pengiriman dan Terkirim, nonaktif pada Dibatalkan (matriks Edit PO)
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL berstatus "Proses Pengiriman" dengan ID "ORD-LTL-0006"
     And terdapat order LTL berstatus "Selesai" dengan ID "ORD-LTL-0007"
     And terdapat order LTL berstatus "Dibatalkan" dengan ID "ORD-LTL-0008"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris "ORD-LTL-0006"
-    Then sistem tidak menampilkan menu "Edit"
+    Then item menu "Edit" tampil dan aktif
     When user mengklik tombol "Aksi" pada baris "ORD-LTL-0007"
-    Then sistem tidak menampilkan menu "Edit"
+    Then item menu "Edit" tampil dan aktif
     When user mengklik tombol "Aksi" pada baris "ORD-LTL-0008"
-    Then sistem tidak menampilkan menu "Edit"
+    Then item menu "Edit" tampil dalam keadaan disabled
 
-  @negative @priority-high @REQ-041 @UI-D07 @screen-edit-order
-  Scenario: OMS015-NEG-063 Akses URL Edit Order langsung pada order Ditugaskan ditolak
+  @negative @priority-high @REQ-041 @UI-D07 @screen-edit-order @revisi-20261214
+  Scenario: OMS015-NEG-063 Akses URL Edit Order langsung: Ditugaskan membuka Edit (field terkunci), Dibatalkan dialihkan ke Detail
     Given user login sebagai "Staff Operasional (Shipper)"
-    And terdapat order LTL berstatus "Ditugaskan" dengan ID "ORD-LTL-0005"
-    When user membuka URL "/order/ORD-LTL-0005/edit"
-    Then sistem menampilkan "Order tidak dapat diubah"
-    And user diarahkan ke halaman "Detail Order"
-    And sistem tidak menampilkan tombol "Simpan" pada halaman "Edit Order"
+    And terdapat order LTL berstatus "Ditugaskan" dan order LTL berstatus "Dibatalkan"
+    When user membuka URL Edit order "Ditugaskan" (tanpa menyimpan)
+    Then sistem menampilkan "Edit Order" dengan field Vendor dan Jumlah terkunci
+    When user membuka URL Edit order "Dibatalkan"
+    Then user diarahkan ke halaman "Detail Order"
+    And sistem tidak menampilkan "Edit Order"
 
   @negative @priority-high @REQ-041 @UI-D07 @screen-edit-order
   Scenario: OMS015-NEG-064 Submit perubahan via API pada order Ditugaskan ditolak
@@ -2104,36 +2106,33 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
 
   # -------- R9. Aksi pada Daftar Order --------
 
-  @negative @priority-high @REQ-049 @UI-103 @screen-daftar-order
-  Scenario: OMS015-NEG-076 Menu aksi baris Ditugaskan tidak memuat item Edit namun tetap memuat aksi lain
+  @negative @priority-high @REQ-049 @UI-103 @screen-daftar-order @revisi-20261214
+  Scenario: OMS015-NEG-076 Menu aksi baris Ditugaskan memuat Edit (aktif) beserta aksi lain
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL berstatus "Ditugaskan" dengan ID "ORD-LTL-0005"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris "ORD-LTL-0005"
-    Then sistem tidak menampilkan menu "Edit"
-    And sistem menampilkan menu "Detail"
-    And sistem menampilkan menu "Batalkan Order"
-    And sistem menampilkan menu "Riwayat Perubahan"
+    Then item menu "Edit" tampil dan aktif
+    And item menu "Detail", "Lihat Nomor DO", "Batalkan Order", "Order Kembali", dan "Riwayat Perubahan" tampil dan aktif
+    And item menu "Lanjutkan Pengisian" tampil dalam keadaan disabled
 
-  @negative @priority-high @REQ-049 @UI-101 @screen-detail-order
-  Scenario: OMS015-NEG-077 Detail Order Ditugaskan tidak menampilkan tombol Edit Order
+  @negative @priority-high @REQ-049 @UI-101 @screen-detail-order @revisi-20261214
+  Scenario: OMS015-NEG-077 Detail Order Ditugaskan menampilkan tombol Edit Order (aktif)
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL berstatus "Ditugaskan" dengan ID "ORD-LTL-0005"
     When user membuka halaman "Detail Order" untuk order "ORD-LTL-0005"
-    Then sistem tidak menampilkan tombol "Edit Order"
+    Then sistem menampilkan tombol "Edit Order" dalam keadaan aktif
     And sistem menampilkan tombol "Batalkan Order"
 
-  @negative @priority-medium @REQ-048 @UI-103 @screen-daftar-order
-  Scenario: OMS015-NEG-078 Menu aksi Proses Pengiriman tanpa Edit dan Batalkan Order
+  @negative @priority-medium @REQ-048 @UI-103 @screen-daftar-order @revisi-20261214
+  Scenario: OMS015-NEG-078 Menu aksi Proses Pengiriman: Edit aktif, Batalkan Order nonaktif
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL berstatus "Proses Pengiriman" dengan ID "ORD-LTL-0006"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris "ORD-LTL-0006"
-    Then sistem tidak menampilkan menu "Edit"
-    And sistem tidak menampilkan menu "Batalkan Order"
-    And sistem menampilkan menu "Detail"
-    And sistem menampilkan menu "Riwayat Perubahan"
-    And sistem menampilkan menu "Lihat No. Resi"
+    Then item menu "Edit" tampil dan aktif
+    And item menu "Batalkan Order" tampil dalam keadaan disabled
+    And item menu "Detail", "Riwayat Perubahan", "Lihat Nomor DO", dan "Order Kembali" tampil dan aktif
 
   @negative @priority-medium @REQ-048 @UI-103 @screen-daftar-order
   Scenario: OMS015-NEG-079 Menu aksi Dibatalkan hanya memuat Detail dan Riwayat Perubahan
@@ -2308,15 +2307,17 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user mengklik tombol "Selanjutnya"
     Then user diarahkan ke halaman "Buat Order — Step 2 Data Barang"
 
-  @edge @priority-medium @REQ-007 @UI-102 @screen-buat-order-step1-lcl
-  Scenario: OMS015-EDG-006 Pelabuhan Asal sama dengan Pelabuhan Tujuan
+  @edge @priority-medium @REQ-007 @UI-102 @screen-buat-order-step1-lcl @revisi-20261214
+  Scenario: OMS015-EDG-006 Pelabuhan Asal sama dengan Pelabuhan Tujuan diblok saat klik Selanjutnya
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 1 Data Pengiriman (LCL)"
     When user memilih dropdown "Pelabuhan Asal" dengan "Tanjung Perak (SUB)"
     And user memilih dropdown "Pelabuhan Tujuan" dengan "Tanjung Perak (SUB)"
     And user melengkapi seluruh field wajib Step 1 lainnya
     And user mengklik tombol "Selanjutnya"
-    Then user diarahkan ke halaman "Buat Order — Step 2 Data Barang"
+    Then user tetap berada di halaman "Buat Order — Step 1 Data Pengiriman (LCL)"
+    And sistem menampilkan pesan "Pelabuhan Tujuan tidak boleh sama dengan Pelabuhan Asal"
+    And sistem menampilkan toast "Lengkapi field harus berikut"
 
   @edge @priority-medium @REQ-012 @UI-097 @screen-buat-order-step1-ltl
   Scenario: OMS015-EDG-007 No. WhatsApp PIC 10 digit sebagai batas bawah diterima
@@ -2336,25 +2337,26 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And user mengklik tombol "Selanjutnya"
     Then user diarahkan ke halaman "Buat Order — Step 2 Data Barang"
 
-  @edge @priority-medium @REQ-012 @UI-097 @screen-buat-order-step1-ltl
-  Scenario: OMS015-EDG-009 No. WhatsApp PIC 9 digit ditolak
+  @edge @priority-medium @REQ-012 @UI-097 @screen-buat-order-step1-ltl @revisi-20261214
+  Scenario: OMS015-EDG-009 No. WhatsApp PIC 9 digit diterima (panjang tidak divalidasi)
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 1 Data Pengiriman (LTL)"
     When user melengkapi seluruh field wajib Step 1
     And user mengisi field "No. WhatsApp PIC Pengirim" dengan "081234567"
     And user mengklik tombol "Selanjutnya"
-    Then user tetap berada di halaman "Buat Order — Step 1 Data Pengiriman (LTL)"
-    And sistem menampilkan pesan validasi pada field "No. WhatsApp PIC Pengirim"
+    Then user diarahkan ke halaman "Buat Order — Step 2 Data Barang"
+    And sistem tidak menampilkan pesan validasi pada field "No. WhatsApp PIC Pengirim"
 
-  @edge @priority-medium @REQ-012 @UI-097 @screen-buat-order-step1-ltl
-  Scenario: OMS015-EDG-010 No. WhatsApp PIC 16 digit ditolak
+  @edge @priority-medium @REQ-012 @UI-097 @screen-buat-order-step1-ltl @revisi-20261214
+  Scenario: OMS015-EDG-010 No. WhatsApp PIC 16 digit dipotong menjadi 15 digit dan diterima
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 1 Data Pengiriman (LTL)"
     When user melengkapi seluruh field wajib Step 1
     And user mengisi field "No. WhatsApp PIC Pengirim" dengan "0812345678901234"
-    And user mengklik tombol "Selanjutnya"
-    Then user tetap berada di halaman "Buat Order — Step 1 Data Pengiriman (LTL)"
-    And sistem menampilkan pesan validasi pada field "No. WhatsApp PIC Pengirim"
+    Then nilai field "No. WhatsApp PIC Pengirim" adalah "081234567890123"
+    When user mengklik tombol "Selanjutnya"
+    Then user diarahkan ke halaman "Buat Order — Step 2 Data Barang"
+    And sistem tidak menampilkan pesan validasi pada field "No. WhatsApp PIC Pengirim"
 
   @edge @priority-low @REQ-012 @UI-097 @screen-buat-order-step1-ltl
   Scenario: OMS015-EDG-011 PIC Pengirim berisi karakter spesial dan tanda kutip
@@ -2516,7 +2518,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan chip "DO-002"
     And sistem tidak menampilkan chip kosong
 
-  @edge @priority-medium @REQ-023 @UI-098 @screen-buat-order-step2
+  @edge @priority-medium @REQ-023 @UI-098 @screen-buat-order-step2 @bug-candidate-REG-11
   Scenario: OMS015-EDG-027 Nomor DO duplikat tidak digandakan
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 2 Data Barang"
@@ -2725,7 +2727,7 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     And sistem menampilkan nominal pada kolom "Nilai Barang" untuk seluruh baris
     And sistem tidak menampilkan baris komponen "Asuransi ("
 
-  @edge @priority-high @REQ-037 @UI-100 @screen-buat-order-step4
+  @edge @priority-high @REQ-037 @UI-100 @screen-buat-order-step4 @bug-candidate-REG-01
   Scenario: OMS015-EDG-047 Klik Simpan dua kali secara cepat hanya membentuk satu order
     Given user login sebagai "Staff Operasional (Shipper)"
     And user berada di halaman "Buat Order — Step 4 Review" dengan seluruh step terisi
@@ -2806,14 +2808,14 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan "ID Order" dalam kondisi tidak dapat diubah bernilai "ORD-LTL-0001"
     And sistem menampilkan "Tanggal Dibuat" dalam kondisi tidak dapat diubah
 
-  @edge @priority-medium @REQ-040 @UI-103 @screen-daftar-order
-  Scenario: OMS015-EDG-055 Order draft menampilkan Lanjutkan Pengisian bukan Edit
+  @edge @priority-medium @REQ-040 @UI-103 @screen-daftar-order @revisi-20261214
+  Scenario: OMS015-EDG-055 Order draf menampilkan Lanjutkan Pengisian dan Edit (keduanya aktif; Edit = Lanjutkan Pengisian)
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL berstatus "Review Order" dengan ID "ORD-LTL-DRAFT4"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris "ORD-LTL-DRAFT4"
-    Then sistem menampilkan menu "Lanjutkan Pengisian"
-    And sistem tidak menampilkan menu "Edit"
+    Then item menu "Lanjutkan Pengisian" tampil dan aktif
+    And item menu "Edit" tampil dan aktif
 
   @edge @priority-medium @REQ-043 @REQ-024 @UI-D07 @screen-edit-order
   Scenario: OMS015-EDG-056 Jumlah Armada tidak ada pada Edit Order LTL; Jumlah Kontainer tetap 1 pada Edit Order LCL
@@ -2871,8 +2873,8 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan "ORD-LTL-0009" pada baris teratas daftar "Order Tidak Aktif"
     And sistem menampilkan "Perubahan rencana distribusi"
 
-  @edge @priority-medium @REQ-051 @UI-D06 @screen-riwayat-perubahan
-  Scenario: OMS015-EDG-062 Isi Riwayat Perubahan berbeda dengan isi Order Tidak Aktif
+  @edge @priority-medium @REQ-051 @UI-D06 @screen-riwayat-perubahan @revisi-20261214
+  Scenario: OMS015-EDG-062 Isi Riwayat Perubahan berbeda dengan isi Riwayat Pembatalan
     Given user login sebagai "Staff Operasional (Shipper)"
     And terdapat order LTL "ORD-LTL-0001" yang pernah diedit dan order LTL "ORD-LTL-0008" yang pernah dibatalkan
     And user berada di halaman "Daftar Order"
@@ -2881,8 +2883,8 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem menampilkan kolom histori perubahan field
     And sistem tidak menampilkan kolom "Alasan Pembatalan"
     When user menutup panel "Riwayat Perubahan"
-    And user mengklik tombol "Order Tidak Aktif"
-    Then sistem menampilkan kolom "Alasan Pembatalan"
+    And user mengklik tombol "Riwayat Pembatalan"
+    Then sistem tidak menampilkan kolom "Alasan Pembatalan"
     And sistem tidak menampilkan "ORD-LTL-0001"
 
   @edge @priority-medium @REQ-048 @REQ-001 @UI-103 @screen-daftar-order-filter
@@ -2909,58 +2911,57 @@ Feature: OMS-015 Order LTL & LCL — pembuatan, pengeditan, dan pembatalan order
     Then sistem mengosongkan seluruh field filter
     And sistem menampilkan daftar order tanpa filter aktif
 
-  @edge @priority-high @REQ-053 @UI-104 @screen-pop-up-data-no-resi
-  Scenario: OMS015-EDG-065 Menambah barang melalui Edit Order menambah entri No. Resi baru
+  @edge @priority-high @REQ-053 @UI-104 @screen-pop-up-data-no-resi @revisi-20261214
+  Scenario: OMS015-EDG-065 Menambah barang dan Nomor DO melalui Edit Order memperbarui pop up Data Nomor DO
     Given user login sebagai "Staff Operasional (Shipper)"
-    And terdapat order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan" dengan 3 barang
+    And terdapat order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan" dengan 3 barang dan Nomor DO terisi
     And user berada di halaman "Edit Order" untuk order "ORD-LTL-0001"
     When user mengklik tombol "Pilih Barang"
     And user mencentang checkbox "SKU-ATK-001"
     And user mengklik tombol "Simpan" pada modal "Pilih Barang"
     And user mengisi field "Jumlah" baris "SKU-ATK-001" dengan "10"
+    And user menambahkan satu Nomor DO baru
     And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya, Simpan" pada pop up konfirmasi
-    And user membuka dialog "Data No. Resi" untuk order LTL "ORD-LTL-0001"
-    Then sistem menampilkan 4 baris pada tabel "Data No. Resi"
-    And sistem menampilkan "SKU-ATK-001" dengan No. Resi terisi
+    And user mengklik tombol "Simpan" pada pop up konfirmasi
+    And user membuka dialog "Data Nomor DO" untuk order LTL "ORD-LTL-0001"
+    Then sistem menampilkan nama barang baru dan Nomor DO baru pada dialog
+    And Nomor DO lama tetap tampil
 
-  @edge @priority-high @REQ-053 @UI-104 @screen-pop-up-data-no-resi
-  Scenario: OMS015-EDG-066 Menghapus barang melalui Edit Order menghapus entri No. Resi terkait
+  @edge @priority-high @REQ-053 @UI-104 @screen-pop-up-data-no-resi @revisi-20261214
+  Scenario: OMS015-EDG-066 Menghapus barang melalui Edit Order menghapus nama barang dari pop up Data Nomor DO tanpa mengubah Nomor DO order
     Given user login sebagai "Staff Operasional (Shipper)"
-    And terdapat order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan" dengan 3 barang
+    And terdapat order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan" dengan 3 barang dan Nomor DO terisi
     And user berada di halaman "Edit Order" untuk order "ORD-LTL-0001"
     When user mengklik tombol "Hapus" baris "SKU-PPR-002"
     And user mengklik tombol "Simpan"
-    And user mengklik tombol "Ya, Simpan" pada pop up konfirmasi
-    And user membuka dialog "Data No. Resi" untuk order LTL "ORD-LTL-0001"
-    Then sistem menampilkan 2 baris pada tabel "Data No. Resi"
-    And sistem tidak menampilkan "SKU-PPR-002"
+    And user mengklik tombol "Simpan" pada pop up konfirmasi
+    And user membuka dialog "Data Nomor DO" untuk order LTL "ORD-LTL-0001"
+    Then sistem tidak menampilkan nama barang "SKU-PPR-002" pada dialog
+    And daftar Nomor DO order tidak berubah
 
-  @edge @priority-high @REQ-053 @UI-104 @screen-pop-up-data-no-resi
-  Scenario: OMS015-EDG-067 No. Resi barang yang tetap ada tidak berubah setelah Edit Order
+  @edge @priority-high @REQ-053 @UI-104 @screen-pop-up-data-no-resi @revisi-20261214
+  Scenario: OMS015-EDG-067 Nomor DO lama tidak berubah setelah Edit Order
     Given user login sebagai "Staff Operasional (Shipper)"
-    And terdapat order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan" dengan 3 barang
-    And user mencatat No. Resi untuk barang "SKU-PPR-001"
+    And terdapat order LTL "ORD-LTL-0001" berstatus "Menunggu Penugasan" dengan 3 barang dan Nomor DO terisi
+    And user mencatat daftar Nomor DO order tersebut
     When user menambahkan barang "SKU-ATK-001" melalui halaman "Edit Order" dan menyimpannya
-    And user membuka dialog "Data No. Resi" untuk order LTL "ORD-LTL-0001"
-    Then sistem menampilkan No. Resi untuk "SKU-PPR-001" yang sama dengan yang dicatat sebelumnya
+    And user membuka dialog "Data Nomor DO" untuk order LTL "ORD-LTL-0001"
+    Then sistem menampilkan Nomor DO lama yang sama dengan yang dicatat sebelumnya
 
-  @edge @priority-medium @REQ-056 @UI-104 @screen-pop-up-data-no-resi
-  Scenario: OMS015-EDG-068 Order dengan satu barang menampilkan satu baris resi
+  @edge @priority-medium @REQ-056 @UI-104 @screen-pop-up-data-no-resi @revisi-20261214
+  Scenario: OMS015-EDG-068 Order dengan satu barang dan satu Nomor DO menampilkan satu nama barang dan satu baris Nomor DO
     Given user login sebagai "Staff Operasional (Shipper)"
-    And terdapat order LTL berstatus "Menunggu Penugasan" dengan tepat 1 barang
-    When user membuka dialog "Data No. Resi" untuk order tersebut
-    Then sistem menampilkan 1 baris pada tabel "Data No. Resi"
-    And sistem menampilkan kolom "No. Resi"
+    And terdapat order LTL berstatus "Menunggu Penugasan" dengan tepat 1 barang dan 1 Nomor DO
+    When user membuka dialog "Data Nomor DO" untuk order tersebut
+    Then sistem menampilkan 1 nama barang dan 1 baris Nomor DO dengan tombol salin
+    And sistem tidak menampilkan kolom "No. Resi"
 
-  @edge @priority-low @REQ-056 @UI-104 @screen-pop-up-data-no-resi
-  Scenario: OMS015-EDG-069 Kolom Kode SKU dan Nama Barang pada dialog resi dapat di-sort
+  @edge @priority-low @REQ-056 @UI-104 @screen-pop-up-data-no-resi @revisi-20261214
+  Scenario: OMS015-EDG-069 Pop up Data Nomor DO memuat daftar nama barang dan Nomor DO tanpa tabel yang dapat di-sort
     Given user login sebagai "Staff Operasional (Shipper)"
-    And user membuka dialog "Data No. Resi" untuk order LTL dengan 7 barang
-    When user mengklik header kolom "Kode SKU"
-    Then sistem menampilkan baris terurut naik berdasarkan "Kode SKU"
-    When user mengklik header kolom "Nama Barang"
-    Then sistem menampilkan baris terurut naik berdasarkan "Nama Barang"
+    And user membuka dialog "Data Nomor DO" untuk order LTL dengan beberapa barang
+    Then sistem menampilkan daftar nama barang dan daftar Nomor DO
+    And sistem tidak menampilkan header kolom yang dapat di-sort
 
   @edge @priority-medium @REQ-057 @UI-104 @screen-pop-up-data-no-resi
   Scenario: OMS015-EDG-070 Menyalin baris ketiga tidak mempengaruhi baris lain

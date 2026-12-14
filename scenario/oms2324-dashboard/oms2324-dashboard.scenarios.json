@@ -226,7 +226,8 @@
           "name": "Daftar Armada Berjalan",
           "testid": "card-armada"
         }
-      }
+      },
+      "notes": "bug-candidate FND-OMS2324-02 (2026-12-14): 92 dari 415 armada = penugasan tanpa kendaraan/sopir dan 336 baris Belum Berangkat dihitung; ekspektasi dipertahankan, menunggu keputusan PO."
     },
     {
       "id": "OMS2324-DASHBOARD-POS-003",
@@ -319,7 +320,8 @@
           "name": "Belum Ada Pencatatan",
           "testid": "filter-belum-ada-pencatatan"
         }
-      }
+      },
+      "notes": "bug-candidate FND-OMS2324-03 (2026-12-14): chip Belum Ada Pencatatan murni berbasis status tracking (336 baris, 78 bertanggal muat > H-1); ekspektasi spec REQ-003 (H-1) dipertahankan; menunggu konfirmasi PO apakah H-1 masih berlaku."
     },
     {
       "id": "OMS2324-DASHBOARD-POS-004",
@@ -370,7 +372,8 @@
           "name": "Cari",
           "testid": "button-search-armada"
         }
-      }
+      },
+      "notes": "catatan 2026-12-14: testData fiktif (L 8888 RO) diganti data live L 6001 BB pada run 20261213-221500; FND-OMS2324-01 (search nopol berspasi) fixed."
     },
     {
       "id": "OMS2324-DASHBOARD-NEG-004",
@@ -514,7 +517,8 @@
           "name": "Anda tidak memiliki akses",
           "testid": "alert-unauthorized"
         }
-      }
+      },
+      "notes": "catatan 2026-12-14: blocked (data akun). Vendor #2 diarahkan ke /vendor-portal/order dan membuka Detail Penugasan vendor lain -> \"Data tidak ditemukan\" + toast \"Gagal memuat detail penugasan\" (tanpa kebocoran). Perlu keputusan: jalur skenario vendor atau akun Admin tanpa izin detail."
     },
     {
       "id": "OMS2324-DASHBOARD-POS-006",
@@ -2033,7 +2037,7 @@
         }
       },
       "selectorHints": {},
-      "notes": "Bug-candidate DASH-PER-01: tooltip menampilkan pekan penuh (\"Minggu 1 (31 Agu-06 Sep)\", \"Minggu 1 (26 Okt-01 Nov)\") padahal nilainya hanya bagian di dalam rentang."
+      "notes": "Bug-candidate DASH-PER-01: tooltip menampilkan pekan penuh (\"Minggu 1 (31 Agu-06 Sep)\", \"Minggu 1 (26 Okt-01 Nov)\") padahal nilainya hanya bagian di dalam rentang. | bug-candidate DASH-PER-01 (2026-12-14): nilai pekan batas benar, tetapi hint/tooltip memakai pekan penuh (\"Minggu 1 (31 Agu-06 Sep)\"); ekspektasi dipertahankan."
     },
     {
       "id": "OMS2324-DASHBOARD-EDG-008",

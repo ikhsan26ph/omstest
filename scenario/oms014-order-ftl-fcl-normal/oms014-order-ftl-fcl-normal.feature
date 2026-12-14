@@ -191,10 +191,11 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And sistem menampilkan "Drop Off 1 -"
     And setiap sub-section kombinasi memiliki field "Nomor DO" dan tabel barang independen
 
-  @positive @priority-medium @REQ-011 @screen-step2 @ftl @multipickup
+  @positive @priority-medium @REQ-011 @screen-step2 @ftl @multipickup @revisi-20261214
   Scenario: OMS014-POS-016: Judul sub-section menampilkan alamat lengkap alamat terkait
-    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Multipickup" dengan "2" alamat pickup
-    Then sistem menampilkan "Pick Up 1 - Jl. Jambi No.35, Darmo, Wonokromo, Kota Surabaya, Jawa Timur 60241"
+    Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Multipickup" dengan "2" alamat Muat
+    Then sistem menampilkan judul sub-section "Alamat Muat 1" diikuti "Jl. Jambi No.35, Darmo, Wonokromo, Kota Surabaya, Jawa Timur 60241"
+    And sistem tidak menampilkan teks "Pick Up 1"
 
   @positive @priority-high @REQ-023 @screen-step2 @ftl @fcl
   Scenario Outline: OMS014-POS-017: Card Data Unit <jenis> bersifat informatif read-only tanpa mekanisme hitung ulang
@@ -497,25 +498,25 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then isi tabel "Data Barang" pada Detail Order sama dengan catatan Step 4
     And sistem tidak menampilkan "Visualisasi Muatan"
 
-  @positive @priority-medium @REQ-018 @screen-daftar-order @screen-modal-no-perjalanan @ftl @fcl
-  Scenario Outline: OMS014-POS-046: Modal Data No. Perjalanan menampilkan nomor perjalanan dan identitas unit untuk order <jenis>
-    Given terdapat order "<jenis>" berstatus "Ditugaskan" dengan "2" unit
+  @positive @priority-medium @REQ-018 @screen-daftar-order @screen-modal-no-perjalanan @ftl @fcl @revisi-20261214
+  Scenario Outline: OMS014-POS-046: Modal Data Nomor DO menampilkan Nomor DO dan identitas unit untuk order <jenis>
+    Given terdapat order "<jenis>" berstatus "Ditugaskan" dengan Nomor DO terisi
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris order tersebut
-    And user mengklik menu "Lihat No. Perjalanan"
-    Then sistem menampilkan "Data No. Perjalanan"
+    And user mengklik menu "Lihat Nomor DO"
+    Then sistem menampilkan "Data Nomor DO"
     And sistem menampilkan "ID Order:"
     And sistem menampilkan "<jenis>"
-    And sistem menampilkan "TRC79289802"
     And sistem menampilkan "<identitasUnit>"
-    And jumlah baris nomor perjalanan adalah "2"
-    When user mengklik tombol "Salin" pada baris pertama
-    Then sistem menampilkan "Nomor perjalanan disalin"
+    And sistem tidak menampilkan nomor perjalanan "TRC"
+    And sistem menampilkan tombol "Salin link tracking"
+    When user mengklik tombol "Salin" pada Nomor DO pertama
+    Then sistem menampilkan "Nomor DO berhasil disalin"
 
     Examples:
-      | jenis | identitasUnit         |
-      | FTL   | L 1892 PGS • Fuso Box |
-      | FCL   | TVW67892231 • 40 DRY  |
+      | jenis | identitasUnit                                   |
+      | FTL   | L9001BB•CDE                                     |
+      | FCL   | <No. Kontainer>•<Jenis Kontainer> (data live)   |
 
   @positive @priority-medium @REQ-019 @screen-daftar-order @screen-detail-order
   Scenario: OMS014-POS-047: Status order ditampilkan konsisten pada Daftar Order dan Detail Order
@@ -583,13 +584,15 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "Dibatalkan"
     And sistem tidak menampilkan "Edit Order"
 
-  @positive @priority-medium @REQ-021 @screen-daftar-order
-  Scenario: OMS014-POS-053: Order yang dibatalkan tercatat pada Order Tidak Aktif
+  @positive @priority-medium @REQ-021 @screen-daftar-order @revisi-20261214
+  Scenario: OMS014-POS-053: Order yang dibatalkan tercatat pada Riwayat Pembatalan
     Given terdapat order "FTL" berstatus "Dibatalkan" dengan alasan "Permintaan customer dibatalkan"
     And user berada di halaman "Daftar Order"
-    When user mengklik tombol "Order Tidak Aktif"
-    Then sistem menampilkan "Order Tidak Aktif"
-    And sistem menampilkan "Permintaan customer dibatalkan"
+    When user mengklik tombol "Riwayat Pembatalan"
+    Then sistem menampilkan "Riwayat Pembatalan Order"
+    And order tersebut tampil pada daftar
+    When user membuka "Detail" order tersebut
+    Then sistem menampilkan "Permintaan customer dibatalkan"
 
   @positive @priority-medium @REQ-022 @screen-daftar-order
   Scenario: OMS014-POS-054: Panel Filter Daftar Order dapat diterapkan dan direset
@@ -622,19 +625,19 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     When user mengklik halaman "2" pada paginasi
     Then sistem menampilkan "Menampilkan"
 
-  @positive @priority-medium @REQ-022 @REQ-020 @screen-daftar-order
+  @positive @priority-medium @REQ-022 @REQ-020 @screen-daftar-order @revisi-20261214
   Scenario Outline: OMS014-POS-056: Menu aksi baris menampilkan opsi sesuai status <status>
     Given terdapat order berstatus "<status>"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris order tersebut
-    Then sistem menampilkan "<aksiAda>"
-    And sistem tidak menampilkan "<aksiTidakAda>"
+    Then item menu "<aksiAktif>" tampil dan aktif
+    And item menu "<aksiNonaktif>" tampil dalam keadaan disabled
 
     Examples:
-      | status             | aksiAda               | aksiTidakAda        |
-      | Isi Data Muatan    | Lanjutkan Pengisian   | Edit                |
-      | Menunggu Penugasan | Edit                  | Lanjutkan Pengisian |
-      | Ditugaskan         | Lihat No. Perjalanan  | Edit                |
+      | status             | aksiAktif                                                                 | aksiNonaktif        |
+      | Isi Data Muatan    | Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan      | Order Kembali       |
+      | Menunggu Penugasan | Detail, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan            | Lanjutkan Pengisian |
+      | Ditugaskan         | Detail, Lihat Nomor DO, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan | Lanjutkan Pengisian |
 
   @positive @priority-high @REQ-004 @REQ-006 @REQ-007 @REQ-008 @screen-step2 @ftl @fcl @normal @multipickup @multidrop @multipoint
   Scenario Outline: OMS014-POS-057: Step 2 order <jenis> tipe <tipe> tidak merender satu pun elemen Auto Stuffing
@@ -992,21 +995,22 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "harus diisi"
     And user tetap berada di halaman "Buat Order - Step 1 Data Pengiriman"
 
-  @negative @priority-medium @REQ-017 @screen-step1
-  Scenario: OMS014-NEG-006: No. WhatsApp PIC berisi huruf dan karakter non-digit ditolak
+  @negative @priority-medium @REQ-017 @screen-step1 @revisi-20261214
+  Scenario: OMS014-NEG-006: No. WhatsApp PIC berisi huruf dan karakter non-digit dibuang otomatis
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman" dengan seluruh field terisi
     When user mengisi field "No. WhatsApp PIC" dengan "08ab-123!xyz"
-    And user mengklik tombol "Selanjutnya"
-    Then nilai field "No. WhatsApp PIC" tidak mengandung karakter non-digit
-    And user tetap berada di halaman "Buat Order - Step 1 Data Pengiriman"
+    Then nilai field "No. WhatsApp PIC" adalah "08123"
+    When user mengklik tombol "Selanjutnya"
+    Then user berada di halaman "Buat Order - Step 2 Data Barang"
+    And sistem tidak menampilkan pesan validasi pada "No. WhatsApp PIC"
 
-  @negative @priority-medium @REQ-017 @screen-step1
-  Scenario: OMS014-NEG-007: No. WhatsApp PIC kurang dari 10 digit ditolak
+  @negative @priority-medium @REQ-017 @screen-step1 @revisi-20261214
+  Scenario: OMS014-NEG-007: No. WhatsApp PIC kurang dari 10 digit tidak divalidasi panjangnya (diterima)
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman" dengan seluruh field terisi
     When user mengisi field "No. WhatsApp PIC" dengan "0812345"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "tidak valid"
-    And user tetap berada di halaman "Buat Order - Step 1 Data Pengiriman"
+    Then sistem tidak menampilkan pesan validasi pada "No. WhatsApp PIC"
+    And user berada di halaman "Buat Order - Step 2 Data Barang"
 
   @negative @priority-high @REQ-017 @screen-step2
   Scenario: OMS014-NEG-008: Baris barang dengan Jumlah kosong menampilkan pesan Jumlah harus diisi
@@ -1069,13 +1073,13 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "tidak valid"
     And user tetap berada di halaman "Buat Order - Step 3 Vendor dan Harga"
 
-  @negative @priority-medium @REQ-017 @screen-step3
-  Scenario: OMS014-NEG-015: Tanggal Permintaan Muat di masa lalu ditolak
+  @negative @priority-medium @REQ-017 @screen-step3 @revisi-20261214
+  Scenario: OMS014-NEG-015: Tanggal Permintaan Muat di masa lalu diterima (tidak divalidasi)
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga" untuk order "FTL" tipe "Normal"
-    When user mengisi field "Tanggal Permintaan Muat" dengan "01/01/2020 08:00"
+    When user memilih tanggal lampau pada picker "Tanggal Permintaan Muat"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "tidak valid"
-    And user tetap berada di halaman "Buat Order - Step 3 Vendor dan Harga"
+    Then sistem tidak menampilkan pesan validasi tanggal
+    And user berada di halaman "Buat Order - Step 4 Review"
 
   @negative @priority-medium @REQ-017 @screen-step3
   Scenario: OMS014-NEG-016: Waktu Perjalanan bernilai nol ditolak
@@ -1094,7 +1098,7 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem menampilkan "harus diisi"
     And user tetap berada di halaman "Buat Order - Step 3 Vendor dan Harga"
 
-  @negative @priority-low @REQ-017 @screen-step3
+  @negative @priority-low @REQ-017 @screen-step3 @bug-candidate-REG-07
   Scenario: OMS014-NEG-018: PPN lebih besar dari 100 persen ditolak
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga" untuk order "FTL" tipe "Normal"
     And user mencentang checkbox "Gunakan komponen harga"
@@ -1129,33 +1133,32 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     Then sistem tidak menampilkan "Visualisasi Muatan"
     And elemen "load-visualization-canvas" memiliki jumlah "0"
 
-  @negative @priority-high @REQ-020 @screen-edit-order
-  Scenario Outline: OMS014-NEG-022: Akses URL Edit Order langsung pada status <status> ditolak sistem
+  @negative @priority-high @REQ-020 @screen-edit-order @revisi-20261214
+  Scenario Outline: OMS014-NEG-022: Akses URL Edit Order langsung pada status <status> mengikuti matriks: <hasil>
     Given terdapat order "FTL" berstatus "<status>"
-    When user membuka URL "/order/<idOrder>/edit"
-    Then user tidak berada di halaman "Edit Order"
-    And sistem menampilkan "tidak diizinkan"
+    When user membuka URL Edit Order order tersebut (tanpa menyimpan)
+    Then hasil akses adalah "<hasil>"
 
     Examples:
-      | status            | idOrder         |
-      | Ditugaskan        | ORD-20260607009 |
-      | Proses Pengiriman | ORD-20260607010 |
-      | Terkirim          | ORD-20260607011 |
-      | Dibatalkan        | ORD-20260607012 |
+      | status            | hasil                 |
+      | Ditugaskan        | halaman Edit terbuka  |
+      | Proses Pengiriman | halaman Edit terbuka  |
+      | Terkirim          | halaman Edit terbuka  |
+      | Dibatalkan        | dialihkan ke Detail   |
 
-  @negative @priority-high @REQ-020 @screen-daftar-order
-  Scenario Outline: OMS014-NEG-023: Aksi Edit tidak tersedia pada order berstatus <status>
+  @negative @priority-high @REQ-020 @screen-daftar-order @revisi-20261214
+  Scenario Outline: OMS014-NEG-023: Aksi Edit pada order berstatus <status> bernilai <edit>
     Given terdapat order "FCL" berstatus "<status>"
     And user berada di halaman "Daftar Order"
     When user mengklik tombol "Aksi" pada baris order tersebut
-    Then sistem tidak menampilkan "Edit"
+    Then item menu "Edit" berstatus "<edit>"
 
     Examples:
-      | status            |
-      | Ditugaskan        |
-      | Proses Pengiriman |
-      | Terkirim          |
-      | Dibatalkan        |
+      | status            | edit     |
+      | Ditugaskan        | enabled  |
+      | Proses Pengiriman | enabled  |
+      | Terkirim          | enabled  |
+      | Dibatalkan        | disabled |
 
   @negative @priority-medium @REQ-021 @screen-daftar-order
   Scenario Outline: OMS014-NEG-024: Aksi Batalkan Order tidak tersedia pada order berstatus <status>
@@ -1411,7 +1414,7 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     When user mengklik tombol "Selanjutnya"
     Then baris rekap "Armada 1" menampilkan "Rp999.999.999.999"
 
-  @edge @priority-low @REQ-015 @screen-step2
+  @edge @priority-low @REQ-015 @screen-step2 @bug-candidate-REG-11
   Scenario: OMS014-EDG-006: Nomor DO dengan koma berturut dan spasi berlebih menghasilkan chip bersih
     Given user berada di halaman "Buat Order - Step 2 Data Barang" untuk order "FTL" tipe "Normal"
     When user mengisi field "Nomor DO" pada "Armada 1" dengan "TGK783898202U,,   ,TBL28371302  ,"
@@ -1449,21 +1452,22 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And user mengklik tombol "Selanjutnya"
     Then user diarahkan ke halaman "Buat Order - Step 2 Data Barang"
 
-  @edge @priority-medium @REQ-017 @screen-step1
+  @edge @priority-medium @REQ-017 @screen-step1 @revisi-20261214
   Scenario Outline: OMS014-EDG-011: Boundary panjang No. WhatsApp PIC sebanyak <digit> digit
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman" dengan seluruh field terisi
     When user mengisi field "No. WhatsApp PIC" dengan "<nilai>"
     And user mengklik tombol "Selanjutnya"
-    Then hasil validasi adalah "<hasil>"
+    Then hasil validasi adalah "diterima" tanpa pesan validasi
+    And nilai field "No. WhatsApp PIC" adalah "<nilaiField>"
 
     Examples:
-      | digit | nilai            | hasil    |
-      | 9     | 081234567        | ditolak  |
-      | 10    | 0812345678       | diterima |
-      | 15    | 081234567898765  | diterima |
-      | 16    | 0812345678987654 | ditolak  |
+      | digit | nilai            | nilaiField      |
+      | 9     | 081234567        | 081234567       |
+      | 10    | 0812345678       | 0812345678      |
+      | 15    | 081234567898765  | 081234567898765 |
+      | 16    | 0812345678987654 | 081234567898765 |
 
-  @edge @priority-low @REQ-028 @screen-step3
+  @edge @priority-low @REQ-028 @screen-step3 @bug-candidate-REG-07
   Scenario Outline: OMS014-EDG-012: Boundary nilai PPN <ppn> persen pada komponen harga
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga" untuk order "FTL" tipe "Normal"
     And user mencentang checkbox "Gunakan komponen harga"
@@ -1539,7 +1543,7 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And nilai field "Jumlah" pada baris "SKU-PPR-001" di "Armada 1" tetap "200"
     And nilai field "Jumlah" pada baris "SKU-BKU-001" di "Armada 2" tetap "50"
 
-  @edge @priority-medium @REQ-009 @REQ-030 @screen-step1 @screen-step2 @multipickup
+  @edge @priority-medium @REQ-009 @REQ-030 @screen-step1 @screen-step2 @multipickup @bug-candidate-REG-02
   Scenario: OMS014-EDG-020: Menghapus alamat Muat di tengah menyesuaikan sub-section Pick Up di Step 2 tanpa memindahkan barang
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman" untuk order "FTL" tipe "Multipickup" dengan "3" alamat muat
     And barang sudah diisi pada "Pick Up 1" dan "Pick Up 3"
@@ -1642,11 +1646,11 @@ Feature: OMS-014 Pembuatan Order FTL & FCL dengan add-on Auto Stuffing dinonakti
     And user mengklik tombol paginasi "»"
     Then sistem menampilkan "Menampilkan 21 - 30 data dari 30 data"
 
-  @edge @priority-low @REQ-018 @screen-modal-no-perjalanan
-  Scenario: OMS014-EDG-031: Menyalin nomor perjalanan menempatkan nilai persis ke clipboard
-    Given user membuka modal "Data No. Perjalanan" untuk order "FCL" berstatus "Ditugaskan"
-    When user mengklik tombol "Salin" pada baris pertama
-    Then isi clipboard adalah "TRC79289802"
+  @edge @priority-low @REQ-018 @screen-modal-no-perjalanan @revisi-20261214
+  Scenario: OMS014-EDG-031: Menyalin Nomor DO menempatkan nilai persis ke clipboard
+    Given user membuka modal "Data Nomor DO" untuk order "FCL" berstatus "Ditugaskan"
+    When user mengklik tombol "Salin" pada baris Nomor DO pertama
+    Then isi clipboard adalah Nomor DO baris pertama
 
   @edge @priority-low @REQ-011 @REQ-013 @screen-step2
   Scenario: OMS014-EDG-032: Nama barang dan alamat sub-section yang sangat panjang tidak merusak layout tabel

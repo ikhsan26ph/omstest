@@ -32,12 +32,14 @@ Feature: Master Barang
     Then Judul "Master Barang" tampil
     And Tombol/link "Tambah Barang", "Filter", dan "Riwayat" tampil
 
+  # Revisi 2026-12-14 SPEC-DRIFT: 7 kolom fisik, bukan 10.
   @positive @priority-high @REQ-002 @screen-MB-01 @TC-P-002
-  Scenario: TC-P-002 — Tabel Master Barang memuat 10 kolom yang benar
+  Scenario: TC-P-002 — Tabel Master Barang memuat 7 kolom fisik (3 kolom bertumpuk dua label) dengan 10 label berurutan
     Given Login sebagai Admin Utama (akun env.md #1) di staging
     When user navigate "Master Barang" [/master/barang]
     And user expect "Header kolom tabel" [role=columnheader]
-    Then Kolom tampil berurutan: No., Kode SKU, Nama Barang, Nilai Barang, Kubikasi, Dimensi, Berat, Kemasan, Status, Aksi
+    Then Header 7 kolom fisik: No., Kode SKU, "Nama Barang / Nilai Barang", "Kubikasi / Dimensi", "Berat / Kemasan", Status, Aksi
+    And Ke-10 label tampil lengkap berurutan (3 kolom bertumpuk dua label)
 
   @positive @priority-high @REQ-002 @REQ-003 @screen-MB-01 @TC-P-003
   Scenario: TC-P-003 — Barang bernilai master menampilkan Nilai Barang berformat "Rp. 100.000" beserta kubikasi dan dimensi
@@ -93,6 +95,7 @@ Feature: Master Barang
     And user click "Terapkan" [role=button name="Terapkan"]
     Then Daftar hanya memuat barang dengan Kode SKU yang cocok (AUTOTEST-20261202-NBA)
 
+  # Revisi 2026-12-14 SPEC-DRIFT: toast 1 barang tanpa angka.
   @positive @priority-high @REQ-008 @REQ-010 @REQ-014 @screen-MB-03 @screen-MB-01 @TC-P-009
   Scenario: TC-P-009 — Tambah satu barang dengan Nilai Barang berhasil disimpan
     Given Login sebagai Admin Utama (akun env.md #1) di staging
@@ -110,7 +113,7 @@ Feature: Master Barang
     And user fill "Nilai Barang (Rp) baris 1" [#nilaiBarang-N | value=100000]
     And user click "Simpan" [role=button name="Simpan"]
     Then POST /api/barangs 201 dengan payload items[0] berisi nilaiBarang 100000 (kodeSku, name, kemasanId, beratKg, panjangCm, lebarCm, tinggiCm)
-    And Toast "Data berhasil disimpan" + "1 barang baru telah ditambahkan" (pola "N barang baru telah ditambahkan")
+    And Toast "Data berhasil disimpan" + "Barang baru telah ditambahkan" (N=1 tanpa angka; N>=2 "N barang baru telah ditambahkan")
     And Redirect ke /master/barang; barang tampil di daftar dengan "Rp. 100.000"
 
   @positive @priority-high @REQ-008 @REQ-010 @REQ-014 @screen-MB-03 @screen-MB-01 @TC-P-010

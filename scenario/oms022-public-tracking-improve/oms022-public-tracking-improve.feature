@@ -667,7 +667,8 @@ Feature: OMS-022 — Public Tracking OMS: stepper 3 tahap & Riwayat Pengiriman
     Then jumlah entri riwayat bertipe "muat" tidak lebih dari 2
     And simpul stepper "On Delivery" berstate "pending"
 
-  @negative @priority-medium @REQ-007 @AC-007.3 @screen-public-tracking @OMS022-NEG-025
+  # 2026-12-14 bug-candidate NEG-025 (Multipoint): ekspektasi spec dipertahankan, perlu konfirmasi PO.
+  @negative @priority-medium @REQ-007 @AC-007.3 @screen-public-tracking @OMS022-NEG-025 @bug-candidate
   Scenario: Selesai Bongkar tidak boleh tercatat selagi masih ada alamat pick up yang belum Selesai Muat
     Given data pengiriman resi "LKL8900765636" bertipe "Multi Pick Up 3" dengan 3 alamat pick up dan 1 alamat drop off
     And armada telah melaporkan event kronologis sampai "Selesai Muat ke-2"
@@ -835,34 +836,39 @@ Feature: OMS-022 — Public Tracking OMS: stepper 3 tahap & Riwayat Pengiriman
     And entri riwayat bertipe "sintetis" berada sebelum entri pertama bertipe "bongkar"
     And simpul stepper "Delivered" berstate "reached"
 
+  # Revisi 2026-12-14 SPEC-DRIFT: pencarian multi-DO menambah chip/kartu (maks. 10 DO), tidak mengganti.
   @edge @priority-medium @V-13 @AC-004.3 @screen-public-tracking @OMS022-EDG-013
-  Scenario: Pencarian resi kedua mengganti hasil sepenuhnya tanpa menyisakan data resi sebelumnya
-    Given data pengiriman resi "LKL8900765636" bertipe "Multi Pick Up 3" dengan 3 alamat pick up dan 1 alamat drop off
-    And data pengiriman resi "LKL2567828992" bertipe "Normal" dengan 1 alamat pick up dan 1 alamat drop off
-    And armada telah melaporkan seluruh event "Selesai Muat"
-    When user mengisi field "No. Resi" dengan "LKL8900765636"
-    And user mengklik tombol "Lacak"
-    And user mengisi field "No. Resi" dengan "LKL2567828992"
-    And user mengklik tombol "Lacak"
-    Then sistem menampilkan teks "LKL2567828992"
-    And sistem tidak menampilkan teks "LKL8900765636"
-    And jumlah entri riwayat bertipe "muat" adalah 1
+  Scenario: Pencarian Nomor DO kedua menambah chip dan kartu hasil (multi-DO, maks. 10 DO), bukan mengganti hasil pertama
+    Given Nomor DO "AUTOTEST-20261211-DO-N2-3" dan "AUTOTEST-20261211-DO-N2-2" ada di sistem
+    When user mengisi field "Nomor DO" dengan "AUTOTEST-20261211-DO-N2-3"
+    And user mengklik tombol "Lacak Pengiriman"
+    And user mengisi field "Nomor DO" dengan "AUTOTEST-20261211-DO-N2-2"
+    And user mengklik tombol "Lacak Pengiriman"
+    Then sistem menampilkan dua chip Nomor DO dan dua kartu hasil dengan tombol "Lihat Detail"
+    When user membuka ulang halaman "/tracking"
+    Then sistem tidak menampilkan kartu hasil
 
+  # Revisi 2026-12-14 SPEC-DRIFT: tag-input Nomor DO (Enter pertama = chip).
   @edge @priority-low @REQ-003 @screen-public-tracking @OMS022-EDG-014
-  Scenario: Pencarian dapat disubmit dengan menekan tombol Enter pada field No. Resi
-    Given data pengiriman resi "LKL2567828992" bertipe "Normal" dengan 1 alamat pick up dan 1 alamat drop off
-    When user mengisi field "No. Resi" dengan "LKL2567828992"
-    And user menekan tombol keyboard "Enter" pada field "No. Resi"
-    Then sistem menampilkan "tracking-result"
+  Scenario: Enter pada field Nomor DO mengubah teks menjadi chip; Enter kedua pada input kosong memicu pencarian
+    Given Nomor DO "AUTOTEST-20261211-DO-N2-3" ada di sistem
+    When user mengisi field "Nomor DO" dengan "AUTOTEST-20261211-DO-N2-3"
+    And user menekan tombol keyboard "Enter" pada field "Nomor DO"
+    Then sistem menampilkan chip Nomor DO tanpa kartu hasil
+    When user menekan tombol keyboard "Enter" pada field "Nomor DO" yang kosong
+    Then sistem menampilkan kartu hasil dengan tombol "Lihat Detail"
 
+  # Revisi 2026-12-14 SPEC-DRIFT: tidak ada tombol reset di live.
   @edge @priority-low @V-01 @screen-public-tracking @OMS022-EDG-015
-  Scenario: Tombol reset mengosongkan input dan tidak menyisakan hasil pencarian sebelumnya
-    Given data pengiriman resi "LKL2567828992" bertipe "Normal" dengan 1 alamat pick up dan 1 alamat drop off
-    When user mengisi field "No. Resi" dengan "LKL2567828992"
-    And user mengklik tombol "Lacak"
-    And user mengklik tombol "Reset"
-    Then field "No. Resi" tetap bernilai ""
-    And sistem tidak menampilkan "tracking-result"
+  Scenario: Tidak ada tombol reset; chip "Hapus <DO>" tidak membersihkan hasil; membuka ulang /tracking mengembalikan state awal
+    Given Nomor DO "AUTOTEST-20261211-DO-N2-3" ada di sistem
+    When user mengisi field "Nomor DO" dengan "AUTOTEST-20261211-DO-N2-3"
+    And user mengklik tombol "Lacak Pengiriman"
+    Then sistem tidak menampilkan tombol "Reset"
+    When user mengklik chip "Hapus AUTOTEST-20261211-DO-N2-3"
+    Then kartu hasil tetap tampil
+    When user membuka ulang halaman "/tracking"
+    Then field "Nomor DO" bernilai "" dan sistem tidak menampilkan kartu hasil
 
   @edge @priority-medium @REQ-003 @ASM-025 @screen-public-tracking @OMS022-EDG-016
   Scenario: Klik ganda cepat pada tombol Lacak tidak menghasilkan hasil ganda

@@ -147,7 +147,7 @@ Tidak ada V-xx yang hilang.
 | ALT-11 | POS-011, NEG-014, EDG-007 |
 | ALT-12 | NEG-053, EDG-019, EDG-031 |
 | ALT-13 | NEG-054, EDG-031 |
-| ALT-14 | POS-022, NEG-020 |
+| ALT-14 | POS-022, NEG-020 (usang 2026-12-14, MENUNGGU KONFIRMASI PO) |
 | ALT-15 | POS-024, NEG-024 |
 | ALT-16 | POS-021 |
 | ALT-17 | POS-023 |
@@ -405,3 +405,17 @@ Tidak ada gap coverage signifikan yang memerlukan skenario tambahan — **103/10
 - Deskripsi REQ pada RTM (bagian 7) diringkas dari `oms000-jenis-produk.analysis.md` baris 100-364 (R1-R8).
 - Temuan dedup, distribusi, dan validasi Gherkin (bagian 4-6) berdasarkan pembacaan penuh `oms000-jenis-produk.feature` (2602 baris) oleh reviewer ini.
 - Sampling struktur JSON (bagian metodologi) pada `OMS000-POS-001…004` dan `OMS000-STR-020…022` mengonfirmasi kelengkapan `steps[]`, `selectorHints[]`, `testData` (tanpa admin key asli — seluruhnya `${ADMIN_KEY}`/`${CLIENT_ID}`), dan `examples[]` pada Outline.
+
+
+## Addendum - 2026-12-14 (revisi SPEC-DRIFT dari regresi tahap 4)
+
+Total skenario tetap **196** (tidak ada yang dihapus). Status: MENUNGGU KONFIRMASI PO untuk REQ-021/024.
+
+| ID | Perubahan | Alasan |
+|---|---|---|
+| OMS000-POS-018 | expected: Mode Penugasan tampil hanya pada tenant dengan TMS; OMS-only tidak dirender, otomatis Pengurus | REQ-094 oms017 menggantikan REQ-021/024 lama; FND-05 diusulkan ditutup |
+| OMS000-POS-022 | expected: OMS-only tanpa opsi Sopir, otomatis Pengurus (usePengurus:true) | idem; ALT-14 usang |
+| NEG-020/022/023/027/028, EDG-036/043/046 | catatan saja | terkait REQ-024 lama; blocked |
+| NEG-043/053/055/060, EDG-019/041 | tag/catatan bug-candidate FND-07 / REG-13 (Low) | ekspektasi dipertahankan |
+
+Perlu keputusan (tidak diubah): drift kontrak API 422/404 (POS-009, NEG-003/006/009/010/011/012/017, EDG-004/008/009/010), matriks menu LKL FND-02, Simulasi Muatan tanpa SERVICE_*. Rincian: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.

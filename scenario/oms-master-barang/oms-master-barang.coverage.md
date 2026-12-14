@@ -60,3 +60,8 @@ Sumber: `oms-master-barang.analysis.md` (22 REQ, 6 layar MB-01..MB-06), `.featur
 - Tampilan daftar untuk Nilai Barang 0: master 0 diterima. Di Buat Order tampil teks "Rp 0"; dengan asuransi dicentang Selanjutnya tertahan dengan toast sesaat "Lengkapi field harus berikut" — DIPUTUSKAN user 2026-12-02: dibiarkan seperti itu (sesuai).
 - Nilai Barang di Buat Order untuk FCL/LTL/LCL (Step 2/3) dan "Order Kembali" (nilai master terbaru) sudah diverifikasi regression 2026-12-02 (artifacts/nilai-barang-regression).
 - Banyak REQ berstatus Partial (tanpa pasangan negative) karena bersifat tampilan/eksplorasi.
+
+
+## Addendum - 2026-12-14 (revisi SPEC-DRIFT dari regresi tahap 3-4)
+
+Total skenario tetap **45**. TC-P-002 (7 kolom fisik) dan TC-P-009 (toast N=1 tanpa angka) direvisi; tidak ada bug aplikasi pada modul ini. Fakta UI tambahan dicatat pada blok revisi analysis (modal Edit Barang, Kubikasi disabled, format koma, filter bertahan). Rincian: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.

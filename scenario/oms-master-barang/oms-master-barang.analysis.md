@@ -4,6 +4,17 @@ Modul: **Master Barang** (nomor modul belum diketahui dari sumber desain; nama f
 Sumber: ground truth `artifacts/nilai-barang-probe/GROUND-TRUTH-NB.md` §A (+ §B/§C untuk tautan ke Buat Order), verifikasi live staging 2026-12-02 (Admin Utama); Edit data dari pengamatan 2026-11-20.
 Tanggal analisis: 2026-12-02 (dokumen baru, improvement "Nilai Barang")
 
+> ## Revisi 2026-12-14 - SPEC-DRIFT dari regresi (run 20261211-090121 dan 20261212-094509)
+> Sumber: `results/_triage__oms-master-barang__20261211-090121.md`, `results/_triage__oms-master-barang__20261212-094509.md` (29/29 passed). Log: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.
+> - **Tabel (REQ-002)**: 7 kolom fisik: `No.`, `Kode SKU`, `Nama Barang / Nilai Barang`, `Kubikasi / Dimensi`, `Berat / Kemasan`, `Status`, `Aksi`. Pembacaan sel TC-P-003/004 harus per sub-baris.
+> - **Toast simpan (REQ-014)**: 1 barang = "Data berhasil disimpan" + "Barang baru telah ditambahkan"; >=2 barang = "N barang baru telah ditambahkan".
+> - **Form Tambah** (`/master/barang/tambah`): label UI "Kubikasi" dan "Nilai Barang" (satuan sebagai suffix/prefix, bukan "(m3)"/"(Rp)"); Kubikasi = input `disabled` tepat setelah `#tinggiCm-0` tanpa id/label terasosiasi (nilai 0,06 untuk 50x40x30; fill ditolak); ada link "Download Template" di samping Import Data; Import Data di halaman Tambah tidak membuka modal.
+> - **Edit data** membuka **modal "Edit Barang"** (URL tetap `/master/barang`), field tanpa id/label terasosiasi, Nilai Barang = input terakhir modal, ada field Status; Simpan = `PATCH /api/barangs/{id}` 200, toast "Data berhasil disimpan" + "Perubahan telah tersimpan"; kosongkan nilai -> `nilaiBarang: null` ("-"), `0` -> "Rp. 0".
+> - **Dialog Hapus** tanpa role `dialog`/`alertdialog` (anchor teks "Hapus data?"); `DELETE` 204, toast "Data berhasil dihapus". Duplikat Kode SKU: POST 409 "Kode SKU sudah ada" + pesan inline. Batal dengan field terisi menampilkan konfirmasi dulu.
+> - **Filter**: Kode SKU/Nama (sebagian, tidak peka huruf besar/kecil); Kubikasi wajib format koma ("0,06" cocok, "0.06" = 0 baris); Kode SKU terapan BERTAHAN setelah reload/navigasi (Reset mengembalikan); "Tampilkan N data" = `<select>` native; paginasi tombol title="Berikutnya". Riwayat: route `/master/riwayat/barang`.
+> - Buat Order FTL Step 1 tidak lagi punya dropdown Tipe Pengiriman (auto-derive); perilaku Nilai Barang di Step 2 tetap sesuai REQ.
+
+
 Ruang lingkup: daftar, filter, tambah (multi-baris), edit, dan hapus Master Barang di `/master/barang`, dengan fokus kolom **Nilai Barang** (opsional, per koli) dan dampaknya ke Buat Order. Aturan bisnis (user, 2026-11-20): Nilai Barang di master opsional dan per koli; di Buat Order nilai master tampil teks = master × Jumlah, master kosong → input manual wajib (kumulatif, tidak disimpan ke master). Nilai Barang = nilai barang yang dikirim (informasi vendor), bukan premi asuransi.
 
 ---
@@ -37,7 +48,7 @@ Ruang lingkup: daftar, filter, tambah (multi-baris), edit, dan hapus Master Bara
 | REQ-011 | Sanitasi input Nilai Barang | Hanya angka bulat: "abc" menjadi kosong, "-500" menjadi "500", "12.5" menjadi "125". | Diverifikasi 2026-12-02 |
 | REQ-012 | Kubikasi otomatis | Kubikasi (m³) terhitung dari Panjang x Lebar x Tinggi (50×40×30 = 0,06 m³) dan read-only. | Diverifikasi 2026-12-02 |
 | REQ-013 | Kode SKU duplikat | `POST /api/barangs` 409; pesan inline "Kode SKU sudah ada" pada field Kode SKU; tetap di halaman. | Diverifikasi 2026-12-02 |
-| REQ-014 | Simpan sukses | `POST /api/barangs` 201 payload `{items:[{kodeSku,name,kemasanId,beratKg,panjangCm,lebarCm,tinggiCm,nilaiBarang}]}`; toast "Data berhasil disimpan" + "N barang baru telah ditambahkan"; redirect `/master/barang`. | Diverifikasi 2026-12-02 (N=2) |
+| REQ-014 | Simpan sukses | `POST /api/barangs` 201 payload `{items:[{kodeSku,name,kemasanId,beratKg,panjangCm,lebarCm,tinggiCm,nilaiBarang}]}`; toast "Data berhasil disimpan" + "N barang baru telah ditambahkan"; redirect `/master/barang`. | Diverifikasi 2026-12-02 (N=2) **Revisi 2026-12-14**: N=1 toast "Data berhasil disimpan" + "Barang baru telah ditambahkan" (tanpa angka); N>=2 "N barang baru telah ditambahkan". |
 | REQ-015 | Batal pada Tambah Barang | Tombol Batal membatalkan input tanpa menyimpan. Tujuan navigasi Batal tidak dirinci. | Keberadaan tombol diverifikasi; perilaku diasumsikan |
 
 ### D. Hapus Barang
@@ -72,7 +83,7 @@ Ruang lingkup: daftar, filter, tambah (multi-baris), edit, dan hapus Master Bara
 ## User Flows
 
 ### UF-01 — Melihat & memfilter daftar (REQ-001 s.d. REQ-007)
-1. Admin membuka `/master/barang`; tabel tampil dengan 10 kolom dan paginasi.
+1. Admin membuka `/master/barang`; tabel tampil dengan 7 kolom fisik (10 label; 3 kolom bertumpuk dua baris, revisi 2026-12-14) dan paginasi.
 2. Admin memilih "Tampilkan N data" bila perlu.
 3. Klik Filter, isi Kode SKU, klik Terapkan; daftar menyempit.
 4. Alternatif: Reset (perilaku belum diverifikasi).

@@ -12,6 +12,7 @@
 # Bagian   : PART 1/4 — Skenario POSITIVE OMS012-POS-001 s.d. OMS012-POS-055
 # =============================================================================
 
+# Revisi 2026-12-14 (spec-drift regresi): skenario bertanda @revisi-2026-12-14 disesuaikan dengan aplikasi live; @bug-candidate-REG-xx = bug nyata, ekspektasi spec dipertahankan. Rincian: results/_revisi-dok__oms012-013__20261214.md
 Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
   Sebagai Shipper pengguna Order Management System dengan add-on Auto Stuffing,
   saya ingin membuat, mengelola, dan mengoptimasi penempatan muatan Order FTL,
@@ -127,25 +128,25 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "Berat Terpakai"
     And sistem menampilkan "Ruang Terpakai"
 
-  @positive @priority-high @REQ-009 @screen-step-1-data-pengiriman
+  # revisi 2026-12-14 (SPEC-DRIFT) — Step 1 berjudul "Jenis Pengiriman" (bukan "Jenis Pengiriman dan Rute"); Tipe Pengiriman bukan select melainkan paragraf auto-derive (spec order-form Muat/Bongkar 2026-09).
+  @positive @priority-high @REQ-009 @screen-step-1-data-pengiriman @revisi-2026-12-14
   Scenario: OMS012-POS-012 - Field inti Step 1 tersedia lengkap
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    Then sistem menampilkan "Jenis Pengiriman dan Rute"
-    And sistem menampilkan "Jenis Armada"
-    And sistem menampilkan "Jumlah Armada"
-    And sistem menampilkan "Tipe Pengiriman"
-    And sistem menampilkan "Data Pengirim"
-    And sistem menampilkan "Data Penerima"
+    Then sistem menampilkan section "Jenis Pengiriman", "Data Pengirim", dan "Data Penerima"
+    And sistem menampilkan field "Jenis Armada" dan "Jumlah Armada"
+    And sistem menampilkan paragraf read-only "Tipe Pengiriman: Normal — mengikuti jumlah baris Data Pengirim & Data Penerima"
+    And sistem tidak menampilkan select "Tipe Pengiriman"
 
-  @positive @priority-high @REQ-010 @screen-step-1-data-pengiriman
-  Scenario: OMS012-POS-013 - Dropdown Tipe Pengiriman memuat tepat empat opsi
+  # revisi 2026-12-14 (SPEC-DRIFT) — Dropdown 4 opsi Tipe Pengiriman sudah tidak ada; Tipe diturunkan otomatis dari jumlah baris Muat/Bongkar (Normal/Multipickup/Multidrop/Multipoint).
+  @positive @priority-high @REQ-010 @screen-step-1-data-pengiriman @revisi-2026-12-14
+  Scenario: OMS012-POS-013 - Tipe Pengiriman diturunkan otomatis dan bukan dropdown
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    When user mengklik tombol "Tipe Pengiriman"
-    Then sistem menampilkan "Normal"
-    And sistem menampilkan "Multipickup"
-    And sistem menampilkan "Multidrop"
-    And sistem menampilkan "Multipoint"
-    And sistem menampilkan "tepat 4 opsi pada dropdown Tipe Pengiriman"
+    Then sistem tidak menampilkan select "Tipe Pengiriman"
+    And sistem menampilkan paragraf "Tipe Pengiriman: Normal"
+    When user mengklik tombol "Tambah Lokasi Muat"
+    Then sistem menampilkan paragraf "Tipe Pengiriman: Multipickup"
+    When user mengklik tombol "Tambah Lokasi Bongkar"
+    Then sistem menampilkan paragraf "Tipe Pengiriman: Multipoint"
 
   @positive @priority-high @REQ-011 @screen-step-1-data-pengiriman
   Scenario: OMS012-POS-014 - Drop Point Asal mengisi otomatis data wilayah asal
@@ -173,34 +174,33 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "Kota Surabaya"
     And sistem menampilkan "Alamat Asal terisi otomatis"
 
-  @positive @priority-high @REQ-013 @screen-step-1-data-pengiriman
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label blok "Pick Up n" -> "Muat n", tombol "Tambah Baris Input" -> "Tambah Lokasi Muat"; Tipe auto-derive (tidak dipilih); tombol hapus ada di semua baris saat >=2 blok (bukan hanya blok >1).
+  @positive @priority-high @REQ-013 @screen-step-1-data-pengiriman @revisi-2026-12-14
   Scenario: OMS012-POS-017 - Multipickup merender minimal dua blok Pick Up
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    When user memilih "Tipe Pengiriman" dengan "Multipickup"
-    Then sistem menampilkan "Pick Up 1"
-    And sistem menampilkan "Tambah Baris Input"
-    When user mengklik tombol "Tambah Baris Input"
-    Then sistem menampilkan "Pick Up 2"
-    And sistem menampilkan "satu blok Data Penerima"
+    When user mengklik tombol "Tambah Lokasi Muat"
+    Then sistem menampilkan blok "Muat 1" dan "Muat 2"
+    And sistem menampilkan paragraf "Tipe Pengiriman: Multipickup"
+    And section "Data Penerima" hanya memiliki satu blok
+    And tombol hapus tersedia pada setiap blok Muat
 
-  @positive @priority-high @REQ-013 @screen-step-1-data-pengiriman
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label blok "Drop Off n" -> "Bongkar n", tombol -> "Tambah Lokasi Bongkar"; Tipe auto-derive.
+  @positive @priority-high @REQ-013 @screen-step-1-data-pengiriman @revisi-2026-12-14
   Scenario: OMS012-POS-018 - Multidrop merender minimal dua blok Drop Off
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    When user memilih "Tipe Pengiriman" dengan "Multidrop"
-    And user mengklik tombol "Tambah Baris Input"
-    Then sistem menampilkan "Drop Off 1"
-    And sistem menampilkan "Drop Off 2"
-    And sistem menampilkan "satu blok Data Pengirim"
+    When user mengklik tombol "Tambah Lokasi Bongkar"
+    Then sistem menampilkan blok "Bongkar 1" dan "Bongkar 2"
+    And sistem menampilkan paragraf "Tipe Pengiriman: Multidrop"
+    And section "Data Pengirim" hanya memiliki satu blok
 
-  @positive @priority-high @REQ-013 @screen-step-1-data-pengiriman
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label "Pick Up n/Drop Off n" -> "Muat n/Bongkar n"; Tipe Multipoint dipicu otomatis oleh >=2 Muat dan >=2 Bongkar.
+  @positive @priority-high @REQ-013 @screen-step-1-data-pengiriman @revisi-2026-12-14
   Scenario: OMS012-POS-019 - Multipoint merender blok pengirim dan penerima berulang
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    When user memilih "Tipe Pengiriman" dengan "Multipoint"
-    And user mengklik tombol "Tambah Baris Input"
-    Then sistem menampilkan "Pick Up 1"
-    And sistem menampilkan "Pick Up 2"
-    And sistem menampilkan "Drop Off 1"
-    And sistem menampilkan "Drop Off 2"
+    When user mengklik tombol "Tambah Lokasi Muat"
+    And user mengklik tombol "Tambah Lokasi Bongkar"
+    Then sistem menampilkan blok "Muat 1", "Muat 2", "Bongkar 1", dan "Bongkar 2"
+    And sistem menampilkan paragraf "Tipe Pengiriman: Multipoint"
 
   @positive @priority-high @REQ-014 @screen-step-1-data-pengiriman
   Scenario: OMS012-POS-020 - Pesan validasi hilang setelah field wajib diperbaiki
@@ -223,20 +223,13 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then user diarahkan ke halaman "Daftar Order"
     And sistem menampilkan "Isi Data Pengiriman"
 
-  @positive @priority-high @REQ-015 @screen-step-1-data-pengiriman
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tombol Selanjutnya sudah enabled sejak form kosong (validasi baru saat diklik), bukan disabled->enabled; tidak ada select Tipe Pengiriman (Normal otomatis).
+  @positive @priority-high @REQ-015 @screen-step-1-data-pengiriman @revisi-2026-12-14
   Scenario: OMS012-POS-022 - Selanjutnya memvalidasi Step 1 lalu berpindah ke Step 2
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    When user memilih "Jenis Armada" dengan "Tronton Box"
-    And user mengisi field "Jumlah Armada" dengan "2"
-    And user memilih "Tipe Pengiriman" dengan "Normal"
-    And user memilih "Drop Point Asal" dengan "Gudang MSK Region 2"
-    And user memilih "Pengirim" dengan "PT Mentari Sumber Kertas"
-    And user mengisi field "PIC Pengirim" dengan "Budi Santoso"
-    And user mengisi field "No. WhatsApp PIC" dengan "081234567898"
-    And user memilih "Drop Point Tujuan" dengan "Gudang Jaya Retail Malang"
-    And user memilih "Penerima" dengan "PT Jaya Retail"
-    And user mengisi field "PIC Penerima" dengan "Rina Dewi"
-    And user mengklik tombol "Selanjutnya"
+    When user mengisi seluruh field wajib Step 1 dengan data valid (Jenis Armada "Tronton Box", Jumlah Armada "2")
+    Then sistem menampilkan paragraf "Tipe Pengiriman: Normal"
+    When user mengklik tombol "Selanjutnya"
     Then user diarahkan ke halaman "Buat Order - Step 2 Data Barang"
 
   @positive @priority-high @REQ-016 @screen-modal-pilih-barang
@@ -507,7 +500,8 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And user mengisi field "Jumlah" dengan "10"
     Then sistem menampilkan "tombol Hitung Ulang Armada dalam keadaan aktif"
 
-  @positive @priority-high @REQ-037 @screen-step-2-data-barang
+  # bug-candidate REG-06 (regresi 2026-12-14) — FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2.
+  @positive @priority-high @REQ-037 @screen-step-2-data-barang @bug-candidate-REG-06
   Scenario: OMS012-POS-050 - Muatan yang muat satu armada ditempatkan seluruhnya di Armada 1
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
     And "Jumlah Armada" bernilai "2" dengan jenis armada "Tronton Box" berkapasitas "20.000 kg / 60 m³"
@@ -634,7 +628,8 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "hasil penempatan barang terbaru pada setiap armada"
     And sistem menampilkan "total Jumlah barang tidak berubah"
 
-  @positive @priority-high @REQ-045 @screen-step-1-data-pengiriman
+  # bug-candidate REG-06 (regresi 2026-12-14) — FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2.
+  @positive @priority-high @REQ-045 @screen-step-1-data-pengiriman @bug-candidate-REG-06
   Scenario: OMS012-POS-062 - Hasil Terapkan ke Order tercermin di Step 1 dan Data Unit Step 2
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
     And order memiliki "Jenis Armada" bernilai "Tronton Box" dan "Jumlah Armada" bernilai "2"
@@ -699,16 +694,15 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "8 Jam"
     And sistem tidak menampilkan "Rute belum ada di Master Waktu Perjalanan"
 
-  @positive @priority-medium @REQ-050 @screen-step-3-vendor-harga
+  # revisi 2026-12-14 (SPEC-DRIFT) — Modal ringkasan alamat multi berjudul "Data Pengirim" (Multipickup) / "Data Penerima" (Multidrop), bukan "Detail Multipickup"; item bernomor mengikuti label "Muat n", bukan "Pick Up n".
+  @positive @priority-medium @REQ-050 @screen-step-3-vendor-harga @revisi-2026-12-14
   Scenario: OMS012-POS-068 - Ringkasan alamat tipe multi ditampilkan sebagai text link Lihat Detail
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga"
-    And order bertipe pengiriman "Multipickup" dengan 3 alamat pengirim
-    Then sistem menampilkan "Multipickup"
-    And sistem menampilkan "Lihat Detail"
-    When user mengklik tombol "Lihat Detail"
-    Then sistem menampilkan "Detail Multipickup"
-    And sistem menampilkan "Pick Up 1 - Kota Surabaya"
-    And sistem menampilkan "3 entri alamat"
+    And tipe pengiriman Multipickup dengan 3 alamat pengirim
+    Then sistem menampilkan text link "Lihat Detail"
+    When user mengklik link "Lihat Detail"
+    Then sistem menampilkan modal "Data Pengirim"
+    And modal memuat daftar bernomor 3 alamat Muat
 
   @positive @priority-medium @REQ-050 @screen-step-3-vendor-harga
   Scenario: OMS012-POS-069 - Tipe Normal menampilkan ringkasan alamat langsung tanpa text link
@@ -810,20 +804,14 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then user diarahkan ke halaman "Daftar Order"
     And sistem menampilkan "Review Order"
 
-  @positive @priority-high @REQ-059 @screen-daftar-order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Filter Status memuat 9 status spec + 4 status alur lelang (Menunggu Konfirmasi, Ditolak, Konfirmasi Jadwal, Menunggu Jadwal) = 13 opsi di luar "Semua Status"; "Terkirim" = enum SELESAI. Keputusan PO final.
+  @positive @priority-high @REQ-059 @screen-daftar-order @revisi-2026-12-14
   Scenario: OMS012-POS-079 - Kolom Status menampilkan sembilan status Order FTL
     Given user berada di halaman "Daftar Order"
-    When user mengklik tombol "Filter"
-    And user mengklik tombol "Status"
-    Then sistem menampilkan "Isi Data Pengiriman"
-    And sistem menampilkan "Isi Data Muatan"
-    And sistem menampilkan "Isi Data Vendor"
-    And sistem menampilkan "Review Order"
-    And sistem menampilkan "Menunggu Penugasan"
-    And sistem menampilkan "Ditugaskan"
-    And sistem menampilkan "Proses Pengiriman"
-    And sistem menampilkan "Selesai"
-    And sistem menampilkan "Dibatalkan"
+    When user membuka panel Filter dan dropdown "Status"
+    Then dropdown memuat 9 status siklus order: "Isi Data Pengiriman", "Isi Data Muatan", "Isi Data Vendor", "Review Order", "Menunggu Penugasan", "Ditugaskan", "Proses Pengiriman", "Terkirim", "Dibatalkan"
+    And dropdown juga memuat 4 status alur lelang: "Menunggu Konfirmasi", "Ditolak", "Konfirmasi Jadwal", "Menunggu Jadwal"
+    And jumlah opsi status 13 (di luar "Semua Status")
 
   @positive @priority-high @REQ-060 @screen-daftar-order
   Scenario: OMS012-POS-080 - Lanjutkan Pengisian membuka wizard pada step terakhir dengan data ter-restore
@@ -844,14 +832,12 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then user diarahkan ke halaman "Edit Order"
     And sistem menampilkan "Edit Order"
 
-  @positive @priority-high @REQ-062 @screen-daftar-order
-  Scenario: OMS012-POS-082 - Order berstatus Ditugaskan hanya dapat dilihat detailnya
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Ditugaskan"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem menampilkan "Detail"
-    And sistem menampilkan "Lihat No. Perjalanan"
-    And sistem tidak menampilkan "Edit"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Ditugaskan menampilkan Edit aktif (terbatas: Jumlah Armada & Vendor terkunci) dan "Lihat Nomor DO"; bukan lagi "hanya Detail".
+  @positive @priority-high @REQ-062 @screen-daftar-order @revisi-2026-12-14
+  Scenario: OMS012-POS-082 - Order berstatus Ditugaskan dapat dilihat detailnya dan diedit terbatas
+    Given terdapat order berstatus "Ditugaskan"
+    When user membuka menu aksi order tersebut
+    Then aksi "Detail", "Lihat Nomor DO", dan "Edit" tampil dan aktif
 
   @positive @priority-high @REQ-063 @screen-edit-order
   Scenario: OMS012-POS-083 - Jenis Pengiriman dan Tipe Pengiriman terkunci pada Edit Order
@@ -895,16 +881,16 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then user diarahkan ke halaman "Edit Order"
     And sistem menampilkan "Rina Baru"
 
-  @positive @priority-high @REQ-066 @screen-detail-order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label halaman "Order Tidak Aktif" -> "Riwayat Pembatalan"; alasan pembatalan dilihat di Detail Order (kolom alasan tidak ada di list riwayat).
+  @positive @priority-high @REQ-066 @screen-detail-order @revisi-2026-12-14
   Scenario: OMS012-POS-087 - Batalkan Order berhasil pada status Menunggu Penugasan
-    Given user berada di halaman "Detail Order"
-    And user login sebagai "Admin Shipper"
-    And order berstatus "Menunggu Penugasan"
+    Given user login sebagai Admin Shipper
+    And order berstatus "Menunggu Penugasan" dibuka pada Detail Order
     When user mengklik tombol "Batalkan Order"
-    And user mengisi field "Alasan Pembatalan" dengan "Permintaan customer dibatalkan"
-    And user mengklik tombol "Batalkan Order"
-    Then sistem menampilkan "Dibatalkan"
-    And sistem menampilkan "Permintaan customer dibatalkan"
+    And user mengisi alasan pembatalan "Permintaan customer dibatalkan"
+    And user mengklik tombol konfirmasi Batalkan Order
+    Then status order menjadi "Dibatalkan"
+    And alasan pembatalan tampil pada Detail Order dan order muncul di halaman "Riwayat Pembatalan"
 
   @positive @priority-high @REQ-067 @screen-modal-batalkan-order
   Scenario: OMS012-POS-088 - Admin shipper dapat mengakses dan mengeksekusi Batalkan Order
@@ -948,24 +934,22 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "Riwayat Perubahan"
     And sistem tidak menampilkan "Lanjutkan Pengisian"
 
-  @positive @priority-high @REQ-070 @screen-daftar-order
-  Scenario: OMS012-POS-092 - Menu aksi status Ditugaskan memuat Lihat No. Perjalanan
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Ditugaskan"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem menampilkan "Lihat No. Perjalanan"
-    And sistem menampilkan "Detail"
-    And sistem menampilkan "Riwayat Perubahan"
-    And sistem tidak menampilkan "Edit"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Aksi "Lihat No. Perjalanan" diganti "Lihat Nomor DO" (Nomor DO = identitas order, keputusan PO); Edit aktif di Ditugaskan (MATRIKS PO 2026-11-26).
+  @positive @priority-high @REQ-070 @screen-daftar-order @revisi-2026-12-14
+  Scenario: OMS012-POS-092 - Menu aksi status Ditugaskan memuat Lihat Nomor DO dan Edit aktif
+    Given terdapat order berstatus "Ditugaskan" yang memiliki Nomor DO
+    When user membuka menu aksi order tersebut
+    Then aksi "Lihat Nomor DO", "Detail", "Riwayat Perubahan" tampil
+    And aksi "Edit" aktif
 
-  @positive @priority-medium @REQ-071 @screen-riwayat-pembatalan
-  Scenario: OMS012-POS-093 - Order Tidak Aktif pada toolbar menampilkan seluruh order yang dibatalkan
-    Given user berada di halaman "Daftar Order"
-    And terdapat 3 order berstatus "Dibatalkan"
-    When user mengklik tombol "Order Tidak Aktif"
-    Then sistem menampilkan "Order Tidak Aktif"
-    And sistem menampilkan "3 baris order dibatalkan"
-    And sistem menampilkan "Alasan Pembatalan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tombol toolbar bernama "Riwayat Pembatalan" (route /order/riwayat-pembatalan), bukan "Order Tidak Aktif" (keputusan PO final); list tidak memiliki kolom "Alasan Pembatalan" (alasan ada di Detail Order dan API cancelReason).
+  @positive @priority-medium @REQ-071 @screen-riwayat-pembatalan @revisi-2026-12-14
+  Scenario: OMS012-POS-093 - Riwayat Pembatalan pada toolbar menampilkan seluruh order yang dibatalkan
+    Given terdapat 3 order berstatus Dibatalkan
+    When user mengklik tombol "Riwayat Pembatalan" pada toolbar Daftar Order
+    Then sistem menampilkan halaman "Riwayat Pembatalan Order"
+    And tabel menampilkan order berstatus Dibatalkan
+    And tabel tidak memiliki kolom "Alasan Pembatalan"
 
   @positive @priority-medium @REQ-071 @screen-riwayat-perubahan
   Scenario: OMS012-POS-094 - Riwayat Perubahan pada baris menampilkan histori order tersebut
@@ -976,69 +960,62 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "ORD67890792"
     And sistem menampilkan "2 entri perubahan"
 
-  @positive @priority-medium @REQ-072 @screen-public-tracking
-  Scenario: OMS012-POS-095 - Public tracking dengan No. Perjalanan valid menampilkan progress
-    Given user berada di halaman "Public Tracking"
-    When user mengisi field "No. Perjalanan" dengan "TRC79289802"
-    And user mengklik tombol "Lacak"
-    Then sistem menampilkan "TRC79289802"
-    And sistem menampilkan "progress perjalanan armada"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Public tracking memakai Nomor DO (bukan No. Perjalanan TRC) sebagai kunci, atau link bertoken (disengaja; tanpa verifikasi 4 digit WA).
+  @positive @priority-medium @REQ-072 @screen-public-tracking @revisi-2026-12-14
+  Scenario: OMS012-POS-095 - Public tracking dengan Nomor DO valid menampilkan progress
+    Given terdapat Nomor DO pada order yang sudah ditugaskan
+    When pengunjung anonim membuka halaman "Public Tracking" dan mengisi Nomor DO tersebut
+    And pengunjung mengklik tombol "Lacak"
+    Then sistem menampilkan kode order terkait dan progress/riwayat perjalanan
+    And sistem tidak meminta verifikasi 4 digit WhatsApp
 
-  @positive @priority-high @REQ-073 @screen-popup-no-perjalanan
-  Scenario: OMS012-POS-096 - Jumlah No. Perjalanan sama dengan Jumlah Armada order
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Ditugaskan" dengan "Jumlah Armada" bernilai "2"
-    When user mengklik tombol "Aksi baris order"
-    And user mengklik tombol "Lihat No. Perjalanan"
-    Then sistem menampilkan "Data No. Perjalanan"
-    And sistem menampilkan "2 baris No. Perjalanan"
-    And sistem menampilkan "nomor perjalanan yang unik pada setiap baris"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Baris pop up per armada; Nomor DO yang sama di unit berbeda diperbolehkan (keputusan PO), sehingga keunikan antar-baris tidak lagi diasumsikan.
+  @positive @priority-high @REQ-073 @screen-popup-no-perjalanan @revisi-2026-12-14
+  Scenario: OMS012-POS-096 - Jumlah baris pop up Data Nomor DO sama dengan Jumlah Armada order
+    Given order berstatus "Ditugaskan" dengan Jumlah Armada 2 dan Nomor DO terisi
+    When user membuka menu aksi dan memilih "Lihat Nomor DO"
+    Then sistem menampilkan pop up "Data Nomor DO"
+    And pop up memuat 2 baris, masing-masing satu armada dengan Nomor DO-nya
 
-  @positive @priority-high @REQ-074 @screen-popup-no-perjalanan
-  Scenario: OMS012-POS-097 - Order FTL menampilkan informasi No. Perjalanan
-    Given user berada di halaman "Daftar Order"
-    And terdapat order jenis "FTL" berstatus "Ditugaskan"
-    When user mengklik tombol "Aksi baris order"
-    And user mengklik tombol "Lihat No. Perjalanan"
-    Then sistem menampilkan "FTL"
-    And sistem menampilkan "TRC79289802"
-    And sistem menampilkan "Jenis Armada"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO".
+  @positive @priority-high @REQ-074 @screen-popup-no-perjalanan @revisi-2026-12-14
+  Scenario: OMS012-POS-097 - Order FTL menampilkan informasi Nomor DO
+    Given terdapat order jenis FTL berstatus "Ditugaskan" yang memiliki Nomor DO
+    When user membuka menu aksi dan memilih "Lihat Nomor DO"
+    Then pop up memuat badge "FTL"
+    And setiap baris menampilkan "<Nopol>•<Jenis Armada>" beserta Nomor DO
 
-  @positive @priority-high @REQ-075 @screen-daftar-order
-  Scenario: OMS012-POS-098 - Aksi Lihat No. Perjalanan muncul setelah proses penugasan
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Menunggu Penugasan"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem tidak menampilkan "Lihat No. Perjalanan"
-    Given vendor telah melakukan penugasan sehingga order berstatus "Ditugaskan"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem menampilkan "Lihat No. Perjalanan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Aksi baru muncul pada order Ditugaskan yang memiliki Nomor DO; tidak tampil pada order Menunggu Penugasan/draft.
+  @positive @priority-high @REQ-075 @screen-daftar-order @revisi-2026-12-14
+  Scenario: OMS012-POS-098 - Aksi Lihat Nomor DO muncul setelah proses penugasan
+    Given order awalnya berstatus "Menunggu Penugasan" dan memiliki Nomor DO
+    When user membuka menu aksi order tersebut
+    Then aksi "Lihat Nomor DO" tidak tampil
+    When vendor melakukan penugasan dan user memuat ulang Daftar Order
+    Then aksi "Lihat Nomor DO" tampil pada order tersebut
 
-  @positive @priority-high @REQ-076 @screen-popup-no-perjalanan
-  Scenario: OMS012-POS-099 - Pop up Data No. Perjalanan menampilkan data per armada
-    Given user berada di halaman "Daftar Order"
-    And pop up "Data No. Perjalanan" dalam keadaan terbuka untuk order 2 armada
-    Then sistem menampilkan "Data No. Perjalanan"
-    And sistem menampilkan "ID Order: ORD-20260607009"
-    And sistem menampilkan "TRC79289802"
-    And sistem menampilkan "L 1892 PGS"
-    And sistem menampilkan "Fuso Box"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO".
+  @positive @priority-high @REQ-076 @screen-popup-no-perjalanan @revisi-2026-12-14
+  Scenario: OMS012-POS-099 - Pop up Data Nomor DO menampilkan data per armada
+    Given pop up "Data Nomor DO" terbuka untuk order 2 armada
+    Then pop up memuat chip "ID Order: <kode order>"
+    And setiap armada punya baris "<Nopol>•<Jenis Armada>" dengan Nomor DO
+    And tombol "Salin <ID Order>", "Salin link tracking", dan "Salin <Nomor DO>" tersedia
 
-  @positive @priority-medium @REQ-077 @screen-popup-no-perjalanan
-  Scenario: OMS012-POS-100 - Icon copy menyalin No. Perjalanan ke clipboard
-    Given user berada di halaman "Daftar Order"
-    And pop up "Data No. Perjalanan" dalam keadaan terbuka untuk order 2 armada
-    When user mengklik tombol "Salin No. Perjalanan"
-    Then sistem menampilkan "Tersalin"
-    And sistem menampilkan "isi clipboard bernilai TRC79289802"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Tombol salin kini per nilai: "Salin <ID Order>", "Salin link tracking", "Salin <Nomor DO>". Run 2026-12-13 hanya memverifikasi "Salin <ID Order>" menyalin ID Order; perilaku "Salin <Nomor DO>" belum diverifikasi live.
+  @positive @priority-medium @REQ-077 @screen-popup-no-perjalanan @revisi-2026-12-14
+  Scenario: OMS012-POS-100 - Icon copy pada pop up Data Nomor DO menyalin ke clipboard
+    Given pop up "Data Nomor DO" terbuka
+    And izin clipboard diberikan pada konteks browser
+    When user mengklik tombol "Salin <Nomor DO>" pada salah satu baris
+    Then clipboard berisi Nomor DO baris tersebut
 
-  @positive @priority-medium @REQ-078 @screen-detail-order
-  Scenario: OMS012-POS-101 - Detail Order menampilkan No. Perjalanan untuk order yang sudah ditugaskan
-    Given user berada di halaman "Detail Order"
-    And order berstatus "Ditugaskan" dengan "Jumlah Armada" bernilai "2"
-    Then sistem menampilkan "No. Perjalanan"
-    And sistem menampilkan "TRC79289802"
-    And sistem menampilkan "2 baris No. Perjalanan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Detail Order tidak memuat blok No. Perjalanan/TRC; Nomor DO tampil pada Data Barang per armada.
+  @positive @priority-medium @REQ-078 @screen-detail-order @revisi-2026-12-14
+  Scenario: OMS012-POS-101 - Detail Order menampilkan Nomor DO per armada untuk order yang sudah ditugaskan
+    Given order berstatus "Ditugaskan" dengan Jumlah Armada 2 dibuka pada Detail Order
+    Then Detail Order tidak menampilkan blok "No. Perjalanan" atau nomor TRC
+    And Nomor DO tiap armada tampil pada Data Barang dan identik dengan pop up "Data Nomor DO"
 
   @positive @priority-medium @REQ-069 @screen-panel-filter
   Scenario: OMS012-POS-102 - Filter Status menyaring Daftar Order
@@ -1077,47 +1054,41 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem tidak menampilkan "Anda yakin ingin menyimpan data dalam draf?"
     And user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
 
-  @positive @priority-medium @REQ-026 @screen-step-2-data-barang
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label sub-section "Pick Up n" -> "Muat n" (live: "Alamat Muat n").
+  @positive @priority-medium @REQ-026 @screen-step-2-data-barang @revisi-2026-12-14
   Scenario: OMS012-POS-106 - Nomor DO tersedia per sub-section alamat pada tipe multi
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And order bertipe pengiriman "Multipickup" dengan 2 alamat pengirim
-    Then sistem menampilkan "Pick Up 1"
-    And sistem menampilkan "Pick Up 2"
-    And sistem menampilkan "2 field Nomor DO pada Armada 1"
-    When user mengisi field "Nomor DO Pick Up 1" dengan "DO-P1-001"
-    Then sistem menampilkan "DO-P1-001"
+    And tipe pengiriman Multipickup dengan 2 alamat pengirim
+    Then sistem menampilkan sub-section "Muat 1" dan "Muat 2" pada Armada 1
+    And setiap sub-section memiliki field "Nomor DO"
+    When user mengisi Nomor DO "DO-P1-001" pada sub-section "Muat 1"
+    Then sistem menampilkan chip "DO-P1-001"
 
-  @positive @priority-high @REQ-038 @screen-step-2-data-barang
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label sub-section kartesian "Pick Up i x Drop Off j" -> "Muat i x Bongkar j" (live: "Alamat Muat i / Alamat Bongkar j").
+  @positive @priority-high @REQ-038 @screen-step-2-data-barang @revisi-2026-12-14
   Scenario: OMS012-POS-107 - Multipoint merender sub-section kartesian Pick Up kali Drop Off
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
-    And order bertipe pengiriman "Multipoint" dengan 2 alamat pengirim dan 2 alamat penerima
-    Then sistem menampilkan "4 sub-section alamat pada Armada 1"
-    And sistem menampilkan "Pick Up 1"
-    And sistem menampilkan "Drop Off 2"
-    And sistem menampilkan "Tambahkan Asuransi"
+    And tipe pengiriman Multipoint dengan 2 alamat pengirim dan 2 alamat penerima
+    Then Armada 1 menampilkan 4 sub-section kombinasi Muat i dan Bongkar j (Muat 1/Bongkar 1 s.d. Muat 2/Bongkar 2)
+    And checkbox "Tambahkan Asuransi" tetap di level armada
 
-  @positive @priority-high @REQ-057 @screen-detail-order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Teks petunjuk kontrol 3D berubah menjadi "Drag: putar 360° • Panah keyboard / tombol: geser • Scroll: zoom • Klik 2×: reset • Klik pintu: buka/tutup". (Bagian tab "Armada 1" TIDAK diubah: gap desain POS-060, menunggu keputusan.)
+  @positive @priority-high @REQ-057 @screen-detail-order @revisi-2026-12-14
   Scenario: OMS012-POS-108 - Pop up Visualisasi Muatan dapat dibuka dari Detail Order
-    Given user berada di halaman "Detail Order"
-    Then sistem menampilkan "Visualisasi Muatan"
+    Given add-on Auto Stuffing aktif dan order FTL dibuka pada Detail Order
     When user mengklik tombol "Visualisasi Muatan"
-    Then sistem menampilkan "Armada 1"
-    And sistem menampilkan "Berat Terpakai"
-    And sistem menampilkan "Drag: putar 360° • Scroll: zoom • Klik 2×: reset"
+    Then pop up menampilkan tab "Armada 1" dan "Berat Terpakai"
+    And kanvas menampilkan petunjuk "Drag: putar 360° • Panah keyboard / tombol: geser • Scroll: zoom • Klik 2×: reset • Klik pintu: buka/tutup"
 
-  @positive @priority-low @REQ-001 @screen-daftar-order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Shell live: brand "Prahu Hub - OMS1" (rebrand), tidak ada widget "Kuota Order" (diganti "Kuota Penggunaan 0/300" di sidebar), badge role sesuai akun login (Administrator); akun uji Admin, bukan Staff Operasional.
+  @positive @priority-low @REQ-001 @screen-daftar-order @revisi-2026-12-14
   Scenario: OMS012-POS-109 - Shell global dan breadcrumb tersedia pada halaman modul
-    Given user berada di halaman "Daftar Order"
-    Then sistem menampilkan "Mentari Sumber Kertas"
-    And sistem menampilkan "Order"
-    And sistem menampilkan "Kuota Order"
-    And sistem menampilkan "Staff Operasional"
-    And sistem menampilkan "Beranda > Daftar Order"
-    When user mengklik tombol "Buat Order"
-    Then sistem menampilkan "Beranda > Daftar Order > Buat Order"
-  # ---------------------------------------------------------------------------
-  # PART 3/4 — KATEGORI: NEGATIVE (OMS012-NEG-001 s.d. OMS012-NEG-088)
-  # ---------------------------------------------------------------------------
+    Given user terautentikasi (akun uji Admin Utama)
+    When user membuka halaman "Daftar Order"
+    Then sistem menampilkan brand "Prahu Hub - OMS1" dan menu "Order"
+    And sidebar menampilkan "Kuota Penggunaan"
+    And header menampilkan badge role sesuai akun login
+    And breadcrumb "Beranda > Daftar Order"
 
   @negative @priority-medium @REQ-001 @screen-edit-order
   Scenario: OMS012-NEG-001 - Order FTL tidak boleh memakai istilah Kontainer pada card Data Barang
@@ -1202,13 +1173,14 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "Jumlah Armada minimal 1"
     And user diarahkan ke halaman "Buat Order - Step 1 Data Pengiriman"
 
-  @negative @priority-high @REQ-010 @screen-step-1-data-pengiriman
-  Scenario: OMS012-NEG-011 - Tipe Pengiriman tidak memuat opsi di luar empat nilai valid
+  # revisi 2026-12-14 (SPEC-DRIFT) — Select/dropdown Tipe Pengiriman tidak ada; Tipe auto-derive. Premis diganti: nilai paragraf hanya salah satu dari empat nilai valid untuk kombinasi baris Muat/Bongkar manapun.
+  @negative @priority-high @REQ-010 @screen-step-1-data-pengiriman @revisi-2026-12-14
+  Scenario: OMS012-NEG-011 - Tipe Pengiriman tidak memuat nilai di luar empat nilai valid
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    When user mengklik tombol "Tipe Pengiriman"
-    Then sistem tidak menampilkan "Multipick"
-    And sistem tidak menampilkan "Multi Drop"
-    And sistem tidak menampilkan "Regular"
+    Then sistem tidak menampilkan select "Tipe Pengiriman"
+    When user menambah lokasi Muat dan lokasi Bongkar
+    Then paragraf Tipe Pengiriman hanya bernilai salah satu dari "Normal", "Multipickup", "Multidrop", "Multipoint"
+    And sistem tidak menampilkan "Multipick", "Multi Drop", atau "Regular"
 
   @negative @priority-high @REQ-011 @screen-step-1-data-pengiriman
   Scenario: OMS012-NEG-012 - Field wilayah hasil auto-draft tidak dapat diedit manual
@@ -1226,31 +1198,37 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "field Kota/Kab. Asal dalam keadaan kosong"
     And sistem tidak menampilkan "Kota Surabaya"
 
-  @negative @priority-high @REQ-013 @screen-step-1-data-pengiriman
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tipe Multipickup dipicu otomatis oleh jumlah baris Muat; pesan literal "Minimal 2 alamat pengirim..." tidak ada, live memakai validasi field wajib pada blok Muat 2 (maksud: baris Muat tambahan tidak boleh kosong).
+  @negative @priority-high @REQ-013 @screen-step-1-data-pengiriman @revisi-2026-12-14
   Scenario: OMS012-NEG-014 - Multipickup dengan hanya satu alamat pengirim ditahan
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    When user memilih "Tipe Pengiriman" dengan "Multipickup"
-    And user mengisi seluruh field wajib pada "Pick Up 1"
-    And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "Minimal 2 alamat pengirim untuk tipe Multipickup"
+    And user menambah lokasi Muat sehingga Tipe Pengiriman otomatis "Multipickup"
+    And hanya Muat 1 yang terisi
+    When user mengklik tombol "Selanjutnya"
+    Then sistem menampilkan "Drop Point Asal harus dipilih" pada blok Muat 2
     And user diarahkan ke halaman "Buat Order - Step 1 Data Pengiriman"
 
-  @negative @priority-high @REQ-013 @screen-step-1-data-pengiriman
-  Scenario: OMS012-NEG-015 - Menghapus Drop Off hingga tersisa satu pada Multidrop ditolak
+  # revisi 2026-12-14 (SPEC-DRIFT) — Dengan Tipe auto-derive, menghapus blok hingga tersisa satu bukan kesalahan: baris dihapus dan Tipe kembali Normal (tombol hapus tersedia di semua baris saat >=2).
+  @negative @priority-high @REQ-013 @screen-step-1-data-pengiriman @revisi-2026-12-14
+  Scenario: OMS012-NEG-015 - Menghapus Bongkar hingga tersisa satu pada Multidrop mengembalikan Tipe Pengiriman menjadi Normal
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
-    And order bertipe pengiriman "Multidrop" dengan 2 blok "Drop Off"
-    Then sistem tidak menampilkan "tombol hapus pada Drop Off 1"
-    When user mengklik tombol "Hapus Drop Off 2"
-    Then sistem menampilkan "Minimal 2 alamat penerima untuk tipe Multidrop"
-    And sistem menampilkan "Drop Off 2"
+    And order bertipe pengiriman "Multidrop" dengan 2 blok "Bongkar"
+    Then tombol hapus tersedia pada blok "Bongkar 1" dan "Bongkar 2"
+    When user mengklik tombol "Hapus Bongkar 2"
+    Then sistem tidak menampilkan "Bongkar 2"
+    And sistem menampilkan paragraf "Tipe Pengiriman: Normal"
 
-  @negative @priority-high @REQ-014 @screen-step-1-data-pengiriman
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tidak ada field/pesan "Tipe Pengiriman harus diisi" (Tipe auto-derive); Selanjutnya enabled dan validasi muncul saat diklik; pesan live: Jenis Armada harus dipilih, Jumlah Armada harus diisi, Drop Point harus dipilih, PIC Pengirim harus diisi, No. WhatsApp PIC harus diisi.
+  @negative @priority-high @REQ-014 @screen-step-1-data-pengiriman @revisi-2026-12-14
   Scenario: OMS012-NEG-016 - Selanjutnya dengan field wajib kosong ditahan
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
     And seluruh field wajib Step 1 masih kosong
     When user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "Tipe Pengiriman harus diisi"
-    And sistem menampilkan "Drop Point Asal harus diisi"
+    Then sistem menampilkan "Jenis Armada harus dipilih"
+    And sistem menampilkan "Jumlah Armada harus diisi"
+    And sistem menampilkan "Drop Point Asal harus dipilih"
+    And sistem menampilkan "PIC Pengirim harus diisi" dan "No. WhatsApp PIC harus diisi"
+    And sistem tidak menampilkan "Tipe Pengiriman harus diisi"
     And user diarahkan ke halaman "Buat Order - Step 1 Data Pengiriman"
 
   @negative @priority-high @REQ-015 @screen-step-1-data-pengiriman
@@ -1522,7 +1500,8 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "3 SKU tetap ada pada order"
     And sistem tidak menampilkan "Belum ada barang"
 
-  @negative @priority-high @REQ-045 @screen-step-1-data-pengiriman
+  # bug-candidate REG-06 (regresi 2026-12-14) — FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2.
+  @negative @priority-high @REQ-045 @screen-step-1-data-pengiriman @bug-candidate-REG-06
   Scenario: OMS012-NEG-047 - Step 1 tidak boleh tetap menampilkan nilai armada lama setelah Terapkan
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
     And order memiliki "Jenis Armada" bernilai "Tronton Box" dan "Jumlah Armada" bernilai "2"
@@ -1656,14 +1635,13 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then user diarahkan ke halaman "Daftar Order"
     And sistem tidak menampilkan "Menunggu Penugasan pada baris pertama tabel"
 
-  @negative @priority-high @REQ-059 @screen-panel-filter
-  Scenario: OMS012-NEG-063 - Dropdown Status tidak memuat status di luar sembilan nilai
-    Given user berada di halaman "Daftar Order"
-    When user mengklik tombol "Filter"
-    And user mengklik tombol "Status"
-    Then sistem tidak menampilkan "Menunggu Pembayaran"
-    And sistem tidak menampilkan "Draft"
-    And sistem tidak menampilkan "Kadaluarsa"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Spec lama "tepat 9 status" tidak berlaku; PO menetapkan 9 status spec + 4 status alur lelang; status asing lain tetap tidak boleh ada.
+  @negative @priority-high @REQ-059 @screen-panel-filter @revisi-2026-12-14
+  Scenario: OMS012-NEG-063 - Dropdown Status hanya memuat sembilan status spec ditambah empat status alur lelang
+    Given user berada di panel Filter Daftar Order
+    When user membuka dropdown "Status"
+    Then sistem tidak menampilkan "Menunggu Pembayaran" dan "Kadaluarsa"
+    And dropdown memuat 13 opsi status (9 status spec + "Menunggu Konfirmasi", "Ditolak", "Konfirmasi Jadwal", "Menunggu Jadwal")
 
   @negative @priority-high @REQ-060 @screen-step-2-data-barang
   Scenario: OMS012-NEG-064 - Restore draft tidak boleh menghitung ulang Auto Stuffing secara otomatis
@@ -1675,23 +1653,25 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "Armada 1 berisi 500 koli SKU-PPR-001"
     And sistem tidak menampilkan "Simulasi ulang kebutuhan unit dari muatan order ini. Terapkan untuk ubah data order."
 
-  @negative @priority-high @REQ-061 @screen-daftar-order
-  Scenario: OMS012-NEG-065 - Order berstatus Proses Pengiriman tidak menampilkan aksi Edit
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Proses Pengiriman"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem tidak menampilkan "Edit"
-    And sistem tidak menampilkan "Lanjutkan Pengisian"
-    And sistem menampilkan "Detail"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Menu Aksi Proses Pengiriman: Edit aktif (field sebagian terkunci), Batalkan Order disabled, Lanjutkan Pengisian disabled (MATRIKS PO 2026-11-26).
+  @negative @priority-high @REQ-061 @screen-daftar-order @revisi-2026-12-14
+  Scenario: OMS012-NEG-065 - Order berstatus Proses Pengiriman menampilkan Edit aktif dan Batalkan Order nonaktif
+    Given terdapat order berstatus "Proses Pengiriman"
+    When user membuka menu aksi order tersebut
+    Then aksi "Edit" aktif
+    And aksi "Batalkan Order" dan "Lanjutkan Pengisian" tampil dalam keadaan disabled
+    And aksi "Detail" tampil
 
-  @negative @priority-high @REQ-062 @screen-edit-order
-  Scenario: OMS012-NEG-066 - Akses URL Edit Order untuk order Ditugaskan ditolak
-    Given user berada di halaman "Daftar Order"
-    And terdapat order "ORD67890792" berstatus "Ditugaskan"
-    When user membuka URL "/order/ORD67890792/edit"
-    Then sistem menampilkan "Order tidak dapat diedit pada status ini"
-    And user diarahkan ke halaman "Detail Order"
-    And sistem tidak menampilkan "Edit Order"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Hanya order Dibatalkan yang URL Edit-nya ditolak/dialihkan ke Detail; Ditugaskan boleh diedit dengan Jumlah Armada & Vendor terkunci (MATRIKS PO 2026-11-26).
+  @negative @priority-high @REQ-062 @screen-edit-order @revisi-2026-12-14
+  Scenario: OMS012-NEG-066 - Akses URL Edit Order: order Ditugaskan membuka halaman Edit (field terkunci), order Dibatalkan dialihkan ke Detail
+    Given order "ORD6963359710" berstatus "Ditugaskan"
+    When user membuka URL Edit order tersebut
+    Then user melihat halaman "Edit Order"
+    And field "Jumlah Armada" dan pemilihan Vendor dalam keadaan terkunci
+    When user membuka URL Edit order berstatus "Dibatalkan"
+    Then user diarahkan ke halaman "Detail Order"
+    And tombol "Edit Order" tidak tampil
 
   @negative @priority-high @REQ-063 @screen-edit-order
   Scenario: OMS012-NEG-067 - Tipe Pengiriman tidak dapat diubah dari halaman Edit Order
@@ -1709,23 +1689,22 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "Jumlah Armada harus diisi"
     And user diarahkan ke halaman "Edit Order"
 
-  @negative @priority-high @REQ-065 @screen-edit-order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tombol konfirmasi pada dialog simpan edit bernama "Simpan" (bukan "Ya"); dialog: "Anda yakin ingin menyimpan perubahan?" dengan tombol Batal/Simpan; tanpa request tulis sebelum konfirmasi.
+  @negative @priority-high @REQ-065 @screen-edit-order @revisi-2026-12-14
   Scenario: OMS012-NEG-069 - Simpan pada Edit Order tidak boleh tersimpan tanpa konfirmasi
-    Given user berada di halaman "Edit Order"
-    And user telah mengubah field "Harga" dengan "20000000"
+    Given terdapat perubahan pada field Harga di Edit Order
     When user mengklik tombol "Simpan"
-    Then sistem menampilkan "dialog konfirmasi penyimpanan perubahan"
-    And user diarahkan ke halaman "Edit Order"
-    And sistem tidak menampilkan "Perubahan berhasil disimpan"
+    Then sistem menampilkan dialog "Anda yakin ingin menyimpan perubahan?" dengan tombol "Batal" dan "Simpan"
+    And belum ada request tulis dan user tetap di halaman "Edit Order"
 
-  @negative @priority-high @REQ-066 @screen-daftar-order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Batalkan Order pada Proses Pengiriman tampil tetapi disabled (bukan tidak dirender); aksi "Lihat No. Perjalanan" diganti "Lihat Nomor DO" yang hanya muncul bila order memiliki Nomor DO.
+  @negative @priority-high @REQ-066 @screen-daftar-order @revisi-2026-12-14
   Scenario: OMS012-NEG-070 - Batalkan Order tidak tersedia pada status Proses Pengiriman
-    Given user berada di halaman "Daftar Order"
-    And user login sebagai "Admin Shipper"
-    And terdapat order berstatus "Proses Pengiriman"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem tidak menampilkan "Batalkan Order"
-    And sistem menampilkan "Lihat No. Perjalanan"
+    Given user login sebagai Admin Shipper
+    And terdapat order berstatus "Proses Pengiriman" yang memiliki Nomor DO
+    When user membuka menu aksi order tersebut
+    Then aksi "Batalkan Order" tampil dalam keadaan disabled
+    And aksi "Lihat Nomor DO" tampil
 
   @negative @priority-high @REQ-066 @screen-daftar-order
   Scenario: OMS012-NEG-071 - Order berstatus Dibatalkan tidak dapat dibatalkan ulang maupun diedit
@@ -1772,22 +1751,23 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "Alasan Pembatalan harus diisi"
     And sistem tidak menampilkan "Dibatalkan"
 
-  @negative @priority-high @REQ-069 @screen-daftar-order
-  Scenario: OMS012-NEG-076 - Menu aksi status draft tidak memuat Edit
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Isi Data Vendor"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem tidak menampilkan "Edit"
-    And sistem tidak menampilkan "Lihat No. Perjalanan"
-    And sistem menampilkan "Lanjutkan Pengisian"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Pada status draft menu Edit = jalur Lanjutkan Pengisian dan keduanya aktif; Order Kembali disabled; tanpa Lihat Nomor DO (MATRIKS PO 2026-11-26).
+  @negative @priority-high @REQ-069 @screen-daftar-order @revisi-2026-12-14
+  Scenario: OMS012-NEG-076 - Menu aksi status draft memuat Lanjutkan Pengisian dan Edit aktif
+    Given terdapat order berstatus "Isi Data Vendor"
+    When user membuka menu aksi order tersebut
+    Then aksi "Lanjutkan Pengisian" dan "Edit" aktif
+    And aksi "Order Kembali" tampil dalam keadaan disabled
+    And aksi "Lihat Nomor DO" tidak tampil
 
-  @negative @priority-high @REQ-070 @screen-daftar-order
-  Scenario: OMS012-NEG-077 - Menu aksi status Ditugaskan tidak memuat Edit
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Ditugaskan"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem tidak menampilkan "Edit"
-    And sistem menampilkan "Lihat No. Perjalanan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Ditugaskan: Edit aktif (Jumlah Armada & Vendor terkunci) sesuai MATRIKS PO; "Lihat No. Perjalanan" diganti "Lihat Nomor DO".
+  @negative @priority-high @REQ-070 @screen-daftar-order @revisi-2026-12-14
+  Scenario: OMS012-NEG-077 - Menu aksi status Ditugaskan memuat Edit aktif dan Lihat Nomor DO
+    Given terdapat order berstatus "Ditugaskan"
+    When user membuka menu aksi order tersebut
+    Then aksi "Edit" aktif
+    And aksi "Lihat Nomor DO" tampil
+    And aksi "Lanjutkan Pengisian" tampil dalam keadaan disabled
 
   @negative @priority-medium @REQ-071 @screen-riwayat-perubahan
   Scenario: OMS012-NEG-078 - Riwayat Perubahan tidak menampilkan histori order lain
@@ -1798,30 +1778,28 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "ORD67890792"
     And sistem tidak menampilkan "ORD67890793"
 
-  @negative @priority-medium @REQ-072 @screen-public-tracking
-  Scenario: OMS012-NEG-079 - Public tracking dengan nomor perjalanan tidak valid
-    Given user berada di halaman "Public Tracking"
-    When user mengisi field "No. Perjalanan" dengan "TRC00000000"
-    And user mengklik tombol "Lacak"
-    Then sistem menampilkan "No. Perjalanan tidak ditemukan"
-    And sistem tidak menampilkan "progress perjalanan armada"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Pesan tidak ditemukan live berisi "Nomor DO" ("... tidak ditemukan. Pastikan Nomor DO yang Anda masukkan sudah benar"); URL /tracking?do=<nilai>; kunci = Nomor DO.
+  @negative @priority-medium @REQ-072 @screen-public-tracking @revisi-2026-12-14
+  Scenario: OMS012-NEG-079 - Public tracking dengan Nomor DO tidak valid
+    Given halaman public tracking dapat diakses tanpa autentikasi
+    When pengunjung mengisi Nomor DO "TRC00000000" dan mengklik tombol "Lacak"
+    Then sistem menampilkan pesan "tidak ditemukan" dengan petunjuk "Pastikan Nomor DO yang Anda masukkan sudah benar"
+    And tidak ada kartu hasil tracking
 
-  @negative @priority-high @REQ-073 @screen-popup-no-perjalanan
-  Scenario: OMS012-NEG-080 - No. Perjalanan tidak dapat diinput atau diedit manual
-    Given user berada di halaman "Daftar Order"
-    And pop up "Data No. Perjalanan" dalam keadaan terbuka untuk order 2 armada
-    When user mengisi field "No. Perjalanan" dengan "TRC-MANUAL-01"
-    Then sistem tidak menampilkan "TRC-MANUAL-01"
-    And sistem menampilkan "TRC79289802"
-    And sistem tidak menampilkan "field input No. Perjalanan yang dapat diketik"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Nomor DO diisi user di wizard Step 2 (bukan di pop up) dan pop up bersifat read-only.
+  @negative @priority-high @REQ-073 @screen-popup-no-perjalanan @revisi-2026-12-14
+  Scenario: OMS012-NEG-080 - Nomor DO pada pop up Data Nomor DO tidak dapat diinput atau diedit manual
+    Given pop up "Data Nomor DO" terbuka untuk order 2 armada
+    Then pop up tidak menyediakan field untuk mengisi atau mengedit Nomor DO
+    And setiap baris hanya menampilkan Nomor DO dan tombol salin
 
-  @negative @priority-high @REQ-074 @screen-daftar-order
-  Scenario: OMS012-NEG-081 - Order jenis LTL tidak menampilkan aksi Lihat No. Perjalanan
-    Given user berada di halaman "Daftar Order"
-    And terdapat order jenis "LTL" berstatus "Ditugaskan"
-    When user mengklik tombol "Aksi baris order"
-    Then sistem tidak menampilkan "Lihat No. Perjalanan"
-    And sistem menampilkan "Detail"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Aksi lama tidak ada di menu mana pun (lulus secara vakum); order LTL Ditugaskan yang memiliki Nomor DO menampilkan "Lihat Nomor DO".
+  @negative @priority-high @REQ-074 @screen-daftar-order @revisi-2026-12-14
+  Scenario: OMS012-NEG-081 - Aksi Lihat No. Perjalanan tidak ada pada order jenis apa pun; LTL Ditugaskan memakai Lihat Nomor DO
+    Given terdapat order jenis LTL berstatus "Ditugaskan" yang memiliki Nomor DO
+    When user membuka menu aksi order tersebut
+    Then aksi "Lihat No. Perjalanan" tidak tampil
+    And aksi "Lihat Nomor DO" dan "Detail" tampil
 
   @negative @priority-high @REQ-075 @screen-daftar-order
   Scenario: OMS012-NEG-082 - Status Menunggu Penugasan tidak memuat Lihat No. Perjalanan
@@ -1831,14 +1809,12 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem tidak menampilkan "Lihat No. Perjalanan"
     And sistem menampilkan "Edit"
 
-  @negative @priority-high @REQ-076 @screen-popup-no-perjalanan
-  Scenario: OMS012-NEG-083 - Jumlah baris pop up tidak boleh berbeda dari jumlah armada
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Ditugaskan" dengan "Jumlah Armada" bernilai "3"
-    When user mengklik tombol "Aksi baris order"
-    And user mengklik tombol "Lihat No. Perjalanan"
-    Then sistem tidak menampilkan "2 baris No. Perjalanan"
-    And sistem menampilkan "3 baris No. Perjalanan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO".
+  @negative @priority-high @REQ-076 @screen-popup-no-perjalanan @revisi-2026-12-14
+  Scenario: OMS012-NEG-083 - Jumlah baris pop up Data Nomor DO tidak boleh berbeda dari jumlah armada
+    Given order berstatus "Ditugaskan" dengan Jumlah Armada 3
+    When user membuka menu aksi dan memilih "Lihat Nomor DO"
+    Then pop up "Data Nomor DO" memuat tepat 3 baris
 
   @negative @priority-medium @REQ-077 @screen-popup-no-perjalanan
   Scenario: OMS012-NEG-084 - Penyalinan tanpa umpan balik visual dianggap gagal
@@ -1849,13 +1825,12 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem tidak menampilkan "clipboard dalam keadaan kosong"
     And sistem menampilkan "Tersalin"
 
-  @negative @priority-medium @REQ-078 @screen-detail-order
-  Scenario: OMS012-NEG-085 - Detail Order yang belum ditugaskan tidak menampilkan No. Perjalanan
-    Given user berada di halaman "Detail Order"
-    And order berstatus "Menunggu Penugasan"
-    Then sistem tidak menampilkan "No. Perjalanan"
-    And sistem tidak menampilkan "TRC79289802"
-    And sistem menampilkan "Menunggu Penugasan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Blok No. Perjalanan tidak ada di Detail manapun; Nomor DO isian wizard tampil sebagai bagian Data Barang pada semua status.
+  @negative @priority-medium @REQ-078 @screen-detail-order @revisi-2026-12-14
+  Scenario: OMS012-NEG-085 - Detail Order yang belum ditugaskan tidak menampilkan blok No. Perjalanan
+    Given order berstatus "Menunggu Penugasan" dibuka pada Detail Order
+    Then Detail Order tidak menampilkan blok "No. Perjalanan"
+    And status tampil "Menunggu Penugasan"
 
   @negative @priority-high @REQ-067 @screen-daftar-order
   Scenario: OMS012-NEG-086 - Guest tidak dapat mengakses URL Daftar Order
@@ -1916,13 +1891,15 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem tidak menampilkan "No. WhatsApp PIC tidak valid"
     And user diarahkan ke halaman "Buat Order - Step 2 Data Barang"
 
-  @edge @priority-medium @REQ-009 @screen-step-1-data-pengiriman
-  Scenario: OMS012-EDG-005 - No. WhatsApp PIC sepanjang sembilan digit ditolak
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO final 2026-12-14: panjang No. WhatsApp PIC tidak divalidasi (dibiarkan). 9 digit tidak ditolak; huruf dibuang; dipotong 15 digit. Bukan bug, bukan tiket.
+  @edge @priority-medium @REQ-009 @screen-step-1-data-pengiriman @revisi-2026-12-14
+  Scenario: OMS012-EDG-005 - No. WhatsApp PIC sepanjang sembilan digit diterima (panjang tidak divalidasi)
     Given user berada di halaman "Buat Order - Step 1 Data Pengiriman"
+    And field wajib lainnya sudah terisi
     When user mengisi field "No. WhatsApp PIC" dengan "081234567"
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "No. WhatsApp PIC tidak valid"
-    And user diarahkan ke halaman "Buat Order - Step 1 Data Pengiriman"
+    Then sistem tidak menampilkan pesan validasi pada "No. WhatsApp PIC"
+    And user diarahkan ke halaman "Buat Order - Step 2 Data Barang"
 
   @edge @priority-low @REQ-009 @screen-step-1-data-pengiriman
   Scenario: OMS012-EDG-006 - PIC Pengirim sepanjang seratus karakter diterima
@@ -2181,7 +2158,8 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "SKU-PPR-001"
     And sistem menampilkan "tombol Hitung Ulang Armada dalam keadaan nonaktif"
 
-  @edge @priority-high @REQ-037 @screen-step-2-data-barang
+  # bug-candidate REG-06 (regresi 2026-12-14) — FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2.
+  @edge @priority-high @REQ-037 @screen-step-2-data-barang @bug-candidate-REG-06
   Scenario: OMS012-EDG-036 - Muatan yang tepat memenuhi kapasitas satu armada
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
     And "Jumlah Armada" bernilai "2" dengan jenis armada "Tronton Box" berkapasitas "20.000 kg / 60 m³"
@@ -2213,7 +2191,8 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "Pick Up 2 menerima 3 koli"
     And sistem menampilkan "Pick Up 3 menerima 3 koli"
 
-  @edge @priority-medium @REQ-038 @screen-step-2-data-barang
+  # bug-candidate REG-06 (regresi 2026-12-14) — FND-OMS012-R1 reproduce: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2.
+  @edge @priority-medium @REQ-038 @screen-step-2-data-barang @bug-candidate-REG-06
   Scenario: OMS012-EDG-039 - Satu koli untuk dua alamat menempatkan seluruhnya pada alamat pertama
     Given user berada di halaman "Buat Order - Step 2 Data Barang"
     And order bertipe pengiriman "Multidrop" dengan 2 alamat penerima
@@ -2294,13 +2273,15 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem tidak menampilkan "Tanggal Permintaan Muat tidak boleh di masa lalu"
     And user diarahkan ke halaman "Buat Order - Step 4 Review"
 
-  @edge @priority-medium @REQ-048 @screen-step-3-vendor-harga
-  Scenario: OMS012-EDG-048 - Tanggal Permintaan Muat di masa lalu ditolak
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO final 2026-12-14: tanggal muat masa lalu diperbolehkan; picker tidak menonaktifkan tanggal lampau. Bukan bug.
+  @edge @priority-medium @REQ-048 @screen-step-3-vendor-harga @revisi-2026-12-14
+  Scenario: OMS012-EDG-048 - Tanggal Permintaan Muat di masa lalu diterima
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga"
-    When user mengisi field "Tanggal Permintaan Muat" dengan "01/01/2020 08:00"
+    And field wajib Step 3 lainnya sudah terisi
+    When user memilih Tanggal Permintaan Muat di masa lalu
     And user mengklik tombol "Selanjutnya"
-    Then sistem menampilkan "Tanggal Permintaan Muat tidak boleh di masa lalu"
-    And user diarahkan ke halaman "Buat Order - Step 3 Vendor dan Harga"
+    Then sistem tidak menampilkan pesan error pada "Tanggal Permintaan Muat"
+    And user diarahkan ke halaman "Buat Order - Step 4 Review"
 
   @edge @priority-medium @REQ-049 @screen-step-3-vendor-harga
   Scenario: OMS012-EDG-049 - Waktu Perjalanan satu jam diterima dan nol ditolak
@@ -2323,7 +2304,8 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "PPN (100%)"
     And sistem tidak menampilkan "PPN tidak valid"
 
-  @edge @priority-medium @REQ-051 @screen-step-3-vendor-harga
+  # bug-candidate REG-07 (regresi 2026-12-14) — PPh 101% diterima UI (Total Rp 0); server menolak >100 (400, batas 0..100), UI tidak memvalidasi.
+  @edge @priority-medium @REQ-051 @screen-step-3-vendor-harga @bug-candidate-REG-07
   Scenario: OMS012-EDG-051 - PPh melebihi seratus persen ditolak
     Given user berada di halaman "Buat Order - Step 3 Vendor dan Harga"
     And user telah mencentang checkbox "Gunakan komponen harga"
@@ -2362,25 +2344,20 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     Then sistem menampilkan "Dibatalkan"
     And sistem tidak menampilkan "Alasan Pembatalan harus diisi"
 
-  @edge @priority-medium @REQ-076 @screen-popup-no-perjalanan
-  Scenario: OMS012-EDG-055 - Order dengan satu armada menghasilkan satu baris No. Perjalanan
-    Given user berada di halaman "Daftar Order"
-    And terdapat order berstatus "Ditugaskan" dengan "Jumlah Armada" bernilai "1"
-    When user mengklik tombol "Aksi baris order"
-    And user mengklik tombol "Lihat No. Perjalanan"
-    Then sistem menampilkan "1 baris No. Perjalanan"
-    And sistem menampilkan "Data No. Perjalanan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO".
+  @edge @priority-medium @REQ-076 @screen-popup-no-perjalanan @revisi-2026-12-14
+  Scenario: OMS012-EDG-055 - Order dengan satu armada menghasilkan satu baris pada pop up Data Nomor DO
+    Given order berstatus "Ditugaskan" dengan Jumlah Armada 1
+    When user membuka menu aksi dan memilih "Lihat Nomor DO"
+    Then pop up "Data Nomor DO" memuat tepat 1 baris
 
-  @edge @priority-high @REQ-073 @screen-edit-order
-  Scenario: OMS012-EDG-056 - Mengubah Jumlah Armada sebelum penugasan menyesuaikan jumlah No. Perjalanan
-    Given user berada di halaman "Edit Order"
-    And order berstatus "Menunggu Penugasan" dengan "Jumlah Armada" bernilai "2"
-    When user mengisi field "Jumlah Armada" dengan "4"
-    And user mengklik tombol "Simpan"
-    And user mengklik tombol "Simpan"
-    Given vendor telah melakukan penugasan sehingga order berstatus "Ditugaskan"
-    When user mengklik tombol "Lihat No. Perjalanan"
-    Then sistem menampilkan "4 baris No. Perjalanan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO". Premis tetap (tersimpan: Jumlah Armada 3->4 = Detail 4); verifikasi baris pop up setelah penugasan tetap butuh Tambah Penugasan (oms017).
+  @edge @priority-high @REQ-073 @screen-edit-order @revisi-2026-12-14
+  Scenario: OMS012-EDG-056 - Mengubah Jumlah Armada sebelum penugasan menyesuaikan jumlah baris Nomor DO
+    Given order berstatus "Menunggu Penugasan" dengan Jumlah Armada 2
+    When user mengubah "Jumlah Armada" menjadi 4 dan menyimpan perubahan dengan konfirmasi
+    And vendor melakukan penugasan lalu user memilih "Lihat Nomor DO"
+    Then pop up "Data Nomor DO" memuat 4 baris
 
   @edge @priority-medium @REQ-077 @screen-popup-no-perjalanan
   Scenario: OMS012-EDG-057 - Nilai hasil salin identik dengan yang ditampilkan
@@ -2622,14 +2599,13 @@ Feature: OMS-012 Order FTL dengan Add-on Auto Stuffing
     And sistem menampilkan "Berat Terpakai"
     And sistem menampilkan "halaman selesai dirender di bawah 5 detik"
 
-  @stress @priority-medium @REQ-071 @screen-riwayat-pembatalan
-  Scenario: OMS012-STR-025 - Order Tidak Aktif berisi lima ribu order
-    Given user berada di halaman "Daftar Order"
-    And terdapat 5000 order berstatus "Dibatalkan"
-    When user mengklik tombol "Order Tidak Aktif"
-    Then sistem menampilkan "Order Tidak Aktif"
-    And sistem menampilkan "paginasi daftar order tidak aktif"
-    And sistem menampilkan "halaman selesai dirender di bawah 5 detik"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label "Order Tidak Aktif" -> "Riwayat Pembatalan Order" (keputusan PO final).
+  @stress @priority-medium @REQ-071 @screen-riwayat-pembatalan @revisi-2026-12-14
+  Scenario: OMS012-STR-025 - Riwayat Pembatalan berisi lima ribu order
+    Given terdapat 5.000 order berstatus Dibatalkan
+    When user mengklik tombol "Riwayat Pembatalan"
+    Then sistem menampilkan halaman "Riwayat Pembatalan Order" dengan paginasi
+    And halaman selesai dirender dalam waktu kurang dari 5 detik
 
   @stress @priority-low @REQ-071 @screen-riwayat-perubahan
   Scenario: OMS012-STR-026 - Riwayat Perubahan berisi seribu entri

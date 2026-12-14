@@ -64,3 +64,8 @@ Tidak ada scenario duplikat yang dibuang. Scenario yang mirip tetap dipertahanka
 
 - Saat implementasi Playwright, tambahkan fixture data eksplisit untuk status order: ditugaskan, belum ditugaskan, dibatalkan, selesai muat, selesai bongkar, melewati SLA, dan belum ada pencatatan H-1.
 - Untuk validasi visual peta, gunakan assertion berbasis label/legend dan data layer bila tersedia, bukan hanya screenshot.
+
+
+## Addendum - 2026-12-14 (regresi tahap 4)
+
+Total skenario tetap **39**. Tidak ada ekspektasi diubah (tidak ada SPEC-DRIFT). Catatan/tag bug-candidate ditambahkan pada NEG-002 (FND-OMS2324-02), NEG-003 (FND-OMS2324-03, tag di `.feature`), EDG-007 (DASH-PER-01); NEG-005 blocked (data akun, perlu keputusan jalur vendor). Selector-map dashboard diperbarui (chip Monitoring `border-blue-500 bg-blue-50`, kalender flatpickr, keterisian bukan `<meter>`). Rincian: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.

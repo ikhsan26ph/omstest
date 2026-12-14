@@ -1182,7 +1182,7 @@
       "orderType": "FTL",
       "shippingType": "multipickup",
       "preconditions": [
-        "Order FTL tipe Multipickup dengan 2 alamat pickup"
+        "Order FTL tipe Multipickup dengan 2 alamat Muat"
       ],
       "steps": [
         {
@@ -1194,18 +1194,19 @@
         {
           "step": 2,
           "action": "assert",
-          "target": "Judul sub-section Pick Up 1 dengan alamat lengkap",
-          "selectorHint": "getByText('Pick Up 1 - Jl. Jambi No.35, Darmo, Wonokromo, Kota Surabaya, Jawa Timur 60241')",
+          "target": "Judul sub-section \"Alamat Muat 1\" diikuti alamat lengkap",
+          "selectorHint": "getByText(/^Alamat Muat 1\\s*Jl\\. Jambi No\\.35/)",
           "expected": "toBeVisible()"
         }
       ],
       "testData": {
         "alamatPickup1": "Jl. Jambi No.35, Darmo, Wonokromo, Kota Surabaya, Jawa Timur 60241"
       },
-      "expectedResult": "Judul sub-section memuat nomor alamat dan alamat lengkap sesuai input Step 1",
+      "expectedResult": "Judul sub-section berformat \"Alamat Muat n <alamat lengkap>\" (tanpa awalan \"Pick Up\" dan tanpa tanda hubung); untuk tipe Multidrop \"Alamat Bongkar n <alamat lengkap>\" (label Alamat Muat/Bongkar = keputusan PO)",
       "selectorHints": {
-        "judulPickup1": "getByText(/^Pick Up 1 - /)"
-      }
+        "judulMuat1": "getByText(/^Alamat Muat 1\\s/)"
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift label: \"Pick Up n - <alamat>\" -> \"Alamat Muat n <alamat>\". Sumber: results/oms014-order-ftl-fcl-normal__20261213-183000.json (POS-016, POS-068, NEG-033), keputusan PO label Alamat Muat/Bongkar."
     },
     {
       "id": "OMS014-POS-017",
@@ -2985,7 +2986,7 @@
     },
     {
       "id": "OMS014-POS-046",
-      "title": "Modal Data No. Perjalanan menampilkan nomor perjalanan dan identitas unit",
+      "title": "Modal Data Nomor DO menampilkan Nomor DO dan identitas unit",
       "category": "positive",
       "priority": "P2",
       "requirements": [
@@ -2993,12 +2994,12 @@
       ],
       "screens": [
         "daftar-order",
-        "modal-no-perjalanan"
+        "modal-nomor-do"
       ],
       "orderType": "both",
       "shippingType": "all",
       "preconditions": [
-        "Terdapat order berstatus Ditugaskan dengan 2 unit"
+        "Terdapat order berstatus Ditugaskan dengan Nomor DO terisi (premis lama \"2 unit\" tidak wajib; layout multi-unit belum teramati)"
       ],
       "steps": [
         {
@@ -3010,14 +3011,14 @@
         {
           "step": 2,
           "action": "click",
-          "target": "Menu Lihat No. Perjalanan",
-          "selectorHint": "getByRole('menuitem', { name: 'Lihat No. Perjalanan' })"
+          "target": "Menu Lihat Nomor DO",
+          "selectorHint": "getByRole('menuitem', { name: 'Lihat Nomor DO' })"
         },
         {
           "step": 3,
           "action": "assert",
-          "target": "Dialog Data No. Perjalanan",
-          "selectorHint": "getByRole('dialog', { name: 'Data No. Perjalanan' })",
+          "target": "Dialog Data Nomor DO",
+          "selectorHint": "getByRole('dialog', { name: 'Data Nomor DO' })",
           "expected": "toBeVisible()"
         },
         {
@@ -3030,36 +3031,44 @@
         {
           "step": 5,
           "action": "assert",
-          "target": "Jumlah baris perjalanan",
-          "selectorHint": "getByRole('dialog').getByTestId('trip-row')",
-          "expected": "toHaveCount(2)"
+          "target": "Identitas unit (nopol dan jenis armada)",
+          "selectorHint": "getByRole('dialog').getByText(/•/)",
+          "expected": "toBeVisible()"
         },
         {
           "step": 6,
-          "action": "click",
-          "target": "Tombol Salin baris pertama",
-          "selectorHint": "getByRole('dialog').getByTestId('trip-row').nth(0).getByRole('button', { name: 'Salin' })"
+          "action": "assert",
+          "target": "Nomor perjalanan TRC tidak ada",
+          "selectorHint": "getByRole('dialog').getByText(/TRC\\d+/)",
+          "expected": "toHaveCount(0)"
+        },
+        {
+          "step": 7,
+          "action": "assert",
+          "target": "Tombol Salin per Nomor DO dan Salin link tracking",
+          "selectorHint": "getByRole('dialog').getByRole('button', { name: /^Salin / })",
+          "expected": "toBeVisible()"
         }
       ],
       "testData": {
         "variants": [
           {
             "jenis": "FTL",
-            "identitasUnit": "L 1892 PGS • Fuso Box"
+            "identitasUnit": "L9001BB•CDE"
           },
           {
             "jenis": "FCL",
-            "identitasUnit": "TVW67892231 • 40 DRY"
+            "identitasUnit": "<No. Kontainer>•<Jenis Kontainer> (belum teramati live)"
           }
         ],
-        "noPerjalanan": "TRC79289802"
+        "nomorDo": "AUTOTEST-<tanggal>-DO-1"
       },
-      "expectedResult": "Modal menampilkan nomor perjalanan per unit sebanyak jumlah armada/kontainer dan dapat disalin",
+      "expectedResult": "Menu \"Lihat Nomor DO\" (menggantikan \"Lihat No. Perjalanan\") membuka modal \"Data Nomor DO\": chip ID Order, jenis order, identitas unit, daftar Nomor DO masing-masing dengan tombol \"Salin <Nomor DO>\", dan tombol \"Salin link tracking\" (link bertoken). Nomor perjalanan TRC tidak ada; Nomor DO menjadi identitas order",
       "selectorHints": {
-        "dialogNoPerjalanan": "getByRole('dialog', { name: 'Data No. Perjalanan' })",
-        "tripRow": "getByRole('dialog').getByTestId('trip-row')",
-        "salin": "getByRole('dialog').getByTestId('trip-row').nth(0).getByRole('button', { name: 'Salin' })"
-      }
+        "modalNomorDo": "getByRole('dialog', { name: 'Data Nomor DO' })",
+        "menuLihatNomorDo": "getByRole('menuitem', { name: 'Lihat Nomor DO' })"
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: \"Lihat No. Perjalanan\"/\"Data No. Perjalanan\"/TRC diganti \"Lihat Nomor DO\"/\"Data Nomor DO\" (Nomor DO = identitas order, keputusan PO). Bukti: run 20261213-183000 POS-046 (ORD7038948276). Layout order 2 unit belum diverifikasi."
     },
     {
       "id": "OMS014-POS-047",
@@ -3425,7 +3434,7 @@
     },
     {
       "id": "OMS014-POS-053",
-      "title": "Order yang dibatalkan tercatat pada Order Tidak Aktif",
+      "title": "Order yang dibatalkan tercatat pada Riwayat Pembatalan",
       "category": "positive",
       "priority": "P2",
       "requirements": [
@@ -3443,28 +3452,42 @@
         {
           "step": 1,
           "action": "click",
-          "target": "Tombol Order Tidak Aktif",
-          "selectorHint": "getByRole('button', { name: 'Order Tidak Aktif' })"
+          "target": "Tombol Riwayat Pembatalan",
+          "selectorHint": "getByRole('button', { name: 'Riwayat Pembatalan' })"
         },
         {
           "step": 2,
           "action": "assert",
-          "target": "Halaman/panel Order Tidak Aktif",
-          "selectorHint": "getByRole('heading', { name: 'Order Tidak Aktif' })",
+          "target": "Halaman Riwayat Pembatalan Order (/order/riwayat-pembatalan)",
+          "selectorHint": "getByRole('heading', { name: 'Riwayat Pembatalan Order' })",
           "expected": "toBeVisible()"
         },
         {
           "step": 3,
           "action": "assert",
-          "target": "Alasan pembatalan tercatat",
+          "target": "Order dibatalkan tampil pada daftar",
+          "selectorHint": "getByRole('row').filter({ hasText: '<kodeOrder>' })",
+          "expected": "toBeVisible()"
+        },
+        {
+          "step": 4,
+          "action": "click",
+          "target": "Menu Aksi baris, pilih Detail",
+          "selectorHint": "getByRole('menuitem', { name: 'Detail' })"
+        },
+        {
+          "step": 5,
+          "action": "assert",
+          "target": "Alasan pembatalan tampil di Detail Order",
           "selectorHint": "getByText('Permintaan customer dibatalkan')",
           "expected": "toBeVisible()"
         }
       ],
-      "expectedResult": "Order dibatalkan beserta alasannya tercatat pada Order Tidak Aktif",
+      "expectedResult": "Order dibatalkan tercatat pada Riwayat Pembatalan (tombol toolbar \"Riwayat Pembatalan\", bukan \"Order Tidak Aktif\"); daftar berkolom ID Order/Vendor/Kota-Warehouse Asal/Kota-Warehouse Tujuan/Total Harga/Status tanpa kolom alasan; alasan pembatalan tampil di Detail Order",
       "selectorHints": {
-        "riwayatPembatalan": "getByRole('button', { name: 'Order Tidak Aktif' })"
-      }
+        "riwayatPembatalan": "getByRole('button', { name: 'Riwayat Pembatalan' })"
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: toolbar \"Riwayat Pembatalan\" (keputusan PO); kolom alasan tidak ada di daftar, alasan di Detail/API (FND-OMS015-12 fixed). Bukti: run 20261213-183000 POS-053 (ORD7163089968)."
     },
     {
       "id": "OMS014-POS-054",
@@ -3623,42 +3646,43 @@
         {
           "step": 2,
           "action": "assert",
-          "target": "Menu item yang harus ada",
-          "selectorHint": "getByRole('menuitem', { name: '<aksiAda>' })",
-          "expected": "toBeVisible()"
+          "target": "Item menu aktif",
+          "selectorHint": "getByRole('menuitem', { name: '<aksiAktif>' })",
+          "expected": "toBeVisible() dan toBeEnabled()"
         },
         {
           "step": 3,
           "action": "assert",
-          "target": "Menu item yang harus absen",
-          "selectorHint": "getByRole('menuitem', { name: '<aksiTidakAda>' })",
-          "expected": "toHaveCount(0)"
+          "target": "Item menu tidak relevan dirender disabled (bukan dihapus)",
+          "selectorHint": "getByRole('menuitem', { name: '<aksiNonaktif>' })",
+          "expected": "toBeVisible() dan toBeDisabled()"
         }
       ],
       "testData": {
         "variants": [
           {
             "status": "Isi Data Muatan",
-            "aksiAda": "Lanjutkan Pengisian",
-            "aksiTidakAda": "Edit"
+            "aksiAktif": "Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan",
+            "aksiNonaktif": "Order Kembali"
           },
           {
             "status": "Menunggu Penugasan",
-            "aksiAda": "Edit",
-            "aksiTidakAda": "Lanjutkan Pengisian"
+            "aksiAktif": "Detail, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan",
+            "aksiNonaktif": "Lanjutkan Pengisian"
           },
           {
             "status": "Ditugaskan",
-            "aksiAda": "Lihat No. Perjalanan",
-            "aksiTidakAda": "Edit"
+            "aksiAktif": "Detail, Lihat Nomor DO, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan",
+            "aksiNonaktif": "Lanjutkan Pengisian"
           }
         ]
       },
-      "expectedResult": "Isi menu aksi baris sesuai matriks status pada UI Inventory",
+      "expectedResult": "Isi menu aksi baris sesuai matriks Edit PO 2026-11-26: Edit aktif pada draf (Lanjutkan Pengisian dan Edit sama-sama aktif) dan Menunggu Penugasan/Ditugaskan; \"Lihat Nomor DO\" menggantikan \"Lihat No. Perjalanan\"; item yang tidak relevan tetap dirender dalam keadaan disabled",
       "selectorHints": {
         "rowActionMenu": "getByTestId('row-action-menu')",
         "menuItem": "getByRole('menuitem', { name: '<nama>' })"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks PO 2026-11-26 + Nomor DO. Bukti: run 20261213-183000 POS-056 (menu per status ORD7160793581/ORD7160955223/ORD7038948276); artifacts/edit-status-probe/mtx/MATRIKS.md."
     },
     {
       "id": "OMS014-POS-057",
@@ -5622,7 +5646,7 @@
     },
     {
       "id": "OMS014-NEG-006",
-      "title": "No. WhatsApp PIC berisi huruf dan karakter non-digit ditolak",
+      "title": "No. WhatsApp PIC berisi huruf dan karakter non-digit dibuang otomatis",
       "category": "negative",
       "priority": "P2",
       "requirements": [
@@ -5641,41 +5665,42 @@
           "step": 1,
           "action": "fill",
           "target": "Field No. WhatsApp PIC",
-          "selectorHint": "getByTestId('muat-block-1').getByLabel(/No(mor)?\\.? ?WhatsApp PIC/)",
+          "selectorHint": "getByLabel('No. WhatsApp PIC')",
           "value": "08ab-123!xyz"
         },
         {
           "step": 2,
+          "action": "assert",
+          "target": "Nilai field hanya digit",
+          "selectorHint": "getByLabel('No. WhatsApp PIC')",
+          "expected": "toHaveValue('08123')"
+        },
+        {
+          "step": 3,
           "action": "click",
           "target": "Tombol Selanjutnya",
           "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
         },
         {
-          "step": 3,
-          "action": "assert",
-          "target": "Nilai field WhatsApp",
-          "selectorHint": "getByTestId('muat-block-1').getByLabel(/No(mor)?\\.? ?WhatsApp PIC/)",
-          "expected": "toHaveValue(/^\\d*$/)"
-        },
-        {
           "step": 4,
           "action": "assert",
-          "target": "Halaman tetap Step 1",
-          "selectorHint": "getByRole('heading', { name: 'Data Pengirim' })",
-          "expected": "toBeVisible()"
+          "target": "Tanpa pesan validasi WhatsApp; panjang tidak divalidasi sehingga lanjut ke Step 2",
+          "selectorHint": "getByText(/WhatsApp/i)",
+          "expected": "toHaveCount(0) pada pesan error"
         }
       ],
       "testData": {
         "input": "08ab-123!xyz"
       },
-      "expectedResult": "Field hanya menerima digit (ASM-004), navigasi tertahan",
+      "expectedResult": "Huruf dan simbol dibuang diam-diam sehingga field hanya berisi digit (\"08123\"); panjang No. WhatsApp tidak divalidasi (keputusan PO 2026-12-14) sehingga navigasi ke Step 2 tidak tertahan",
       "selectorHints": {
         "waPic": "getByTestId('muat-block-1').getByLabel(/No(mor)?\\.? ?WhatsApp PIC/)"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: panjang WA PIC tidak divalidasi (sebelumnya ASM-004 10-15 digit, FND-04). Bukti: run 20261213-183000 NEG-006 (nilai \"08123\" lolos ke Step 2)."
     },
     {
       "id": "OMS014-NEG-007",
-      "title": "No. WhatsApp PIC kurang dari 10 digit ditolak",
+      "title": "No. WhatsApp PIC kurang dari 10 digit tidak divalidasi panjangnya (diterima)",
       "category": "negative",
       "priority": "P2",
       "requirements": [
@@ -5694,7 +5719,7 @@
           "step": 1,
           "action": "fill",
           "target": "Field No. WhatsApp PIC",
-          "selectorHint": "getByTestId('muat-block-1').getByLabel(/No(mor)?\\.? ?WhatsApp PIC/)",
+          "selectorHint": "getByLabel('No. WhatsApp PIC')",
           "value": "0812345"
         },
         {
@@ -5706,18 +5731,26 @@
         {
           "step": 3,
           "action": "assert",
-          "target": "Pesan validasi",
-          "selectorHint": "getByText(/tidak valid|minimal/i)",
+          "target": "Tidak ada pesan validasi WhatsApp",
+          "selectorHint": "getByText(/WhatsApp.*(tidak valid|minimal)/i)",
+          "expected": "toHaveCount(0)"
+        },
+        {
+          "step": 4,
+          "action": "assert",
+          "target": "Lanjut ke Step 2 Data Barang",
+          "selectorHint": "getByRole('heading', { name: /Data Barang|Step 2/ })",
           "expected": "toBeVisible()"
         }
       ],
       "testData": {
         "input": "0812345"
       },
-      "expectedResult": "Nomor WhatsApp minimal 10 digit (ASM-004)",
+      "expectedResult": "Nomor 7 digit diterima tanpa pesan validasi dan wizard lanjut ke Step 2 (panjang WA PIC tidak divalidasi, keputusan PO 2026-12-14)",
       "selectorHints": {
         "waPic": "getByTestId('muat-block-1').getByLabel(/No(mor)?\\.? ?WhatsApp PIC/)"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: panjang WA PIC tidak divalidasi. Bukti: run 20261213-183000 NEG-007."
     },
     {
       "id": "OMS014-NEG-008",
@@ -6062,7 +6095,7 @@
     },
     {
       "id": "OMS014-NEG-015",
-      "title": "Tanggal Permintaan Muat di masa lalu ditolak",
+      "title": "Tanggal Permintaan Muat di masa lalu diterima (tidak divalidasi)",
       "category": "negative",
       "priority": "P2",
       "requirements": [
@@ -6079,32 +6112,45 @@
       "steps": [
         {
           "step": 1,
-          "action": "fill",
-          "target": "Field Tanggal Permintaan Muat",
-          "selectorHint": "getByLabel('Tanggal Permintaan Muat')",
-          "value": "01/01/2020 08:00"
+          "action": "click",
+          "target": "Field Tanggal Permintaan Muat (date-time picker, tanpa input teks)",
+          "selectorHint": "getByLabel('Tanggal Permintaan Muat')"
         },
         {
           "step": 2,
+          "action": "select",
+          "target": "Pilih tanggal lampau (mis. 2 minggu sebelum hari uji) lewat picker",
+          "value": "<tanggal lampau>"
+        },
+        {
+          "step": 3,
           "action": "click",
           "target": "Tombol Selanjutnya",
           "selectorHint": "getByRole('button', { name: 'Selanjutnya' })"
         },
         {
-          "step": 3,
+          "step": 4,
           "action": "assert",
-          "target": "Pesan validasi tanggal",
-          "selectorHint": "getByText(/tidak valid|masa lalu/i)",
+          "target": "Tidak ada pesan validasi tanggal",
+          "selectorHint": "getByText(/tanggal.*(tidak valid|masa lalu)/i)",
+          "expected": "toHaveCount(0)"
+        },
+        {
+          "step": 5,
+          "action": "assert",
+          "target": "Lanjut ke Step 4 Review",
+          "selectorHint": "getByRole('heading', { name: /Review/ })",
           "expected": "toBeVisible()"
         }
       ],
       "testData": {
-        "input": "01/01/2020 08:00"
+        "input": "tanggal lampau yang dipilih lewat picker (live: 29/11/2026 08:00 saat hari uji 13/12/2026)"
       },
-      "expectedResult": "Tanggal tidak boleh di masa lalu",
+      "expectedResult": "Tanggal muat masa lalu diterima tanpa pesan dan wizard lanjut ke Step 4 (keputusan PO 2026-12-14: tanggal muat masa lalu diterima)",
       "selectorHints": {
         "tanggalMuat": "getByLabel('Tanggal Permintaan Muat')"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: tanggal muat masa lalu diterima (bukan bug; tidak jadi tiket, lihat shared/tickets/2026-12-14-regresi-kandidat-bug.md bagian \"Tidak dijadikan tiket\"). Premis asli ASM-017 usang. Bukti: run 20261213-183000 NEG-015."
     },
     {
       "id": "OMS014-NEG-016",
@@ -6248,7 +6294,8 @@
       "expectedResult": "PPN dibatasi range 0-100% (ASM-004)",
       "selectorHints": {
         "ppn": "getByLabel('PPN')"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] bug-candidate REG-07 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): UI menerima PPN >100 (150%); server menolak POST /api/order 400 (batas 0..100) dengan toast generik \"Data tidak valid\". Ekspektasi skenario TIDAK diubah (bug nyata)."
     },
     {
       "id": "OMS014-NEG-019",
@@ -6407,7 +6454,7 @@
     },
     {
       "id": "OMS014-NEG-022",
-      "title": "Akses URL Edit Order langsung pada status tidak diizinkan ditolak sistem",
+      "title": "Akses URL Edit Order langsung mengikuti matriks status (Dibatalkan dialihkan ke Detail)",
       "category": "negative",
       "priority": "P1",
       "requirements": [
@@ -6419,59 +6466,53 @@
       "orderType": "FTL",
       "shippingType": "all",
       "preconditions": [
-        "Terdapat order pada status Ditugaskan/Proses Pengiriman/Terkirim/Dibatalkan"
+        "Terdapat order FTL pada status Ditugaskan/Proses Pengiriman/Terkirim/Dibatalkan (route memakai UUID order, bukan kode ORD)"
       ],
       "steps": [
         {
           "step": 1,
           "action": "goto",
           "target": "URL Edit Order langsung",
-          "selectorHint": "page.goto('/order/<idOrder>/edit')"
+          "selectorHint": "page.goto('/order/<uuidOrder>/edit')"
         },
         {
           "step": 2,
           "action": "assert",
-          "target": "Judul Edit Order",
+          "target": "Judul Edit Order sesuai matriks",
           "selectorHint": "getByRole('heading', { name: 'Edit Order' })",
-          "expected": "toHaveCount(0)"
-        },
-        {
-          "step": 3,
-          "action": "assert",
-          "target": "Pesan penolakan akses",
-          "selectorHint": "getByText(/tidak diizinkan|tidak dapat diedit|403/i)",
-          "expected": "toBeVisible()"
+          "expected": "status Ditugaskan/Proses/Terkirim: toBeVisible(); status Dibatalkan: toHaveCount(0) dan URL dialihkan ke /order/<uuidOrder> (Detail)"
         }
       ],
       "testData": {
         "variants": [
           {
             "status": "Ditugaskan",
-            "idOrder": "ORD-20260607009"
+            "hasil": "halaman Edit terbuka"
           },
           {
             "status": "Proses Pengiriman",
-            "idOrder": "ORD-20260607010"
+            "hasil": "halaman Edit terbuka"
           },
           {
             "status": "Terkirim",
-            "idOrder": "ORD-20260607011"
+            "hasil": "halaman Edit terbuka"
           },
           {
             "status": "Dibatalkan",
-            "idOrder": "ORD-20260607012"
+            "hasil": "dialihkan ke Detail"
           }
-        ]
+        ],
+        "catatan": "Buka halaman Edit tanpa menyimpan (order pihak lain hanya dibaca)"
       },
-      "expectedResult": "Akses ditolak (redirect atau pesan error), bukan hanya disembunyikan di UI (AC-020.6)",
+      "expectedResult": "Halaman Edit terbuka pada Ditugaskan/Proses Pengiriman/Terkirim (field terkunci per matriks PO 2026-11-26); hanya Dibatalkan yang ditolak: URL /edit dialihkan ke Detail tanpa judul Edit Order (AC-020.6)",
       "selectorHints": {
-        "judulEdit": "getByRole('heading', { name: 'Edit Order' })",
-        "pesanTolak": "getByText(/tidak diizinkan/i)"
-      }
+        "judulEdit": "getByRole('heading', { name: 'Edit Order' })"
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks PO 2026-11-26. Bukti: run 20261213-183000 NEG-022 (Terkirim ORD5660917557 membuka /edit; Dibatalkan ORD7163089968 dialihkan). Sumber: artifacts/edit-status-probe/mtx/MATRIKS.md."
     },
     {
       "id": "OMS014-NEG-023",
-      "title": "Aksi Edit tidak tersedia pada order berstatus lanjut",
+      "title": "Aksi Edit pada daftar order nonaktif hanya pada status Dibatalkan (matriks PO)",
       "category": "negative",
       "priority": "P1",
       "requirements": [
@@ -6483,7 +6524,7 @@
       "orderType": "FCL",
       "shippingType": "all",
       "preconditions": [
-        "Terdapat order pada status Ditugaskan/Proses Pengiriman/Terkirim/Dibatalkan (ASM-009, ASM-021)"
+        "Terdapat order pada status Ditugaskan/Proses Pengiriman/Terkirim/Dibatalkan"
       ],
       "steps": [
         {
@@ -6495,24 +6536,25 @@
         {
           "step": 2,
           "action": "assert",
-          "target": "Menu Edit",
+          "target": "Menu Edit sesuai status",
           "selectorHint": "getByRole('menuitem', { name: 'Edit' })",
-          "expected": "toHaveCount(0)"
+          "expected": "Ditugaskan/Proses Pengiriman/Terkirim: toBeEnabled(); Dibatalkan: toBeDisabled() (item tetap dirender)"
         }
       ],
       "testData": {
-        "statuses": [
-          "Ditugaskan",
-          "Proses Pengiriman",
-          "Terkirim",
-          "Dibatalkan"
-        ]
+        "statuses": {
+          "Ditugaskan": "enabled",
+          "Proses Pengiriman": "enabled",
+          "Terkirim": "enabled",
+          "Dibatalkan": "disabled"
+        }
       },
-      "expectedResult": "Menu Edit absen pada seluruh status yang tidak diizinkan",
+      "expectedResult": "Edit aktif pada Ditugaskan/Proses Pengiriman/Terkirim; nonaktif (disabled, tooltip \"Order berstatus Dibatalkan tidak dapat diedit\") hanya pada Dibatalkan",
       "selectorHints": {
         "rowActionMenu": "getByTestId('row-action-menu')",
         "menuEdit": "getByRole('menuitem', { name: 'Edit' })"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift matriks PO 2026-11-26. Bukti: run 20261213-183000 NEG-023."
     },
     {
       "id": "OMS014-NEG-024",
@@ -8010,7 +8052,8 @@
       "selectorHints": {
         "nomorDo": "getByTestId('unit-card-1').getByLabel('Nomor DO')",
         "doChip": "getByTestId('unit-card-1').getByTestId('do-chip')"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] bug-candidate REG-11 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): Nomor DO duplikat DALAM SATU unit tidak dibuang (3 chip untuk \"DUPL-1, DUPL-1, dupl-1\"). Keputusan PO: Nomor DO sama di unit berbeda boleh. Ekspektasi inti skenario (chip bersih untuk koma berturut/spasi) tidak diubah."
     },
     {
       "id": "OMS014-EDG-007",
@@ -8210,7 +8253,7 @@
     },
     {
       "id": "OMS014-EDG-011",
-      "title": "Boundary panjang No. WhatsApp PIC pada 9, 10, 15, dan 16 digit",
+      "title": "Boundary panjang No. WhatsApp PIC pada 9, 10, 15, dan 16 digit (tidak divalidasi; maksimum input 15 digit)",
       "category": "edge",
       "priority": "P2",
       "requirements": [
@@ -8222,7 +8265,7 @@
       "orderType": "FTL",
       "shippingType": "normal",
       "preconditions": [
-        "Seluruh field Step 1 terisi (ASM-004: 10-15 digit)"
+        "Seluruh field Step 1 terisi (panjang tidak divalidasi; input dibatasi 15 digit)"
       ],
       "steps": [
         {
@@ -8251,29 +8294,34 @@
           {
             "digit": 9,
             "nilai": "081234567",
-            "hasil": "ditolak"
+            "hasil": "diterima",
+            "nilaiField": "081234567"
           },
           {
             "digit": 10,
             "nilai": "0812345678",
-            "hasil": "diterima"
+            "hasil": "diterima",
+            "nilaiField": "0812345678"
           },
           {
             "digit": 15,
             "nilai": "081234567898765",
-            "hasil": "diterima"
+            "hasil": "diterima",
+            "nilaiField": "081234567898765"
           },
           {
             "digit": 16,
             "nilai": "0812345678987654",
-            "hasil": "ditolak"
+            "hasil": "diterima setelah dipotong 15 digit tanpa pesan",
+            "nilaiField": "081234567898765"
           }
         ]
       },
-      "expectedResult": "Hanya panjang 10-15 digit yang diterima",
+      "expectedResult": "Seluruh panjang diterima tanpa pesan validasi; input lebih dari 15 digit dipotong diam-diam menjadi 15 digit (keputusan PO 2026-12-14: panjang WA PIC tidak divalidasi)",
       "selectorHints": {
         "waPic": "getByTestId('muat-block-1').getByLabel(/No(mor)?\\.? ?WhatsApp PIC/)"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] keputusan PO: panjang WA PIC tidak divalidasi. Bukti: run 20261213-183000 EDG-011 ([9,9,lolos],[10,10,lolos],[15,15,lolos],[16,15,lolos])."
     },
     {
       "id": "OMS014-EDG-012",
@@ -8326,7 +8374,8 @@
       "expectedResult": "Range PPN 0-100% ditegakkan",
       "selectorHints": {
         "ppn": "getByLabel('PPN')"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] bug-candidate REG-07 (shared/tickets/2026-12-14-regresi-kandidat-bug.md) untuk nilai 100,1: UI menerima; server 400 (<=100). Nilai 0 dan 100 diterima (benar). Ekspektasi tidak diubah."
     },
     {
       "id": "OMS014-EDG-013",
@@ -8763,7 +8812,8 @@
       "expectedResult": "Sub-section menyesuaikan tanpa memindahkan barang antar alamat",
       "selectorHints": {
         "hapusMuat2": "getByTestId('muat-block-2').getByRole('button', { name: 'Hapus' })"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] bug-candidate REG-02 (shared/tickets/2026-12-14-regresi-kandidat-bug.md): section barang Step 2 dipetakan per indeks; hapus alamat Muat selain yang terakhir membuang/menggeser barang alamat lain tanpa peringatan (FTL dan FCL). Ekspektasi tidak diubah (bug nyata)."
     },
     {
       "id": "OMS014-EDG-021",
@@ -9295,42 +9345,43 @@
     },
     {
       "id": "OMS014-EDG-031",
-      "title": "Menyalin nomor perjalanan menempatkan nilai persis ke clipboard",
+      "title": "Menyalin Nomor DO menempatkan nilai persis ke clipboard",
       "category": "edge",
       "priority": "P3",
       "requirements": [
         "REQ-018"
       ],
       "screens": [
-        "modal-no-perjalanan"
+        "modal-nomor-do"
       ],
       "orderType": "FCL",
       "shippingType": "normal",
       "preconditions": [
-        "Modal Data No. Perjalanan terbuka untuk order FCL berstatus Ditugaskan"
+        "Modal Data Nomor DO terbuka untuk order FCL berstatus Ditugaskan ber-Nomor DO"
       ],
       "steps": [
         {
           "step": 1,
           "action": "click",
-          "target": "Tombol Salin baris pertama",
-          "selectorHint": "getByRole('dialog').getByTestId('trip-row').nth(0).getByRole('button', { name: 'Salin' })"
+          "target": "Tombol Salin pada baris Nomor DO pertama",
+          "selectorHint": "getByRole('dialog').getByRole('button', { name: /^Salin (?!link)/ }).first()"
         },
         {
           "step": 2,
           "action": "assert",
           "target": "Isi clipboard",
           "selectorHint": "page.evaluate(() => navigator.clipboard.readText())",
-          "expected": "toBe('TRC79289802')"
+          "expected": "toBe('<Nomor DO baris pertama>')"
         }
       ],
       "testData": {
-        "noPerjalanan": "TRC79289802"
+        "nomorDo": "<Nomor DO baris pertama modal>"
       },
-      "expectedResult": "Nomor perjalanan tersalin persis",
+      "expectedResult": "Nomor DO tersalin persis ke clipboard (toast \"Nomor DO berhasil disalin\"); bukan nomor perjalanan TRC",
       "selectorHints": {
         "salin": "getByRole('dialog').getByTestId('trip-row').nth(0).getByRole('button', { name: 'Salin' })"
-      }
+      },
+      "notes": "[REVISI 2026-12-14] spec-drift: yang disalin kini Nomor DO (TRC hilang); fungsi salin benar. Bukti: run 20261213-183000 EDG-031 (clipboard=\"AUTOTEST-20261211-OMS000-DO-O6\"). Sumber keputusan: Nomor DO = identitas order (PO)."
     },
     {
       "id": "OMS014-EDG-032",

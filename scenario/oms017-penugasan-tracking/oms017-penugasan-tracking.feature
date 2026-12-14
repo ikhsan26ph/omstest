@@ -94,30 +94,33 @@ Feature: OMS017 Penugasan Tracking
     And baris "ORD82090192" menampilkan rute "Kota Surabaya - Kota Malang"
     And baris "ORD82090192" menampilkan nopol "L 1892 PGS" dan sopir "Murtiono"
 
+  # Revisi 2026-12-14 SPEC-DRIFT: Isi Kendala/Alihkan Armada hanya pada tenant dengan TMS.
   @positive @priority-high @REQ-007 @screen-128 @TC-P-008
-  Scenario: Action menu pada baris FTL berstatus belum Selesai menampilkan tujuh opsi
+  Scenario: Action menu pada baris FTL berstatus belum Selesai menampilkan lima opsi (OMS-only) atau tujuh opsi (tenant dengan TMS)
     Given user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Aksi" pada baris FTL berstatus "Belum Berangkat"
     Then sistem menampilkan "Detail"
     And sistem menampilkan "Bagikan Tracking"
     And sistem menampilkan "Edit"
     And sistem menampilkan "Isi Data Tracking"
-    And sistem menampilkan "Isi Kendala"
-    And sistem menampilkan "Alihkan Armada"
     And sistem menampilkan "Riwayat Perubahan"
+    And bila tenant memiliki produk TMS sistem menampilkan "Isi Kendala" dan "Alihkan Armada"
+    But bila tenant OMS-only sistem tidak menampilkan "Isi Kendala" dan "Alihkan Armada"
 
+  # Revisi 2026-12-14 SPEC-DRIFT: Isi Kendala hanya pada tenant dengan TMS.
   @positive @priority-medium @REQ-007 @screen-129 @TC-P-009
-  Scenario: Action menu pada baris FCL/LCL Door to Door atau CY to Door belum Selesai menampilkan tujuh opsi termasuk Penugasan Sopir Bongkar
+  Scenario: Action menu pada baris FCL/LCL Door to Door atau CY to Door belum Selesai menampilkan enam opsi (OMS-only) atau tujuh opsi (dengan TMS) termasuk Penugasan Sopir Bongkar
     Given user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Aksi" pada baris FCL "Door to Door" berstatus "Belum Berangkat"
     Then sistem menampilkan "Detail"
     And sistem menampilkan "Bagikan Tracking"
     And sistem menampilkan "Edit"
     And sistem menampilkan "Isi Data Tracking"
-    And sistem menampilkan "Isi Kendala"
     And sistem menampilkan "Penugasan Sopir Bongkar"
     And sistem menampilkan "Riwayat Perubahan"
+    And bila tenant memiliki produk TMS sistem menampilkan "Isi Kendala"
     But sistem tidak menampilkan "Alihkan Armada"
+    And bila tenant OMS-only sistem tidak menampilkan "Isi Kendala"
 
   @positive @priority-high @REQ-008 @screen-127 @screen-134 @TC-P-010
   Scenario: Tombol Tambah Penugasan mengarahkan ke halaman Tambah Penugasan
@@ -134,18 +137,20 @@ Feature: OMS017 Penugasan Tracking
     And baris "ORD19283005" menampilkan badge status yang cocok dengan pola "Dalam Perjalanan|Selesai Muat"
     And baris "ORD00986289" menampilkan badge status yang cocok dengan pola "Selesai|Selesai Bongkar"
 
+  # Revisi 2026-12-14 SPEC-DRIFT: Isi Kendala hanya pada tenant dengan TMS.
   @positive @priority-low @REQ-007 @screen-139 @TC-P-012
-  Scenario: Action menu baris FCL/LCL Door to CY belum Selesai menampilkan enam opsi tanpa Penugasan Sopir Bongkar
+  Scenario: Action menu baris FCL/LCL Door to CY belum Selesai menampilkan lima opsi (OMS-only) atau enam opsi (dengan TMS) tanpa Penugasan Sopir Bongkar
     Given user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Aksi" pada baris LCL "Door to CY" berstatus "Dalam Perjalanan"
     Then sistem menampilkan "Detail"
     And sistem menampilkan "Bagikan Tracking"
     And sistem menampilkan "Edit"
     And sistem menampilkan "Isi Data Tracking"
-    And sistem menampilkan "Isi Kendala"
     And sistem menampilkan "Riwayat Perubahan"
+    And bila tenant memiliki produk TMS sistem menampilkan "Isi Kendala"
     But sistem tidak menampilkan "Penugasan Sopir Bongkar"
     And sistem tidak menampilkan "Alihkan Armada"
+    And bila tenant OMS-only sistem tidak menampilkan "Isi Kendala"
 
   # ==========================================================================
   # POSITIVE - AREA 3: FILTER DAFTAR (REQ-009 s.d. REQ-019)
@@ -181,7 +186,8 @@ Feature: OMS017 Penugasan Tracking
     And user mengklik tombol "Terapkan"
     Then seluruh baris tabel menampilkan sopir "Murtiono"
 
-  @positive @priority-high @REQ-015 @screen-127 @TC-P-017
+  # 2026-12-14 bug-candidate REG-03: filter Tahapan Tracking = tahap terkini saja (REQ-015 dipertahankan).
+  @positive @priority-high @REQ-015 @screen-127 @TC-P-017 @bug-candidate @REG-03
   Scenario: Filter Tahap Pengiriman menampilkan order yang pernah mencapai tahap tersebut
     Given order "ORD123" sudah melakukan update "Selesai Muat" dan berstatus "Dalam Perjalanan"
     And user berada di halaman "Penugasan Tracking"
@@ -809,8 +815,9 @@ Feature: OMS017 Penugasan Tracking
     And user mengklik tombol "Ya" pada dialog konfirmasi
     Then sistem menampilkan notifikasi data tersimpan
 
-  @positive @priority-high @REQ-079 @screen-150 @TC-P-069
-  Scenario: Mengubah jadwal kapal sebelum status Selesai Muat berhasil
+  # [DEPRECATED 2026-12-14] Jadwal Kapal pada Edit Penugasan FCL kini read-only sesuai REQ-091 (revisi 2026-12-02); skenario yang mengharapkan jadwal enabled sudah digantikan TC-P-080. Catatan: pada LCL jadwal masih bisa diedit = bug-candidate REG-05
+  @positive @priority-high @REQ-079 @screen-150 @TC-P-069 @deprecated
+  Scenario: [DEPRECATED] Mengubah jadwal kapal sebelum status Selesai Muat berhasil
     Given penugasan FCL "ORD6093390506" berstatus "Belum Berangkat"
     And user berada di halaman "Edit Penugasan"
     Then section "Detail Kapal Utama" dalam keadaan enabled
@@ -955,7 +962,8 @@ Feature: OMS017 Penugasan Tracking
     And sistem menampilkan tabel "Kapal Connecting" berisi Pelabuhan Connecting, Kapal Connecting, Voyage, dan ETD Connecting yang tersimpan
     And label "Berangkat (ETD)" menampilkan tanggal berangkat dan label "Tiba (ETA)" menampilkan tanggal tiba
 
-  @positive @priority-medium @REQ-091 @REQ-079 @screen-149 @screen-sp-fcl @TC-P-080
+  # 2026-12-14 bug-candidate REG-05: LCL jadwal kapal editable di Edit (FCL OK).
+  @positive @priority-medium @REQ-091 @REQ-079 @screen-149 @screen-sp-fcl @TC-P-080 @bug-candidate @REG-05
   Scenario: Jadwal kapal tampil read-only pada Edit Penugasan FCL dan tidak dapat diubah
     Given order FCL Door to Door dengan 1 kontainer sudah ditugaskan (jadwal tersimpan)
     When user membuka menu Aksi "Edit" pada baris penugasan order tersebut
@@ -1241,7 +1249,8 @@ Feature: OMS017 Penugasan Tracking
     Then sistem menolak nilai status tersebut
     And sistem tidak menampilkan error aplikasi
 
-  @negative @priority-high @REQ-015 @screen-127 @TC-N-013
+  # 2026-12-14 bug-candidate REG-03: filter Tahapan Tracking = tahap terkini saja (REQ-015 dipertahankan).
+  @negative @priority-high @REQ-015 @screen-127 @TC-N-013 @bug-candidate @REG-03
   Scenario: Filter Tahap Pengiriman tidak menampilkan order yang belum pernah mencapai tahap tersebut
     Given order "ORD-BARU-001" berstatus "Belum Berangkat" dan belum pernah update tahap manapun
     And user berada di halaman "Penugasan Tracking"
@@ -1594,32 +1603,37 @@ Feature: OMS017 Penugasan Tracking
     Then sistem menampilkan pesan data tidak ditemukan
     And sistem tidak menampilkan section "Informasi Penugasan"
 
+  # Revisi 2026-12-14 SPEC-DRIFT: tanpa perubahan = hanya entri "Penugasan Awal".
   @negative @priority-low @REQ-072 @screen-pop-up-2 @TC-N-051
-  Scenario: Pop-up Riwayat Penugasan tanpa data perubahan menampilkan state kosong
+  Scenario: Pop-up Riwayat Penugasan tanpa data perubahan hanya menampilkan entri Penugasan Awal (tanpa state kosong)
     Given penugasan "ORD-BARU-001" belum pernah mengalami perubahan armada atau sopir
     And user berada di halaman "Detail Penugasan" untuk order "ORD-BARU-001"
     When user mengklik pemicu riwayat penugasan "Lihat Detail"
-    Then dialog "Riwayat Penugasan" menampilkan state data kosong
+    Then dialog "Riwayat Penugasan" menampilkan satu entri "Penugasan Awal" dengan armada dan sopir
+    And dialog tidak menampilkan state data kosong
 
   # ==========================================================================
   # NEGATIVE - EDIT PENUGASAN (REQ-075 s.d. REQ-079)
   # ==========================================================================
 
-  @negative @priority-high @REQ-076 @screen-149 @TC-N-052
+  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
+  @negative @priority-high @REQ-076 @screen-149 @TC-N-052 @bug-candidate @REG-04
   Scenario: Nopol FTL tidak dapat diubah setelah status Selesai Muat
     Given penugasan FTL "LKL903902399" sudah mencapai tahap "Selesai Muat"
     When user berada di halaman "Edit Penugasan"
     Then field "No. Polisi" dalam keadaan disabled
     And field "Sopir" dalam keadaan disabled
 
-  @negative @priority-high @REQ-077 @screen-150 @TC-N-053
+  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
+  @negative @priority-high @REQ-077 @screen-150 @TC-N-053 @bug-candidate @REG-04
   Scenario: Nopol/armada FCL terkunci setelah status Selesai Muat
     Given penugasan FCL "ORD6093390506" sudah mencapai tahap "Selesai Muat"
     When user berada di halaman "Edit Penugasan"
     Then field "No. Polisi/Jenis Armada" dalam keadaan disabled
     And field "Sopir/No. WhatsApp" dalam keadaan disabled
 
-  @negative @priority-high @REQ-078 @screen-150 @TC-N-054
+  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
+  @negative @priority-high @REQ-078 @screen-150 @TC-N-054 @bug-candidate @REG-04
   Scenario: No. Kontainer dan No. Segel terkunci setelah status melewati Menunggu Proses
     Given penugasan FCL "ORD6093390506" berstatus "Dalam Perjalanan"
     When user berada di halaman "Edit Penugasan"
@@ -1646,7 +1660,8 @@ Feature: OMS017 Penugasan Tracking
     And border field "No. Kontainer" berwarna error
     And perubahan tidak tersimpan
 
-  @negative @priority-medium @REQ-075 @screen-150 @TC-N-057
+  # 2026-12-14 REG-10: celah UI vs API jenisKontainerId (UI read-only tetap benar).
+  @negative @priority-medium @REQ-075 @screen-150 @TC-N-057 @REG-10
   Scenario: Informasi Order pada halaman Edit tidak dapat diubah
     Given user berada di halaman "Edit Penugasan" untuk order "ORD6093390506"
     When user mencoba mengubah nilai "Vendor"
@@ -1906,7 +1921,8 @@ Feature: OMS017 Penugasan Tracking
     When user berada di halaman "Penugasan Tracking"
     Then sel sopir pada baris "ORD00986289" menampilkan "-"
 
-  @edge @priority-high @REQ-015 @REQ-016 @screen-127 @TC-E-006
+  # 2026-12-14 bug-candidate REG-03: filter Tahapan Tracking = tahap terkini saja (REQ-015 dipertahankan).
+  @edge @priority-high @REQ-015 @REQ-016 @screen-127 @TC-E-006 @bug-candidate @REG-03
   Scenario: Filter Tahap Pengiriman historis berbeda hasil dengan filter Status terkini
     Given order "ORD123" pernah update "Selesai Muat" dan kini berstatus "Dalam Perjalanan"
     And user berada di halaman "Penugasan Tracking"
@@ -1918,7 +1934,8 @@ Feature: OMS017 Penugasan Tracking
     And user mengklik tombol "Terapkan"
     Then tabel tidak menampilkan baris "ORD123"
 
-  @edge @priority-high @REQ-015 @screen-127 @TC-E-007
+  # 2026-12-14 bug-candidate REG-03: filter Tahapan Tracking = tahap terkini saja (REQ-015 dipertahankan).
+  @edge @priority-high @REQ-015 @screen-127 @TC-E-007 @bug-candidate @REG-03
   Scenario: Order multi pick-up tampil pada filter tahap jika salah satu pick-up sudah selesai muat
     Given order "ORD-MULTIPICKUP-1" memiliki 3 pick-up dan baru 1 pick-up yang Selesai Muat
     And user berada di halaman "Penugasan Tracking"
@@ -2083,8 +2100,9 @@ Feature: OMS017 Penugasan Tracking
     Then payload orderKapal berisi jenisJadwal "DIRECT"
     And payload orderKapal tidak memuat field kapalConnecting
 
-  @edge @priority-high @REQ-030 @REQ-029 @screen-134 @TC-E-023
-  Scenario: Order LCL dengan tiga kontainer tetap hanya menampilkan satu card
+  # [DEPRECATED 2026-12-14] API order kini menolak LCL lebih dari 1 kontainer ("Hanya 1 Kontainer diperbolehkan untuk LCL"), premis Jumlah Kontainer 3 tidak bisa dibuat; perilaku 1 card LCL dicakup TC-E-050 (REQ-030)
+  @edge @priority-high @REQ-030 @REQ-029 @screen-134 @TC-E-023 @deprecated
+  Scenario: [DEPRECATED] Order LCL dengan tiga kontainer tetap hanya menampilkan satu card
     Given order "ORD-LCL-3KTN" berjenis "LCL" dengan Jumlah Kontainer 3
     And user berada di halaman "Tambah Penugasan"
     When user memilih order "ORD-LCL-3KTN"
@@ -2199,14 +2217,16 @@ Feature: OMS017 Penugasan Tracking
       | CY to Door   | tidak ditampilkan  | ditampilkan          |
       | CY to CY     | tidak ditampilkan  | tidak ditampilkan    |
 
+  # Revisi 2026-12-14 SPEC-DRIFT: tab FCL kini sama dengan LTL.
   @edge @priority-low @REQ-071 @screen-133a @screen-147 @TC-E-036
-  Scenario: Tab History Tracking berbeda antara order LTL dan FCL
+  Scenario: Tab History Tracking sama untuk order LTL dan FCL: Per Lokasi (terpilih) dan Timeline
     Given user berada di halaman "Detail Penugasan" untuk order "LTL0152708249"
     Then sistem menampilkan tab "Per Lokasi" dalam keadaan terpilih
     And sistem menampilkan tab "Timeline"
     When user membuka halaman "Detail Penugasan" untuk order "FCL0152708249"
-    Then sistem menampilkan tab "Per Tahapan" dalam keadaan terpilih
+    Then sistem menampilkan tab "Per Lokasi" dalam keadaan terpilih
     And sistem menampilkan tab "Timeline"
+    And sistem tidak menampilkan tab "Per Tahapan"
 
   @edge @priority-medium @REQ-072 @screen-pop-up @screen-pop-up-1 @screen-pop-up-2 @TC-E-037
   Scenario: Pemicu Riwayat Penugasan dikenali pada semua varian dan modal dapat ditutup
@@ -2225,7 +2245,8 @@ Feature: OMS017 Penugasan Tracking
     Then baris riwayat terkait menampilkan sopir dengan nama dan nomor WA
     And baris riwayat terkait menampilkan armada "-"
 
-  @edge @priority-high @REQ-063 @REQ-078 @screen-150 @screen-isi-data-tracking @TC-E-039
+  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
+  @edge @priority-high @REQ-063 @REQ-078 @screen-150 @screen-isi-data-tracking @TC-E-039 @bug-candidate @REG-04
   Scenario: No. Kontainer terkunci di halaman Edit namun tetap dapat diubah pada form Selesai Muat
     Given penugasan FCL "ORD6093390506" berstatus "Dalam Perjalanan"
     When user berada di halaman "Edit Penugasan"
@@ -2233,7 +2254,8 @@ Feature: OMS017 Penugasan Tracking
     When user membuka halaman "Isi Data Tracking" pada tahap "Selesai Muat"
     Then field "No. Kontainer" dalam keadaan editable
 
-  @edge @priority-high @REQ-076 @REQ-077 @REQ-079 @screen-150 @TC-E-040
+  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
+  @edge @priority-high @REQ-076 @REQ-077 @REQ-079 @screen-150 @TC-E-040 @bug-candidate @REG-04
   Scenario: Field terkunci tepat setelah status berpindah ke Selesai Muat
     Given penugasan FCL "ORD6093390506" berstatus "Belum Berangkat"
     And field "No. Polisi/Jenis Armada" dalam keadaan enabled

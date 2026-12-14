@@ -8,6 +8,16 @@
 > **Modul terkait:** `oms015-order-ltl-lcl-universal` (jenis order LTL/LCL, Master Barang, Master Pelabuhan), `oms022-public-tracking-improve` (timeline tracking hasil penugasan).
 > **Catatan keamanan:** nilai `X-Admin-Key` dan `clientId` asli pada `spec.txt` **tidak disalin** ke dokumen ini; ditulis sebagai placeholder `<X-Admin-Key>` dan `<clientId>` (lihat ASM-03).
 
+> ## Revisi 2026-12-14 - penyesuaian SPEC-DRIFT dari regresi tahap 4 (status: MENUNGGU KONFIRMASI PO)
+> Sumber: `results/_triage__oms000-jenis-produk__20261212-tahap4.md`, `results/_triage__oms000-jenis-produk__20261211-155358.md`, `results/_verifikasi-ulang-penugasan-oms000__20261214.md`, `results/_jendela-entitlement__20261212.md`. Log: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.
+> - **REQ-021 dan REQ-024 (OMS + Sopir tetap bisa, tidak masuk apps) dan ALT-14 USANG - MENUNGGU KONFIRMASI PO.** Modul oms017 (REQ-094, revisi 2026-11-27) menetapkan: pada tenant OMS-only Mode Penugasan dan banner PIC disembunyikan dan payload otomatis `usePengurus: true`. Live (2026-12-11/12/14): form Tambah Penugasan OMS-only tidak merender "Tugaskan ke Sopir"/"Tugaskan ke Pengurus"; semua penugasan OMS-only bermode `PENGURUS`; pada tenant TMS(+OMS) Mode Penugasan tampil per card, default Sopir (diverifikasi di jendela entitlement 2026-12-13 untuk Admin dan Vendor). Skenario yang direvisi: POS-018, POS-022 (ekspektasi lama disimpan di `notes`). Catatan: penomoran "REQ-094" pada dokumen oms000 ini = union menu LKL, BUKAN REQ-094 oms017.
+> - **FND-05 (Mode Penugasan hilang di OMS-only, critical 2026-09-07) diusulkan DITUTUP** sebagai "diubah oleh REQ-094 (oms017)" setelah PO mengonfirmasi; tidak perlu tiket bug. Belum diuji: apakah server menolak `usePengurus:false` di OMS-only.
+> - **FND-07** (API pelabuhan/pelayaran) turun dari Critical ke **Low** (REG-13): hanya 2 endpoint list terbuka; detail per id dan endpoint tulis ditolak; UI Vendor sendiri memanggil list ini di Tambah Penugasan FCL. Ekspektasi skenario dipertahankan (tag bug-candidate REG-13).
+> - Dipertahankan sebagai bug/kandidat (tanpa perubahan ekspektasi): FND-08 (kartu Air tidak ada di wizard), FND-OMS000-RUN-03 (enum addOns tidak divalidasi), FND-OMS000-RUN-09 (AUCTION_* tidak bisa dicabut via PATCH; `/api/system/status` selalu memuat AUCTION_SPOT_RATE/KONTRAK; add-on live = 8).
+> - **Perlu keputusan (tidak diubah):** drift kontrak API (live 422 VALIDATION_ERROR untuk validasi, 404 untuk method/clientId tak valid, body error tanpa `errors[0].field`; spec 400/415/405) pada POS-009, NEG-003/006/009/010/011/012/017, EDG-004/008/009/010; matriks menu LKL (FND-02: Master Bandara/Maskapai/Rute tidak di sidebar, /bandara /maskapai /shipment terbuka tanpa guard; Progres Pengiriman sudah ada) pada NEG-029/049/052, EDG-020/021/023/024; Simulasi Muatan hilang pada OMS+AUTO_STUFFING tanpa SERVICE_* (NEG-042, EDG-027) dan addOns kosong menghilangkan menu Order (EDG-029).
+> - Fakta live: `/api/system/status` lag 3-40 dtk setelah PATCH; tidak ada kanal baca/audit entitlement (4 endpoint 404); `products: []` ditolak 422; hanya satu client uji; entitlement baseline = OMS + 8 add-on.
+
+
 ---
 
 ## Ringkasan Modul
@@ -132,10 +142,10 @@ Content-Type: application/json
 | ID | Requirement | Sumber | Prioritas |
 |---|---|---|---|
 | **REQ-020** | Menu **`Penugasan Tracking`** tersedia pada **kedua produk** (TMS `✓`, OMS `✓`), baik di sisi Shipper maupun Vendor. | xlsx:SH!A13, xlsx:VD!A5 | high |
-| **REQ-021** | Penugasan tracking memiliki **dua jenis target pelaksana**: **Sopir** dan **Pengurus**; keduanya tersedia pada produk TMS maupun OMS. | spec:L17-L18 | high |
+| **REQ-021** | Penugasan tracking memiliki **dua jenis target pelaksana**: **Sopir** dan **Pengurus**; keduanya tersedia pada produk TMS maupun OMS. | spec:L17-L18 | high **[Usang 2026-12-14, MENUNGGU KONFIRMASI PO]** OMS-only menyembunyikan Mode Penugasan (REQ-094 oms017); opsi Sopir/Pengurus hanya pada tenant dengan TMS. |
 | **REQ-022** | **TMS + Sopir** — penugasan yang diberikan kepada sopir **diteruskan ke aplikasi mobile sopir**; sopir menerima dan melihat penugasan tersebut di apps. | spec:L17 | high |
 | **REQ-023** | **TMS + Pengurus** — penugasan yang diberikan kepada pengurus **tidak** dikirim ke apps; pengurus meng-input tracking **melalui web**. | spec:L17 | high |
-| **REQ-024** | **OMS + Sopir** — penugasan **tetap dapat** diberikan kepada sopir, namun penugasan tersebut **TIDAK masuk ke aplikasi mobile sopir** (tidak muncul di apps). | spec:L18 | high |
+| **REQ-024** | **OMS + Sopir** — penugasan **tetap dapat** diberikan kepada sopir, namun penugasan tersebut **TIDAK masuk ke aplikasi mobile sopir** (tidak muncul di apps). | spec:L18 | high **[Usang 2026-12-14, MENUNGGU KONFIRMASI PO]** OMS-only: opsi Sopir tidak tersedia; penugasan otomatis Pengurus (usePengurus:true). |
 | **REQ-025** | **OMS + Pengurus** — penugasan yang diberikan kepada pengurus **tidak** dikirim ke apps; pengurus meng-input tracking **melalui web**. | spec:L18 | high |
 | **REQ-026** | **Gabungan TMS + OMS** — kolom Penggabungan untuk `Penugasan Tracking` bernilai **`Ikut TMS`**, sehingga perilaku yang berlaku adalah **perilaku TMS**: penugasan ke sopir **masuk ke apps**. | xlsx:SH!E13, spec:L17 (ASM-05, ASM-11) | high |
 | **REQ-027** | Pada produk **OMS** (tanpa TMS), progres pengiriman **hanya** dapat masuk melalui **input web** (oleh pengurus, atau oleh pihak yang mengelola order sopir dari web) — tidak ada jalur pelaporan dari apps sopir. | spec:L18, INF | high |
@@ -445,7 +455,7 @@ Content-Type: application/json
 
 | ID | Percabangan / alternatif | Hasil yang diharapkan |
 |---|---|---|
-| **ALT-14** | Step 1 — `products: ["OMS"]` (OMS-only) | Penugasan ke sopir tetap **dapat dibuat**, namun **tidak muncul di apps sopir**; progres hanya bisa masuk lewat web (REQ-024, REQ-027) |
+| **ALT-14** | Step 1 — `products: ["OMS"]` (OMS-only) | Penugasan ke sopir tetap **dapat dibuat**, namun **tidak muncul di apps sopir**; progres hanya bisa masuk lewat web (REQ-024, REQ-027) **[Usang 2026-12-14, MENUNGGU KONFIRMASI PO]** OMS-only tidak menyediakan opsi Sopir; otomatis Pengurus. |
 | **ALT-15** | Step 1 — `products: ["TMS","OMS"]` | Perilaku **Ikut TMS**: penugasan ke sopir **masuk apps** (REQ-026) |
 
 #### UF-3 — Penugasan tracking ke **Pengurus**
@@ -519,10 +529,10 @@ Content-Type: application/json
 #### R2 — Aturan Penugasan
 
 - **REQ-020** — AC-020.1: Pada `products: ["TMS"]`, menu `Penugasan Tracking` tampil di Shipper dan Vendor. AC-020.2: Pada `products: ["OMS"]`, menu `Penugasan Tracking` tampil di Shipper dan Vendor.
-- **REQ-021** — AC-021.1: Form penugasan menyediakan opsi target **Sopir** dan **Pengurus** pada produk TMS. AC-021.2: Opsi yang sama tersedia pada produk OMS.
+- **REQ-021** *[usang 2026-12-14, MENUNGGU KONFIRMASI PO: OMS-only menyembunyikan Mode Penugasan]* — AC-021.1: Form penugasan menyediakan opsi target **Sopir** dan **Pengurus** pada produk TMS. AC-021.2: Opsi yang sama tersedia pada produk OMS.
 - **REQ-022** — AC-022.1: `products: ["TMS"]`, penugasan disimpan untuk Sopir A → penugasan **muncul** pada daftar tugas Sopir A di aplikasi mobile. AC-022.2: Sopir A dapat membuka penugasan dan melaporkan progres dari apps. AC-022.3: Progres dari apps tercermin pada tracking di web.
 - **REQ-023** — AC-023.1: `products: ["TMS"]`, penugasan disimpan untuk Pengurus B → penugasan **tidak** muncul di apps sopir. AC-023.2: Pengurus B dapat meng-input progres tracking dari web.
-- **REQ-024** — AC-024.1: `products: ["OMS"]`, penugasan ke Sopir A berhasil disimpan (tidak diblokir). AC-024.2: Daftar tugas Sopir A di aplikasi mobile **tidak memuat** penugasan tersebut. AC-024.3: Tidak ada push notification penugasan ke apps sopir.
+- **REQ-024** *[usang 2026-12-14, MENUNGGU KONFIRMASI PO: OMS-only tanpa opsi Sopir, otomatis Pengurus]* — AC-024.1: `products: ["OMS"]`, penugasan ke Sopir A berhasil disimpan (tidak diblokir). AC-024.2: Daftar tugas Sopir A di aplikasi mobile **tidak memuat** penugasan tersebut. AC-024.3: Tidak ada push notification penugasan ke apps sopir.
 - **REQ-025** — AC-025.1: `products: ["OMS"]`, penugasan ke Pengurus B tersimpan. AC-025.2: Pengurus B dapat meng-input progres tracking dari web. AC-025.3: Penugasan tidak muncul di apps.
 - **REQ-026** — AC-026.1: `products: ["TMS","OMS"]`, penugasan ke Sopir A **muncul di apps** (perilaku TMS). AC-026.2: Perilaku ini konsisten baik untuk order yang dibuat dari alur TMS maupun OMS.
 - **REQ-027** — AC-027.1: Pada OMS-only, timeline tracking hanya bertambah melalui input web. AC-027.2: Tidak tersedia kanal pelaporan progres dari apps sopir pada client OMS-only.

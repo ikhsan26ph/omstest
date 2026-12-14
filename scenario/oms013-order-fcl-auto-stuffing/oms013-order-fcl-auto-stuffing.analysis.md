@@ -345,3 +345,22 @@ Slide-over panel dari kanan; dua judul: **"Hitung Ulang Kontainer"** (062, mode 
 24. **[Sesuai]** Jumlah kosong menampilkan nilai master per koli ("Rp 100.000") dan kolom Rp barang tanpa nilai master kosong. Ini bug nomor 3 pada tiket lama 2026-11-23 yang sudah diputuskan user 2026-12-02: perilaku SESUAI; dicatat sebagai observasi (OMS013-EDG-017).
 25. **[Asumsi]** Sanitasi input angka ("abc"→kosong, "-500"→"500", "12.5"→"125") terverifikasi di form Master Barang; di Buat Order diasumsikan sama karena komponen input serupa (belum dicek eksplisit). Nilai negatif tidak lagi "ditolak" tetapi dinormalkan menjadi positif.
 26. Aksi "Order Kembali" diverifikasi regression 2026-12-02 (artifacts/nilai-barang-regression): setelah master berubah, Order Kembali menampilkan nilai master TERBARU sebagai teks × Jumlah (200.000 × 4 = Rp 800.000), bukan input/nilai lama (FTL); FCL Step 2/3 juga diverifikasi regression 2026-12-02 (teks × Jumlah, input manual wajib, tanpa komponen Asuransi %). Tampilan Detail Order untuk angka Total Nilai Barang pada FCL belum diamati langsung.
+
+---
+
+## Revisi 2026-12-14 — Spec-drift hasil regresi semua modul
+
+Sumber: `results/_triage__oms013-order-fcl-auto-stuffing__20261211-105058.md`, `..._20261213-190500.md`, `results/_verifikasi-ulang-form-order__20261214.md`, `results/_verifikasi-ulang-filter-pelabuhan-ppn__20261214.md`, matriks Edit PO 2026-11-26. Rincian per skenario: `results/_revisi-dok__oms012-013__20261214.md`.
+
+| Area / REQ | Spec lama | Perilaku & keputusan sekarang | Skenario terdampak |
+|---|---|---|---|
+| Step 1/2 label & Tipe (REQ-004/005/006) | Dropdown Tipe Pengiriman; blok "Pick Up n"/"Drop Off n"; "Tambah Baris Input"; Selanjutnya disabled | Label **Muat n / Bongkar n** (Step 2: "Alamat Muat n / Alamat Bongkar j"), tombol "Tambah Lokasi Muat/Bongkar"; Tipe auto-derive (paragraf read-only); Selanjutnya enabled, validasi saat klik; modal "Data Pengirim"/"Data Penerima" | POS-002/029/030/031/032, NEG-001, EDG-008/013 |
+| Hak Edit per status (REQ-034/035/042) | Edit hanya Menunggu Penugasan; tidak ada di Ditugaskan/status akhir | **MATRIKS PO 2026-11-26**: Edit aktif di draft, Menunggu, Ditugaskan, Proses, Terkirim; Dibatalkan Edit & Batalkan disabled; Batalkan Order disabled di Proses/Terkirim; Lanjutkan Pengisian disabled di non-draft | POS-034, NEG-007, NEG-015 |
+| Riwayat order batal (REQ-043) | Tombol "Order Tidak Aktif" | Tombol toolbar **"Riwayat Pembatalan"** (`/order/riwayat-pembatalan`) | POS-027 |
+| No. Perjalanan -> Nomor DO (REQ-044..050) | TRC per kontainer, aksi "Lihat No. Perjalanan", pop up "Data No. Perjalanan" | **Nomor DO = identitas order** (keputusan PO): aksi "Lihat Nomor DO", pop up "Data Nomor DO" (baris per kontainer "<No. Kontainer>•<Jenis Kontainer>" + Nomor DO; tombol Salin ID Order/link tracking/Nomor DO); Detail Order tanpa TRC; public tracking via Nomor DO + link bertoken; Nomor DO sama di kontainer berbeda boleh | POS-024/025/026, NEG-010, EDG-007 |
+| Default PPN/PPh Step 3 (REQ-024) | Tetap 1,1% dan 2% | Default = **nilai order terakhir** via `GET /api/order/price-components/last` (draf dan order dibatalkan ikut dihitung; nilai 0 apa adanya); skenario mengisi persentase eksplisit | POS-014 |
+| Pelabuhan Asal = Tujuan (REQ-004/VAL-01) | Tidak ada aturan (asumsi boleh) | **Diblok saat klik Selanjutnya**: pesan inline "Pelabuhan Tujuan tidak boleh sama dengan Pelabuhan Asal", server 400 (juga Edit Order); Simpan ke Draf tetap diterima. Belum ada skenario khusus (usulan skenario baru, lihat daftar perlu keputusan) | — |
+
+**Bug-candidate yang ekspektasi spec-nya dipertahankan (tag saja):** REG-06 FND-OMS012-R1 varian FCL (POS-033, EDG-012), REG-11 Nomor DO duplikat dalam satu kontainer (EDG-004), REG-01 Simpan ganda (STR-008, belum dijalankan ulang).
+
+**Catatan:** hasil `OMS013-EDG-014` (siklus status penuh) tetap blocked; label status akhir live "Terkirim" (alias Selesai, sudah tercatat pada `statusAliases`).

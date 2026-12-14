@@ -239,16 +239,16 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
       | ["TMS"]   | TMS-only     |
       | ["OMS"]   | OMS-only     |
 
+  # Revisi 2026-12-14 SPEC-DRIFT (MENUNGGU KONFIRMASI PO): REQ-021/024 lama usang; OMS-only menyembunyikan Mode Penugasan (REQ-094 modul oms017).
   @positive @priority-high @REQ-021 @AC-021.1 @AC-021.2 @screen-penugasan-tracking @OMS000-POS-018
-  Scenario Outline: Form penugasan menyediakan opsi Sopir dan Pengurus pada seluruh state produk
+  Scenario Outline: Form penugasan: Mode Penugasan (Sopir/Pengurus) tampil pada tenant dengan TMS; pada OMS-only disembunyikan dan penugasan otomatis ke Pengurus
     Given entitlement client diset products <products> addOns ["SERVICE_FTL"]
     And shipper login ulang
     And user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Tugaskan"
     Then sistem menampilkan "assignment-form"
-    And sistem menampilkan "assignment-assignee-type-sopir"
-    And sistem menampilkan "assignment-assignee-type-pengurus"
-    And sistem tidak menampilkan opsi "Sopir" dalam keadaan disabled
+    And sistem menampilkan opsi "Tugaskan ke Sopir" dan "Tugaskan ke Pengurus" bila <products> memuat "TMS"
+    But sistem tidak merender blok Mode Penugasan maupun banner PIC bila <products> hanya ["OMS"]
 
     Examples:
       | products        | state produk |
@@ -294,19 +294,18 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
     And daftar tugas sopir "Sopir A" tidak memuat order "ORD769797FSH"
     And sistem menampilkan "tracking-input-form"
 
+  # Revisi 2026-12-14 SPEC-DRIFT (MENUNGGU KONFIRMASI PO): REQ-024 lama usang; OMS-only otomatis Pengurus.
   @positive @priority-high @REQ-024 @AC-024.1 @ALT-14 @screen-penugasan-tracking @OMS000-POS-022
-  Scenario: OMS — penugasan ke Sopir tetap dapat disimpan dan tidak diblokir
+  Scenario: OMS-only - Mode Penugasan tidak dirender dan penugasan tersimpan otomatis ke Pengurus (usePengurus:true), tidak masuk apps sopir
     Given entitlement client diset products ["OMS"] addOns ["SERVICE_FTL"]
     And shipper login ulang
     And user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Tugaskan"
-    And user memilih opsi "Sopir" pada field "Tipe Penerima Tugas"
-    And user memilih "ORD769797FSH" pada field "Pilih Order"
-    And user memilih "Sopir A" pada field "Pilih Sopir"
+    Then sistem tidak menampilkan opsi "Tugaskan ke Sopir"
+    When user memilih order AUTOTEST FTL Menunggu Penugasan dan melengkapi armada serta sopir manual
     And user mengklik tombol "Simpan"
     Then sistem menampilkan "toast-success"
-    And sistem menampilkan baris penugasan order "ORD769797FSH"
-    And sistem tidak menampilkan "assignment-form-error"
+    And penugasan tersimpan dengan modePenugasan "PENGURUS" dan usePengurus true
 
   @positive @priority-high @REQ-025 @AC-025.1 @AC-025.2 @ALT-17 @screen-penugasan-tracking @OMS000-POS-023
   Scenario: OMS — penugasan ke Pengurus tersimpan dan progres diinput dari web
@@ -1606,7 +1605,8 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
     And sistem tidak menampilkan "dashboard-tab-progress-pengiriman"
     And sistem menampilkan "nav-item-simulasi-muatan"
 
-  @negative @priority-high @REQ-070 @REQ-071 @REQ-096 @REQ-097 @AC-070.1 @AC-071.1 @AC-096.1 @AC-097.1 @UF-4 @screen-master-moda @screen-error @OMS000-NEG-043
+  # 2026-12-14 bug-candidate FND-07 / REG-13 (Low): ekspektasi dipertahankan.
+  @negative @priority-high @REQ-070 @REQ-071 @REQ-096 @REQ-097 @AC-070.1 @AC-071.1 @AC-096.1 @AC-097.1 @UF-4 @screen-master-moda @screen-error @OMS000-NEG-043 @bug-candidate @REG-13
   Scenario: Moda darat saja — Master Pelabuhan & Master Pelayaran hilang dan API-nya menolak 403
     Given entitlement client diset products ["TMS","OMS"] addOns ["SERVICE_FTL","SERVICE_LTL"]
     And shipper login ulang
@@ -1765,7 +1765,8 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
     And sistem tidak menampilkan "nav-item-master-pelabuhan"
     And sistem tidak menampilkan "nav-item-master-pelayaran"
 
-  @negative @priority-high @REQ-095 @REQ-097 @ALT-12 @screen-sidebar-shipper @screen-error @OMS000-NEG-053
+  # 2026-12-14 bug-candidate FND-07 / REG-13 (Low): ekspektasi dipertahankan.
+  @negative @priority-high @REQ-095 @REQ-097 @ALT-12 @screen-sidebar-shipper @screen-error @OMS000-NEG-053 @bug-candidate @REG-13
   Scenario: Tanpa refresh, menu lama boleh tampil namun aksi ke fitur non-entitle sudah ditolak
     Given entitlement client diset products ["TMS"] addOns ["SERVICE_FCL"]
     And shipper login ulang
@@ -1794,7 +1795,8 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
       | /master-pelabuhan/1f0f8f6c-6a1f-4d0e-9d4d-01     | detail        |
       | /master-pelabuhan?page=2&search=priok            | dengan query  |
 
-  @negative @priority-high @REQ-097 @AC-097.1 @AC-097.2 @screen-error @screen-api-entitlement @OMS000-NEG-055
+  # 2026-12-14 bug-candidate FND-07 / REG-13 (Low): ekspektasi dipertahankan.
+  @negative @priority-high @REQ-097 @AC-097.1 @AC-097.2 @screen-error @screen-api-entitlement @OMS000-NEG-055 @bug-candidate @REG-13
   Scenario: Panggilan API fitur non-entitle ditolak 403 dan tidak membocorkan data
     Given entitlement client diset products ["OMS"] addOns ["SERVICE_FTL"]
     And shipper login ulang
@@ -1848,7 +1850,8 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
     And sistem tidak menampilkan "order-list-create"
     And sistem menampilkan "error-403-page"
 
-  @negative @priority-high @REQ-102 @AC-102.2 @AC-102.3 @screen-driver-app @screen-sidebar-vendor @screen-sidebar-shipper @OMS000-NEG-060
+  # 2026-12-14 bug-candidate FND-07 / REG-13 (Low): ekspektasi dipertahankan.
+  @negative @priority-high @REQ-102 @AC-102.2 @AC-102.3 @screen-driver-app @screen-sidebar-vendor @screen-sidebar-shipper @OMS000-NEG-060 @bug-candidate @REG-13
   Scenario: Tidak ada kanal yang menampilkan fitur di luar entitlement
     Given entitlement client diset products ["OMS"] addOns ["SERVICE_FTL"]
     And penugasan order "ORD769797FSH" telah diberikan kepada "Sopir A"
@@ -2056,7 +2059,8 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
     And penugasan order "ORD555SETELAH" telah diberikan kepada "Sopir A"
     And daftar tugas sopir "Sopir A" tidak memuat order "ORD555SETELAH"
 
-  @edge @priority-high @REQ-095 @REQ-097 @ALT-12 @screen-master-moda @screen-sidebar-shipper @screen-error @OMS000-EDG-019
+  # 2026-12-14 bug-candidate FND-07 / REG-13 (Low): ekspektasi dipertahankan.
+  @edge @priority-high @REQ-095 @REQ-097 @ALT-12 @screen-master-moda @screen-sidebar-shipper @screen-error @OMS000-EDG-019 @bug-candidate @REG-13
   Scenario: Entitlement dicabut saat sesi aktif — halaman yang sedang dibuka menjadi terlarang
     Given entitlement client diset products ["TMS"] addOns ["SERVICE_FCL"]
     And shipper login ulang
@@ -2308,7 +2312,8 @@ Feature: OMS-000 — Jenis Produk & Add-On (entitlement TMS/OMS + addOns)
     And sistem tidak menampilkan field "Nama Pelabuhan"
     And sistem menampilkan "error-403-page"
 
-  @edge @priority-high @REQ-097 @REQ-057 @AC-097.1 @screen-error @screen-sidebar-vendor @OMS000-EDG-041
+  # 2026-12-14 bug-candidate FND-07 / REG-13 (Low): ekspektasi dipertahankan.
+  @edge @priority-high @REQ-097 @REQ-057 @AC-097.1 @screen-error @screen-sidebar-vendor @OMS000-EDG-041 @bug-candidate @REG-13
   Scenario: Panggilan API master Shipper memakai token Vendor ditolak 403
     Given entitlement client diset products ["TMS","OMS"] addOns ["SERVICE_FCL"]
     And vendor login ulang

@@ -5,6 +5,8 @@
 > Bagian **`### Tambahan Assumptions Log`** di bagian akhir berkas ini adalah baris tabel baru yang harus di-*append* ke tabel **`## Assumptions Log`** (setelah `ASM-018`).
 > Design-analyzer tidak memiliki tool `Edit`, sehingga penyisipan dilakukan pada tahap berikutnya.
 
+> **REVISI 2026-12-14 (spec-drift, ground truth live: run 20261213-183000 + keputusan PO; rincian `results/_revisi-dok__oms014-015__20261214.md`):** (1) toolbar `Order Tidak Aktif` -> **`Riwayat Pembatalan`** (`/order/riwayat-pembatalan`, heading `Riwayat Pembatalan Order`, kolom `ID Order`/`Vendor`/`Kota-Warehouse Asal`/`Kota-Warehouse Tujuan`/`Total Harga`/`Status`, tanpa kolom alasan); (2) menu `Lihat No. Perjalanan` -> **`Lihat Nomor DO`**, modal S-02 -> **`Data Nomor DO`** (chip `ID Order:`, badge jenis, identitas unit `nopol•jenis`, baris Nomor DO dengan tombol `Salin <Nomor DO>`, tombol `Salin link tracking`; tanpa TRC; toast `Nomor DO berhasil disalin`); (3) matriks menu aksi mengikuti matriks Edit PO 2026-11-26 (lihat tabel revisi di bawah S-01); (4) judul sub-section Step 2 -> `Alamat Muat n <alamat>` / `Alamat Bongkar n <alamat>` (bukan `Pick Up n - ...`/`Drop Off n - ...`); (5) No. WhatsApp PIC: non-digit dibuang, maks 15 digit, panjang tidak divalidasi; (6) `Tanggal Permintaan Muat` = date-time picker (tidak dapat diketik), tanggal masa lalu diterima; (7) default PPN/PPh Step 3 dari `GET /api/order/price-components/last`; (8) panel Filter live: Nomor DO, Tanggal Buat, Tanggal Permintaan Muat, Pengirim, Penerima (tanpa `Metode Pengiriman`/`Total Harga` - menunggu keputusan PO, POS-054); (9) Filter Status 13 opsi (9 status siklus + `Menunggu Konfirmasi`/`Ditolak`/`Konfirmasi Jadwal`/`Menunggu Jadwal`; `Terkirim` = enum SELESAI). Baris lama di bawah yang bertentangan dengan butir ini USANG.
+
 ---
 
 ## UI Inventory
@@ -64,7 +66,7 @@
 | Judul halaman | Heading | `Daftar Order` | `getByRole('heading', { name: 'Daftar Order' })` |
 | Buat Order ✅ | Button (primary, + icon) | `Buat Order` | `getByRole('button', { name: 'Buat Order' })` |
 | Batch Order ✅ | Button (outline) | `Batch Order` | `getByRole('button', { name: 'Batch Order' })` |
-| Order Tidak Aktif ✅ | Button (outline) | `Order Tidak Aktif` | `getByRole('button', { name: 'Order Tidak Aktif' })` |
+| Order Tidak Aktif ✅ **[REVISI 2026-12-14: kini `Riwayat Pembatalan`]** | Button (outline) | `Riwayat Pembatalan` | `getByRole('button', { name: 'Riwayat Pembatalan' })` |
 | Filter ✅ | Button (outline, toggle panel) | `Filter` | `getByRole('button', { name: 'Filter' })` |
 | Tampilkan n data | Select | `Tampilkan` `20` `data` | `getByTestId('page-size-select')` |
 | Filter: ID Order | Text input | ph `Masukkan ID Order` | `getByLabel('ID Order')` |
@@ -97,18 +99,28 @@
 | `Menunggu Penugasan` | `Detail`, `Edit`, `Batalkan Order`, `Riwayat Perubahan` | `017.png` |
 | `Ditugaskan` | `Detail`, `Lihat No. Perjalanan`, `Order Kembali`, `Batalkan Order`, `Riwayat Perubahan` | `034.png`, `069.png` |
 
+**Matriks menu aksi LIVE (revisi 2026-12-14, matriks Edit PO 2026-11-26; item tak relevan dirender disabled, bukan dihilangkan):**
+
+| Status baris | Aktif | Disabled |
+|---|---|---|
+| Status pengisian (draf) | `Detail`, `Lanjutkan Pengisian`, `Edit` (= Lanjutkan Pengisian), `Batalkan Order`, `Riwayat Perubahan` | `Order Kembali` |
+| `Menunggu Penugasan` | `Detail`, `Edit`, `Batalkan Order`, `Order Kembali`, `Riwayat Perubahan` | `Lanjutkan Pengisian` |
+| `Ditugaskan` | `Detail`, `Lihat Nomor DO`, `Edit`, `Batalkan Order`, `Order Kembali`, `Riwayat Perubahan` | `Lanjutkan Pengisian` |
+| `Proses Pengiriman` / `Terkirim` | `Detail`, `Lihat Nomor DO`, `Edit`, `Order Kembali`, `Riwayat Perubahan` | `Lanjutkan Pengisian`, `Batalkan Order` |
+| `Dibatalkan` | `Detail`, `Lihat Nomor DO`, `Order Kembali`, `Riwayat Perubahan` | `Lanjutkan Pengisian`, `Edit`, `Batalkan Order` |
+
 Selector item: `getByRole('menuitem', { name: 'Lanjutkan Pengisian' })`.
 
 > **Catatan regresi (REQ-020/REQ-022):** desain **tidak** menampilkan menu untuk status `Proses Pengiriman`, `Terkirim`, `Dibatalkan` → lihat ASM-021.
 
 ---
 
-### S-02. Modal `Data No. Perjalanan`
+### S-02. Modal `Data No. Perjalanan` **[REVISI 2026-12-14: kini modal `Data Nomor DO`, dibuka dari menu `Lihat Nomor DO`; baris = Nomor DO + tombol `Salin <Nomor DO>` + `Salin link tracking`; TRC tidak ada]**
 **Sumber:** `035.png` (FTL, dari Daftar Order), `070.png` (FCL)
 
 | Elemen | Tipe | Teks | Selector |
 |---|---|---|---|
-| Judul modal ✅ | Dialog heading | `Data No. Perjalanan` | `getByRole('dialog', { name: 'Data No. Perjalanan' })` |
+| Judul modal ✅ | Dialog heading | `Data No. Perjalanan` **[LIVE: `Data Nomor DO`]** | `getByRole('dialog', { name: 'Data Nomor DO' })` |
 | Tutup | Button (X) | — | `dialog.getByRole('button', { name: 'Tutup' })` |
 | Chip ID Order | Badge | `ID Order: ORD-20260607009` | `dialog.getByText(/^ID Order:/)` |
 | Badge jenis | Badge | `FTL` / `FCL` | `dialog.getByTestId('order-type-badge')` |
@@ -177,7 +189,7 @@ Struktur identik dengan Data Pengirim, dengan label: `Drop Point Tujuan`\*, `Pen
 **Sumber FTL:** `020.png` (floating button state *collapsed*, validasi tampil), `021.png` (floating button state *expanded*)
 **Sumber FCL:** `061.png`
 
-> Section ini (Data Barang/Step 2) TIDAK terdampak revisi 2026-09-19 — terminologi `Pick Up`/`Drop Off` di sini TETAP dipakai (lihat ground truth poin 8; instruksi rename user hanya menyasar label baris Data Pengirim/Data Penerima, bukan label rute di Data Barang).
+> Section ini (Data Barang/Step 2) TIDAK terdampak revisi 2026-09-19 — terminologi `Pick Up`/`Drop Off` di sini TETAP dipakai (lihat ground truth poin 8; **[REVISI 2026-12-14: tidak lagi benar — judul sub-section live `Alamat Muat n`/`Alamat Bongkar n`]**; instruksi rename user hanya menyasar label baris Data Pengirim/Data Penerima, bukan label rute di Data Barang).
 
 | Elemen | Tipe | Teks / Label | Selector |
 |---|---|---|---|
@@ -218,8 +230,8 @@ Struktur = S-04, ditambah **sub-section alamat di dalam setiap unit**:
 
 | Tipe | Judul sub-section (persis) | Jumlah sub-section / unit | Selector |
 |---|---|---|---|
-| Multipickup | `Pick Up 1 - Jl. Jambi No.35, Darmo, Wonokromo, Kota Surabaya, Jawa Timur 60241` | = jumlah Pick Up | `getByTestId('unit-card-1').getByTestId('addr-section-pickup-1')` |
-| Multidrop | `Drop Off 1 - Jl. Yos Sudarso No.80, Bumi Waras, Kec. Bumi Waras, Kota Bandar Lampung, Lampung 35225` | = jumlah Drop Off | `getByTestId('unit-card-1').getByTestId('addr-section-dropoff-1')` |
+| Multipickup **[LIVE 2026-12-14: `Alamat Muat 1 <alamat>`]** | `Pick Up 1 - Jl. Jambi No.35, Darmo, Wonokromo, Kota Surabaya, Jawa Timur 60241` | = jumlah Pick Up | `getByTestId('unit-card-1').getByTestId('addr-section-pickup-1')` |
+| Multidrop **[LIVE 2026-12-14: `Alamat Bongkar 1 <alamat>`]** | `Drop Off 1 - Jl. Yos Sudarso No.80, Bumi Waras, Kec. Bumi Waras, Kota Bandar Lampung, Lampung 35225` | = jumlah Drop Off | `getByTestId('unit-card-1').getByTestId('addr-section-dropoff-1')` |
 | Multipoint | Header 2 kolom: kiri `Pick Up 1 - <alamat>`, kanan `Drop Off 1 - <alamat>` | = Pick Up × Drop Off (desain: 2×2 = 4) | `getByTestId('unit-card-1').getByTestId('addr-section-p1-d1')` |
 
 - `Nomor DO` + tabel barang + `Pilih Barang` + ringkasan kapasitas berada **di dalam setiap sub-section**.
@@ -279,7 +291,7 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 |---|---|---|---|---|
 | Judul section ✅ | Heading | `Vendor dan Harga` (varian multi-alamat FTL memecah menjadi `Vendor` + `Harga Pengiriman` + `Kalkulasi Harga`) | — | `getByRole('heading', { name: 'Vendor dan Harga' })` |
 | `Vendor` ✅ | Dropdown | ph `Pilih Vendor`; contoh `PT Logistik Transportasi Nusantara` | \* | `getByLabel('Vendor')` |
-| `Tanggal Permintaan Muat` ✅ | Datetime input | ph `DD/MM/YYYY hh:mm`; contoh `24/07/2026 14:30` | \* | `getByLabel('Tanggal Permintaan Muat')` |
+| `Tanggal Permintaan Muat` ✅ **[LIVE: date-time picker, tidak dapat diketik; tanggal lampau diterima]** | Datetime input | ph `DD/MM/YYYY hh:mm`; contoh `24/07/2026 14:30` | \* | `getByLabel('Tanggal Permintaan Muat')` |
 | `Drop Point Asal` (ro) | Text baris | `: Gudang MSK Region 2 • Kota Surabaya` atau `: Multipickup • Lihat Detail` | — | `getByTestId('summary-drop-point-asal')` |
 | `Drop Point Tujuan` (ro) | Text baris | `: Gudang Jaya Retail Malang • Kota Malang` atau `: Multidrop • Lihat Detail` | — | `getByTestId('summary-drop-point-tujuan')` |
 | `Lihat Detail` | Link | `Lihat Detail` | — | `getByRole('link', { name: 'Lihat Detail' })` |
@@ -290,7 +302,7 @@ Plus testid: `recalc-fab`, `visualisasi-fab`, `load-visualization-canvas`, `capa
 | Nilai `Total Nilai Barang` (revisi 2026-12-02) | Text | jumlah seluruh baris, mis. `Rp. 800.000`, atau `Tanpa Asuransi` | — | `row.getByText('Tanpa Asuransi')` |
 | `Harga` ✅ | Currency input | prefix `Rp`, ph `0`; helper `Mencakup seluruh biaya armada pada order ini` | \* | `getByLabel('Harga')` |
 | `Gunakan komponen harga` ✅ | Checkbox | — | tidak | `getByRole('checkbox', { name: 'Gunakan komponen harga' })` |
-| `PPN` | Number input + `%` | contoh `1,1` | kondisional | `getByLabel('PPN')` |
+| `PPN` | Number input + `%` | contoh `1,1` (default live dari `GET /api/order/price-components/last`, mis. `1`) | kondisional | `getByLabel('PPN')` |
 | `PPh` | Number input + `%` | contoh `2` | kondisional | `getByLabel('PPh')` |
 | `Asuransi` | (revisi 2026-12-02: tidak ada lagi) | — | — | Input persentase Asuransi tidak muncul di Step 3/Step 4/Detail Order |
 | `Simpan data ke master harga` | Checkbox | — | tidak | `getByRole('checkbox', { name: 'Simpan data ke master harga' })` |

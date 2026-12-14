@@ -438,3 +438,25 @@ JSON valid (array, 249 objek); ID `.feature` ↔ JSON 249 = 249 dua arah, tanpa 
 - **Total skenario tetap 249** (positive 93, negative 76, edge 54, stress 26). REQ tetap 105; status Full/Partial tidak berubah.
 - **Gap tersisa yang masih menunggu PO:** hanya duplikasi lintas order (PARSIAL-02 kasus B, TC-E-051).
 - Validasi: JSON valid; ID `.feature` ↔ JSON 249 = 249; judul identik.
+
+
+## Addendum — 2026-12-14 (revisi SPEC-DRIFT dari regresi tahap 4)
+
+Total skenario tetap **249** (tidak ada yang dihapus). Perubahan:
+
+| ID | Perubahan | Alasan |
+|---|---|---|
+| TC-P-008, TC-P-009, TC-P-012 | expected menu aksi bergantung entitlement (OMS-only 5/6/5 opsi; dengan TMS 7/7/6) | Isi Kendala/Alihkan Armada = fitur TMS |
+| TC-N-051 | expected: entri "Penugasan Awal", bukan empty state | UI tidak punya empty state riwayat |
+| TC-E-036 | expected: tab FCL = Per Lokasi + Timeline | tab FCL berubah menyamai LTL |
+| TC-E-023 | DEPRECATED | API menolak LCL > 1 kontainer; TC-E-050 mencakup REQ-030 |
+| TC-P-069 | DEPRECATED | jadwal kapal FCL read-only (REQ-091); digantikan TC-P-080 |
+| TC-P-017, TC-N-013, TC-E-006, TC-E-007 | tag/catatan bug-candidate REG-03 | filter Tahapan = tahap terkini saja |
+| TC-N-052/053/054, TC-E-039/040 | tag/catatan bug-candidate REG-04 (menunggu matriks PO) | Edit Penugasan tanpa pembatasan field per status |
+| TC-P-080 | catatan REG-05 (LCL jadwal editable) | verifikasi 2026-12-14 |
+| TC-N-057 | catatan REG-10 | PUT menerima jenisKontainerId |
+| TC-N-037, TC-E-026 | catatan: batas 10MB menunggu verifikasi | spec 4 MB vs UI 10 MB |
+| TC-P-084/085/089, TC-N-061/069/070/071 | catatan hasil jendela entitlement TMS 2026-12-13 | dieksekusi saat TMS aktif |
+| TC-P-059/065/070/081/091/002, TC-E-032 | catatan "perlu keputusan" (ekspektasi tidak diubah) | triase berbeda antar putaran |
+
+Status deprecated dicatat pada field `deprecated`, prefiks judul `[DEPRECATED]`, dan tag `@deprecated` di `.feature`. Rincian: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.

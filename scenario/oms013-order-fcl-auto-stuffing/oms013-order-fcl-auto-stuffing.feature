@@ -4,6 +4,8 @@
 # Catatan: teks alert kapasitas mengikuti desain ("... kapasitas armada"); istilah status mengikuti spec
 #          (alias desain: "Isi Data Dasar"="Isi Data Pengiriman", "Terkirim"="Selesai").
 
+# Revisi 2026-12-14 (spec-drift regresi): skenario bertanda @revisi-2026-12-14 disesuaikan dengan aplikasi live; @bug-candidate-REG-xx = bug nyata, ekspektasi spec dipertahankan. Rincian: results/_revisi-dok__oms012-013__20261214.md
+
 @oms013 @order-fcl @auto-stuffing
 Feature: Order FCL dengan Auto Stuffing pada OMS
   Sebagai Staff Operasional Shipper
@@ -31,7 +33,8 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     And saya klik button "Simpan" pada Step Review
     Then order baru tampil di Daftar Order dengan status "Menunggu Penugasan"
 
-  @positive @REQ-004 @REQ-005 @REQ-006 @REQ-007 @REQ-008 @spec-conflict @step1
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tipe Pengiriman bukan dropdown: paragraf read-only auto-derive ("Tipe Pengiriman: Normal — mengikuti jumlah baris Data Pengirim & Data Penerima"); langkah memilih Tipe dihapus.
+  @positive @REQ-004 @REQ-005 @REQ-006 @REQ-007 @REQ-008 @spec-conflict @step1 @revisi-2026-12-14
   Scenario: OMS013-POS-002 — Step 1: mengisi field wajib lalu lanjut ke Step 2
     When saya klik button "Buat Order"
     And saya memilih jenis pengiriman "FCL"
@@ -39,11 +42,11 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     And saya memilih Pelabuhan Tujuan "Panjang (PNJ)"
     And saya memilih Jenis Kontainer "20 DRY"
     And saya mengisi Jumlah Kontainer "2"
-    And saya memilih Tipe Pengiriman "Normal"
-    And saya memilih Metode Pengiriman "Door to Door"
-    And saya melengkapi Data Pengirim dan Data Penerima
+    Then paragraf "Tipe Pengiriman: Normal" tampil (otomatis, bukan dropdown)
+    When saya memilih Metode Pengiriman "Door to Door"
+    And saya mengisi Data Pengirim dan Data Penerima dengan data valid
     And saya klik button "Selanjutnya"
-    Then stepper menampilkan langkah aktif "Data Barang"
+    Then stepper menunjukkan langkah aktif "Data Barang"
 
   @positive @REQ-004 @step1
   Scenario: OMS013-POS-003 — Step 1: auto-draft Data Pengirim dari Master Droppoint
@@ -129,12 +132,14 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then ringkasan menampilkan Drop Point Asal, Drop Point Tujuan, dan Jenis Kontainer
     And tabel ringkasan muatan menampilkan Total Berat, Total Kubikasi, dan Total Nilai Barang per kontainer
 
-  @positive @REQ-024 @step3
+  # revisi 2026-12-14 (SPEC-DRIFT) — Default PPN/PPh Step 3 bukan tetap 1,1%/2%, melainkan nilai order terakhir (GET /api/order/price-components/last; draf & order dibatalkan ikut dihitung; nilai 0 dipakai apa adanya). Skenario kini mengisi persentase eksplisit agar kalkulasi deterministik; checkbox dipastikan tercentang (live default tercentang, FND-OMS015-05 tetap dilacak terpisah).
+  @positive @REQ-024 @step3 @revisi-2026-12-14
   Scenario: OMS013-POS-014 — Step 3: komponen harga PPN dan PPh via checkbox Gunakan komponen harga
     Given saya berada di Step 3 dengan Harga "30.000.000"
-    When saya mencentang checkbox "Gunakan komponen harga"
-    Then input persentase "PPN" dan "PPh" tampil
-    And panel kalkulasi menampilkan "Harga DPP", "PPN (1,1%)", "PPh (2%)", dan "Total Harga"
+    And checkbox "Gunakan komponen harga" tercentang
+    Then input "PPN" dan "PPh" tampil dengan nilai awal sama dengan PPN/PPh order terakhir
+    When saya mengisi PPN "1,1" dan PPh "2"
+    Then panel kalkulasi menampilkan "Harga DPP", "PPN (1,1%)", "PPh (2%)", dan "Total Harga"
     And Total Harga terhitung "Rp. 29.730.000"
 
   # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
@@ -217,30 +222,35 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     And saya mengonfirmasi pembatalan
     Then status order menjadi "Dibatalkan"
 
-  @positive @REQ-046 @REQ-047 @REQ-048 @no-perjalanan
-  Scenario: OMS013-POS-024 — Lihat No. Perjalanan menampilkan pop up Data No. Perjalanan per kontainer
-    Given terdapat order FCL berstatus "Ditugaskan" dengan 2 kontainer
-    When saya membuka action menu order tersebut dan memilih "Lihat No. Perjalanan"
-    Then pop up "Data No. Perjalanan" tampil dengan ID Order dan badge "FCL"
-    And pop up menampilkan 2 baris berisi No. Perjalanan, No. Kontainer, dan Jenis Kontainer
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO" (per kontainer "<No. Kontainer>•<Jenis Kontainer>" + Nomor DO).
+  @positive @REQ-046 @REQ-047 @REQ-048 @no-perjalanan @revisi-2026-12-14
+  Scenario: OMS013-POS-024 — Lihat Nomor DO menampilkan pop up Data Nomor DO per kontainer
+    Given terdapat order FCL berstatus "Ditugaskan" dengan 2 kontainer dan Nomor DO terisi
+    When saya klik menu "Lihat Nomor DO"
+    Then pop up "Data Nomor DO" tampil dengan ID Order dan badge FCL
+    And pop up menampilkan 2 baris "<No. Kontainer>•<Jenis Kontainer>" beserta Nomor DO
 
-  @positive @REQ-044 @REQ-049 @no-perjalanan
-  Scenario: OMS013-POS-025 — Menyalin No. Perjalanan via icon copy
-    Given pop up "Data No. Perjalanan" terbuka
-    When saya klik icon copy pada baris pertama
-    Then No. Perjalanan baris pertama tersalin ke clipboard
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO" (per kontainer "<No. Kontainer>•<Jenis Kontainer>" + Nomor DO). Tombol salin kini "Salin <ID Order>", "Salin link tracking", "Salin <Nomor DO>"; perilaku clipboard "Salin <Nomor DO>" belum diverifikasi live pada FCL (hanya tombol terdeteksi).
+  @positive @REQ-044 @REQ-049 @no-perjalanan @revisi-2026-12-14
+  Scenario: OMS013-POS-025 — Menyalin Nomor DO via tombol salin
+    Given pop up "Data Nomor DO" terbuka
+    When saya klik tombol "Salin <Nomor DO>" pada baris 1
+    Then clipboard berisi Nomor DO baris 1
 
-  @positive @REQ-050 @no-perjalanan @detail-order
-  Scenario: OMS013-POS-026 — No. Perjalanan dapat dilihat pada halaman Detail Order
-    Given terdapat order FCL berstatus "Ditugaskan"
-    When saya membuka halaman Detail Order order tersebut
-    Then informasi No. Perjalanan per kontainer tampil pada Detail Order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO" (per kontainer "<No. Kontainer>•<Jenis Kontainer>" + Nomor DO). Detail Order tidak memuat nomor TRC; hanya judul "Kontainer n - <No. Kontainer>" dan Nomor DO pada Data Barang.
+  @positive @REQ-050 @no-perjalanan @detail-order @revisi-2026-12-14
+  Scenario: OMS013-POS-026 — Nomor DO dapat dilihat pada halaman Detail Order
+    Given terdapat order FCL berstatus "Ditugaskan" dengan Nomor DO terisi
+    When saya klik menu "Detail"
+    Then Detail Order menampilkan Nomor DO per kontainer
+    And Detail Order tidak menampilkan nomor "No. Perjalanan" (TRC)
 
-  @positive @REQ-043 @daftar-order
-  Scenario: OMS013-POS-027 — Order Tidak Aktif menampilkan seluruh order yang pernah dibatalkan
-    Given terdapat minimal 1 order berstatus "Dibatalkan"
-    When saya klik button "Order Tidak Aktif" pada toolbar Daftar Order
-    Then daftar seluruh order yang pernah dibatalkan tampil
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tombol toolbar bernama "Riwayat Pembatalan" (route /order/riwayat-pembatalan, heading "Riwayat Pembatalan Order"), bukan "Order Tidak Aktif" (keputusan PO final).
+  @positive @REQ-043 @daftar-order @revisi-2026-12-14
+  Scenario: OMS013-POS-027 — Riwayat Pembatalan menampilkan seluruh order yang pernah dibatalkan
+    Given terdapat minimal 1 order "Dibatalkan"
+    When saya klik button "Riwayat Pembatalan"
+    Then halaman "Riwayat Pembatalan Order" menampilkan seluruh order yang pernah dibatalkan
 
   @positive @REQ-042 @daftar-order
   Scenario: OMS013-POS-028 — Riwayat Perubahan menampilkan histori perubahan order tertentu
@@ -248,38 +258,44 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     When saya membuka action menu order tersebut dan memilih "Riwayat Perubahan"
     Then histori perubahan order tersebut tampil
 
-  @positive @REQ-004 @REQ-005 @multipickup @step1 @step2
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label "Pick Up n" -> "Muat n"/"Alamat Muat n"; link "Tambah Baris Input" -> tombol "Tambah Lokasi Muat"; Tipe Pengiriman auto-derive (tidak dipilih).
+  @positive @REQ-004 @REQ-005 @multipickup @step1 @step2 @revisi-2026-12-14
   Scenario: OMS013-POS-029 — Buat Order FCL Multipickup dengan 2 titik pick up
-    When saya membuat Order FCL dengan Tipe Pengiriman "Multipickup"
-    Then section Data Pengirim menampilkan blok "Pick Up 1" dan "Pick Up 2" serta link "Tambah Baris Input"
-    And info alert "Pastikan urutan pengiriman sudah sesuai saat membuat shipment" tampil
-    When saya melengkapi kedua blok pick up dan lanjut ke Step 2
-    Then setiap kontainer menampilkan sub-section per titik "Pick Up 1" dan "Pick Up 2" dengan tabel barang masing-masing
+    Given wizard terbuka
+    When saya klik button "Tambah Lokasi Muat"
+    Then "Tipe Pengiriman" otomatis "Multipickup" dan blok "Muat 1" serta "Muat 2" tampil
+    When saya mengisi kedua blok muat dan klik button "Selanjutnya"
+    Then Step 2 menampilkan sub-section "Alamat Muat 1" dan "Alamat Muat 2" dengan tabel barang masing-masing
 
-  @positive @REQ-004 @REQ-005 @multidrop @step1 @step2
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label "Drop Off n" -> "Bongkar n"/"Alamat Bongkar n"; tombol "Tambah Lokasi Bongkar"; Tipe Pengiriman auto-derive.
+  @positive @REQ-004 @REQ-005 @multidrop @step1 @step2 @revisi-2026-12-14
   Scenario: OMS013-POS-030 — Buat Order FCL Multidrop dengan 2 titik drop off
-    When saya membuat Order FCL dengan Tipe Pengiriman "Multidrop"
-    Then section Data Penerima menampilkan blok "Drop Off 1" dan "Drop Off 2" serta link "Tambah Baris Input"
-    When saya melengkapi kedua blok drop off dan lanjut ke Step 2
-    Then setiap kontainer menampilkan sub-section per titik "Drop Off 1" dan "Drop Off 2" dengan tabel barang masing-masing
+    Given wizard terbuka
+    When saya klik button "Tambah Lokasi Bongkar"
+    Then "Tipe Pengiriman" otomatis "Multidrop" dan blok "Bongkar 1" serta "Bongkar 2" tampil
+    When saya mengisi kedua blok bongkar dan klik button "Selanjutnya"
+    Then Step 2 menampilkan sub-section "Alamat Bongkar 1" dan "Alamat Bongkar 2" dengan tabel barang masing-masing
 
-  @positive @REQ-004 @REQ-005 @multipoint @step1 @step2
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label "Pick Up i – Drop Off j" -> "Alamat Muat i / Alamat Bongkar j"; Tipe auto-derive.
+  @positive @REQ-004 @REQ-005 @multipoint @step1 @step2 @revisi-2026-12-14
   Scenario: OMS013-POS-031 — Buat Order FCL Multipoint dengan kombinasi pick up dan drop off
-    When saya membuat Order FCL dengan Tipe Pengiriman "Multipoint"
-    Then section Data Pengirim menampilkan blok "Pick Up 1" dan "Pick Up 2"
-    And section Data Penerima menampilkan blok "Drop Off 1" dan "Drop Off 2"
-    When saya melengkapi seluruh blok dan lanjut ke Step 2
-    Then setiap kontainer menampilkan sub-section kombinasi "Pick Up i – Drop Off j" dengan tabel barang masing-masing
+    Given wizard terbuka
+    When saya menambah lokasi Muat dan lokasi Bongkar sehingga 2 muat dan 2 bongkar
+    Then "Tipe Pengiriman" otomatis "Multipoint"
+    When saya mengisi seluruh blok dan klik button "Selanjutnya"
+    Then Step 2 menampilkan 4 sub-section kombinasi "Alamat Muat i" / "Alamat Bongkar j"
 
-  @positive @REQ-024 @multipickup @multidrop @step3
-  Scenario: OMS013-POS-032 — Step 3: link Lihat Detail menampilkan modal Detail Multipickup/Multidrop
+  # revisi 2026-12-14 (SPEC-DRIFT) — Judul modal live "Data Pengirim"/"Data Penerima" (bukan "Detail Multipickup"/"Detail Multidrop"); item bernomor Muat/Bongkar (keputusan 2026-09-05, sesuaikan assertion).
+  @positive @REQ-024 @multipickup @multidrop @step3 @revisi-2026-12-14
+  Scenario: OMS013-POS-032 — Step 3: link Lihat Detail menampilkan modal Data Pengirim/Data Penerima
     Given saya berada di Step 3 pada order Multipoint
     When saya klik link "Lihat Detail" pada baris Drop Point Asal
-    Then modal "Detail Multipickup" menampilkan daftar titik pick up beserta nama gudang dan alamat lengkap
+    Then modal "Data Pengirim" menampilkan daftar alamat Muat beserta nama gudang dan alamat lengkap
     When saya menutup modal dan klik link "Lihat Detail" pada baris Drop Point Tujuan
-    Then modal "Detail Multidrop" menampilkan daftar titik drop off beserta nama gudang dan alamat lengkap
+    Then modal "Data Penerima" menampilkan daftar alamat Bongkar beserta nama gudang dan alamat lengkap
 
-  @positive @REQ-003 @visualisasi @auto-stuffing
+  # bug-candidate REG-06 (regresi 2026-12-14) — FND-OMS012-R1 varian FCL: Terapkan ke Order tidak menyalin Jumlah/Jenis drawer ke Data Unit/blok Step 2.
+  @positive @REQ-003 @visualisasi @auto-stuffing @bug-candidate-REG-06
   Scenario: OMS013-POS-033 — Hitung Ulang Kontainer: simulasi ubah jumlah kontainer lalu Terapkan ke Order
     Given panel "Hitung Ulang Kontainer" terbuka dari Step 2
     When saya menambah Jumlah Kontainer menggunakan stepper "+"
@@ -287,20 +303,21 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     When saya klik button "Terapkan ke Order"
     Then data order diperbarui sesuai hasil simulasi
 
-  @positive @REQ-042 @daftar-order
+  # revisi 2026-12-14 (SPEC-DRIFT) — Menu Aksi live (MATRIKS PO 2026-11-26): draft = Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan (Order Kembali disabled); Menunggu Penugasan = Detail, Edit, Batalkan, Order Kembali, Riwayat Perubahan; Ditugaskan menambah "Lihat Nomor DO" (bukan "Lihat No. Perjalanan"). Lanjutkan Pengisian disabled pada status non-draft.
+  @positive @REQ-042 @daftar-order @revisi-2026-12-14
   Scenario Outline: OMS013-POS-034 — Action menu per-baris sesuai status order
     Given terdapat order berstatus "<status>"
     When saya membuka action menu order tersebut
     Then aksi yang tampil adalah <aksi>
 
     Examples:
-      | status              | aksi                                                                        |
-      | Isi Data Pengiriman | "Detail, Lanjutkan Pengisian, Batalkan Order, Riwayat Perubahan"            |
-      | Isi Data Muatan     | "Detail, Lanjutkan Pengisian, Batalkan Order, Riwayat Perubahan"            |
-      | Isi Data Vendor     | "Detail, Lanjutkan Pengisian, Batalkan Order, Riwayat Perubahan"            |
-      | Review Order        | "Detail, Lanjutkan Pengisian, Batalkan Order, Riwayat Perubahan"            |
-      | Menunggu Penugasan  | "Detail, Edit, Batalkan Order, Riwayat Perubahan"                           |
-      | Ditugaskan          | "Detail, Batalkan Order, Riwayat Perubahan, Lihat No. Perjalanan"           |
+      | status              | aksi                                                                                                      |
+      | Isi Data Pengiriman | "Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan (Order Kembali disabled)"          |
+      | Isi Data Muatan     | "Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan (Order Kembali disabled)"          |
+      | Isi Data Vendor     | "Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan (Order Kembali disabled)"          |
+      | Review Order        | "Detail, Lanjutkan Pengisian, Edit, Batalkan Order, Riwayat Perubahan (Order Kembali disabled)"          |
+      | Menunggu Penugasan  | "Detail, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan (Lanjutkan Pengisian disabled)"          |
+      | Ditugaskan          | "Detail, Lihat Nomor DO, Edit, Batalkan Order, Order Kembali, Riwayat Perubahan (Lanjutkan Pengisian disabled)" |
 
   @positive @daftar-order @filter
   Scenario: OMS013-POS-035 — Filter Daftar Order berdasarkan status
@@ -379,11 +396,13 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
   # NEGATIVE
   # ============================================================
 
-  @negative @REQ-006 @step1 @validasi
+  # revisi 2026-12-14 (SPEC-DRIFT) — Tombol Selanjutnya enabled sejak field kosong; validasi dijalankan saat diklik (bukan disabled).
+  @negative @REQ-006 @step1 @validasi @revisi-2026-12-14
   Scenario: OMS013-NEG-001 — Step 1: field wajib kosong memblokir lanjut ke Step 2
-    Given saya berada di Step 1 dengan jenis pengiriman "FCL" tanpa mengisi field wajib
-    Then button "Selanjutnya" tidak dapat digunakan atau menampilkan error validasi saat diklik
-    And indikasi error tampil pada field wajib yang kosong
+    Given saya berada di Step 1 dengan jenis pengiriman "FCL" dan semua field wajib kosong
+    When saya klik button "Selanjutnya"
+    Then pesan error muncul pada field wajib ("Kontainer harus dipilih", "Jumlah Kontainer harus diisi", "PIC Pengirim harus diisi", "No. WhatsApp PIC harus diisi")
+    And saya tetap berada di Step 1
 
   @negative @REQ-016 @REQ-022 @step2 @validasi
   Scenario: OMS013-NEG-002 — Step 2: Jumlah kosong menampilkan helper error dan border merah
@@ -421,12 +440,14 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then field Jenis Pengiriman ditampilkan read-only tanpa kontrol input
     And field Tipe Pengiriman ditampilkan read-only tanpa kontrol input
 
-  @negative @REQ-035 @REQ-042 @daftar-order @spec-conflict
-  Scenario: OMS013-NEG-007 — Order berstatus Ditugaskan tidak menyediakan aksi Edit
-    Given terdapat order berstatus "Ditugaskan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Edit aktif di Ditugaskan (MATRIKS PO 2026-11-26): Jumlah Kontainer dan Vendor terkunci; Pelabuhan, Jenis Kontainer, Metode Pengiriman masih bisa diubah.
+  @negative @REQ-035 @REQ-042 @daftar-order @spec-conflict @revisi-2026-12-14
+  Scenario: OMS013-NEG-007 — Order berstatus Ditugaskan menyediakan aksi Edit aktif dengan field terkunci sebagian
+    Given terdapat order FCL berstatus "Ditugaskan"
     When saya membuka action menu order tersebut
-    Then aksi "Edit" tidak tampil pada menu
-    # Catatan: desain 067 menampilkan button Edit Order pada Detail Ditugaskan — konflik dengan spec (Assumptions Log #12); spec menang.
+    Then aksi "Edit" tampil dan aktif
+    When saya membuka Edit Order
+    Then "Jumlah Kontainer" dan Vendor dalam keadaan terkunci
 
   @negative @REQ-039 @daftar-order @pembatalan
   Scenario: OMS013-NEG-008 — Order berstatus Proses Pengiriman tidak dapat dibatalkan
@@ -442,11 +463,12 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then kolom "Nilai Barang" tidak lagi tampil pada Kontainer 1
     And validasi Nilai Barang tidak diberlakukan saat klik "Selanjutnya"
 
-  @negative @REQ-047 @no-perjalanan @daftar-order
-  Scenario: OMS013-NEG-010 — Aksi Lihat No. Perjalanan tidak tampil sebelum status Ditugaskan
-    Given terdapat order berstatus "Menunggu Penugasan"
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO" (per kontainer "<No. Kontainer>•<Jenis Kontainer>" + Nomor DO).
+  @negative @REQ-047 @no-perjalanan @daftar-order @revisi-2026-12-14
+  Scenario: OMS013-NEG-010 — Aksi Lihat Nomor DO tidak tampil sebelum status Ditugaskan
+    Given terdapat order FCL berstatus "Menunggu Penugasan"
     When saya membuka action menu order tersebut
-    Then aksi "Lihat No. Perjalanan" tidak tampil pada menu
+    Then aksi "Lihat Nomor DO" tidak tampil pada menu
 
   @negative @step2 @validasi @assumption-20
   Scenario: OMS013-NEG-011 — Step 2: kontainer tanpa barang tidak dapat lanjut
@@ -476,17 +498,18 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Given saya login pada aplikasi vendor untuk order yang sama
     Then aksi "Batalkan Order" tidak tersedia bagi akun vendor
 
-  @negative @REQ-034 @REQ-035 @daftar-order
-  Scenario Outline: OMS013-NEG-015 — Order berstatus akhir tidak menyediakan aksi Edit maupun Batalkan
+  # revisi 2026-12-14 (SPEC-DRIFT) — MATRIKS PO 2026-11-26: Terkirim (alias Selesai) Edit aktif, Batalkan Order disabled; hanya Dibatalkan yang Edit dan Batalkan-nya disabled.
+  @negative @REQ-034 @REQ-035 @daftar-order @revisi-2026-12-14
+  Scenario Outline: OMS013-NEG-015 — Order berstatus akhir: Terkirim memiliki Edit aktif dan Batalkan nonaktif; Dibatalkan menonaktifkan Edit dan Batalkan
     Given terdapat order berstatus "<status>"
     When saya membuka action menu order tersebut
-    Then aksi "Edit" tidak tampil pada menu
-    And aksi "Batalkan Order" tidak tampil pada menu
+    Then aksi "Edit" <edit>
+    And aksi "Batalkan Order" tampil dalam keadaan disabled
 
     Examples:
-      | status    |
-      | Selesai   |
-      | Dibatalkan|
+      | status     | edit              |
+      | Terkirim   | aktif             |
+      | Dibatalkan | disabled          |
 
   # revisi 2026-12-02 (baru) — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
   @negative @REQ-056 @edit-order
@@ -528,7 +551,8 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then alert "Kubikasi dan Berat melebihi kapasitas armada" tampil pada Kontainer 1
     And user tetap dapat melanjutkan ke step berikutnya
 
-  @edge @REQ-019 @step2
+  # bug-candidate REG-11 (regresi 2026-12-14) — Nomor DO duplikat dalam satu kontainer tidak dibuang (3 chip, DO-1 dua kali); koma ganda/chip kosong sudah benar. Catatan: Nomor DO sama di kontainer/unit BERBEDA diperbolehkan (keputusan PO).
+  @edge @REQ-019 @step2 @bug-candidate-REG-11
   Scenario: OMS013-EDG-004 — Nomor DO dengan koma berlebih dan duplikat dinormalisasi menjadi chip
     Given saya berada di Step 2 pada Kontainer 1
     When saya mengisi Nomor DO "DO-1,,DO-2, DO-1 ,"
@@ -549,17 +573,19 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     Then helper error "Nilai Barang harus diisi" tampil
     And saya tetap berada di Step 2
 
-  @edge @REQ-045 @no-perjalanan @visualisasi
-  Scenario: OMS013-EDG-007 — Jumlah No. Perjalanan mengikuti jumlah kontainer order
-    Given terdapat order FCL berstatus "Ditugaskan" dengan 3 kontainer
-    When saya membuka pop up "Data No. Perjalanan"
-    Then pop up menampilkan tepat 3 baris No. Perjalanan
+  # revisi 2026-12-14 (SPEC-DRIFT) — Keputusan PO: Nomor DO menjadi identitas order; aksi "Lihat No. Perjalanan"/nomor TRC sudah tidak ada, diganti aksi "Lihat Nomor DO" dan pop up "Data Nomor DO" (per kontainer "<No. Kontainer>•<Jenis Kontainer>" + Nomor DO). Pop up memuat satu baris per kontainer (2/2/2/1 baris pada order 2 kontainer uji); order 3 kontainer belum tersedia di staging.
+  @edge @REQ-045 @no-perjalanan @visualisasi @revisi-2026-12-14
+  Scenario: OMS013-EDG-007 — Jumlah baris Nomor DO mengikuti jumlah kontainer order
+    Given terdapat order FCL berstatus "Ditugaskan" dengan N kontainer
+    When saya membuka pop up "Data Nomor DO"
+    Then pop up menampilkan tepat N baris kontainer
 
-  @edge @multipoint @step2
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label sub-section kombinasi "Pick Up i – Drop Off j" -> "Alamat Muat i x Alamat Bongkar j" (live: "Muat i x Bongkar j").
+  @edge @multipoint @step2 @revisi-2026-12-14
   Scenario: OMS013-EDG-008 — Multipoint: setiap kombinasi Pick Up × Drop Off memiliki tabel barang terpisah
-    Given order Multipoint memiliki 2 titik pick up dan 2 titik drop off
+    Given order Multipoint memiliki 2 titik muat dan 2 titik bongkar
     When saya berada di Step 2
-    Then setiap kontainer menampilkan 4 sub-section kombinasi: "Pick Up 1 – Drop Off 1", "Pick Up 1 – Drop Off 2", "Pick Up 2 – Drop Off 1", dan "Pick Up 2 – Drop Off 2"
+    Then setiap kontainer menampilkan 4 sub-section kombinasi: "Muat 1 x Bongkar 1", "Muat 1 x Bongkar 2", "Muat 2 x Bongkar 1", dan "Muat 2 x Bongkar 2"
     And setiap sub-section memiliki Nomor DO, tabel barang, button "Pilih Barang", dan total masing-masing
 
   # revisi 2026-12-02 — aturan Nilai Barang baru (master x Jumlah; tanpa komponen Asuransi); diverifikasi FTL 2026-12-02, FCL berdasar pengamatan 2026-11-20/23
@@ -587,21 +613,23 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     When saya membuka Detail Order pada order "Ditugaskan"
     Then baris "Waktu Perjalanan" tampil dengan nilai durasi
 
-  @edge @visualisasi @auto-stuffing
+  # bug-candidate REG-06 (regresi 2026-12-14) — Bagian Terapkan ke Order terkena FND-OMS012-R1 (tidak dijalankan pada run 2026-12-13); kapasitas drawer dinilai terpisah.
+  @edge @visualisasi @auto-stuffing @bug-candidate-REG-06
   Scenario: OMS013-EDG-012 — Hitung Ulang Kontainer: mengubah jenis kontainer memperbarui kapasitas maksimal
     Given panel "Hitung Ulang Kontainer" terbuka
     When saya mengganti Jenis Kontainer melalui button "Pilih Jenis Kontainer"
     Then informasi "Berat Maksimal 1 Kontainer" dan "Kubikasi Maksimal 1 Kontainer" diperbarui
     And persentase keterpakaian dihitung ulang terhadap kapasitas baru
 
-  @edge @REQ-005 @multipickup @multipoint @step1
-  Scenario: OMS013-EDG-013 — Tambah dan hapus baris titik pick up/drop off
-    Given saya berada di Step 1 order Multipoint dengan 2 pick up dan 2 drop off
-    When saya klik link "Tambah Baris Input" pada Data Pengirim
-    Then blok "Pick Up 3" tampil
-    When saya klik icon hapus pada blok "Pick Up 3"
-    Then blok "Pick Up 3" hilang
-    And blok tambahan pada Data Penerima juga dapat ditambah dan dihapus dengan cara yang sama
+  # revisi 2026-12-14 (SPEC-DRIFT) — Label "Pick Up n/Drop Off n" -> "Muat n/Bongkar n"; tautan "Tambah Baris Input" -> tombol "Tambah Lokasi Muat/Bongkar"; tombol hapus blok = ikon tanpa aria-label.
+  @edge @REQ-005 @multipickup @multipoint @step1 @revisi-2026-12-14
+  Scenario: OMS013-EDG-013 — Tambah dan hapus baris lokasi Muat/Bongkar
+    Given order Multipoint dengan 2 muat dan 2 bongkar
+    When saya klik button "Tambah Lokasi Muat"
+    Then blok "Muat 3" tampil
+    When saya klik ikon hapus pada blok "Muat 3"
+    Then blok "Muat 3" hilang
+    And "Data Penerima" dapat ditambah/dihapus dengan cara sama (button "Tambah Lokasi Bongkar")
 
   @edge @REQ-032 @status-lifecycle
   Scenario: OMS013-EDG-014 — Siklus status penuh dari draft hingga Selesai
@@ -697,7 +725,8 @@ Feature: Order FCL dengan Auto Stuffing pada OMS
     And panel visualisasi menampilkan jumlah koli berlebih dengan outline merah tanpa crash
     And saya tetap dapat melanjutkan hingga Step 4 dan submit
 
-  @stress @REQ-031 @step4
+  # bug-candidate REG-01 (regresi 2026-12-14) — Simpan final klik ganda dengan jeda >=100 ms membuat order ganda (FTL/FCL/LTL); skenario stress ini belum dijalankan ulang.
+  @stress @REQ-031 @step4 @bug-candidate-REG-01
   Scenario: OMS013-STR-008 — Klik Simpan berulang kali pada Review tidak membuat order ganda
     Given saya berada di Step 4 "Review" dengan seluruh data valid
     When saya klik button "Simpan" 5 kali secara cepat

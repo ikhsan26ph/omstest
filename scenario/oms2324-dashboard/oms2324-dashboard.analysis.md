@@ -1,5 +1,14 @@
 # Analysis - oms2324-dashboard
 
+> ## Revisi 2026-12-14 - pembaruan dari regresi tahap 4 (run 20261213-221500)
+> Sumber: `results/_triage__oms2324-dashboard__20261213-221500.md`. Tidak ada kegagalan berstatus SPEC-DRIFT pada modul ini (3 failed = bug/kandidat PO: FND-OMS2324-02/-03, DASH-PER-01; 1 blocked = data akun). Pembaruan hanya pada fakta UI live:
+> - Chip tahapan **Monitoring** aktif memakai kelas `border-blue-500 bg-blue-50 text-blue-700` (bukan brand); chip **periode** Operasional/Distribusi tetap `border-brand-500 bg-brand-500 text-white`. Tidak ada `aria-pressed`.
+> - Keterisian Armada: bar berupa teks/elemen kustom (innerText "Melebihi kapasitas", "Ruang habis lebih dulu", "Kapasitas Tersisa"), **bukan `<meter>`** (0 elemen `meter`); >100% (mis. 305% pada 2026-09-25) menampilkan "Melebihi kapasitas" + elemen merah.
+> - Kalender "Pilih Tanggal": `.flatpickr-calendar.inline.multiMonth.rangeMode` (tanpa kelas `open`; gunakan `.dayContainer`), hari `aria-label="December 18, 2026"`, panah `.flatpickr-prev-month/.flatpickr-next-month`.
+> - Order Dibatalkan tidak dihitung di Total Order maupun peta Distribusi. Pilihan periode tidak dipersist (reload kembali Mingguan).
+> - Skenario berjudul Shipper (POS-013 dkk.) dijalankan dengan Admin (akun #3 kosong); data fiktif pada testData diganti data live saat eksekusi (POS-004, NEG-007, NEG-008, EDG-004). FND-OMS2324-01 tidak reproduce (fixed).
+> - Kandidat bug (ekspektasi spec dipertahankan): NEG-002 (FND-OMS2324-02), NEG-003 (FND-OMS2324-03, chip Belum Ada Pencatatan tanpa aturan H-1), EDG-007 (DASH-PER-01); DASH-PER-02..05 tercatat pada skenario passed.
+
 ## Requirements
 
 | REQ | Area | Deskripsi | Acceptance Criteria |
