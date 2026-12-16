@@ -9,6 +9,13 @@
   - `results/_verifikasi-ulang-edit-penugasan-detail__20261214.md` (bukti: `artifacts/verif-20261214-b/`)
 - **Data uji**: prefix `AUTOTEST-20261212-` / `AUTOTEST-20261214-`. Order uji yang dibuat dan sudah dibatalkan: ORD7212130361, ORD7212204365, ORD7212204557, ORD7212255374, ORD7212255567, ORD7212480231, ORD7212548463.
 
+## Status terbaru (2026-12-16)
+- **Sudah dikirim ke developer (oleh PO)**: semua tiket yang tidak tercantum di bawah (REG-01, 02, 07, 08, 10).
+- **Gugur**: REG-03, 04, 05, 09, 11, 13, 14.
+- **Catatan Low / dibiarkan**: REG-12, REG-16.
+- **Ditahan menunggu ID order PO**: REG-15.
+- **Belum dikirim**: REG-06.
+
 ## Daftar tiket
 
 | ID | Judul | Severity | Tipe |
@@ -16,7 +23,7 @@
 | REG-01 | Klik Simpan final dua kali membuat order ganda (FTL, FCL, LTL) | Major | Bug |
 | REG-02 | Menghapus alamat Muat selain yang terakhir membuang/menggeser barang alamat lain tanpa peringatan (FTL/FCL) | Major | Bug (kehilangan data) |
 | REG-03 | Filter Tahapan Tracking hanya mencocokkan tahap terkini (REQ-015) | Major | Bug |
-| REG-04 | Edit Penugasan: tidak ada pembatasan field per status, UI maupun server (EDPEN-01) | Major | Bug / menunggu matriks PO |
+| REG-04 | (GUGUR) Edit Penugasan: tidak ada pembatasan field per status, UI maupun server (EDPEN-01) | Major | Bug / menunggu matriks PO |
 | REG-05 | Edit Penugasan LCL: Jadwal Kapal bisa diedit (EDPEN-02) | Major | Bug |
 | REG-06 | "Terapkan ke Order" tidak menyalin Jumlah/Jenis unit dari drawer (FND-OMS012-R1) | Medium | Bug |
 | REG-07 | Input PPN/PPh tidak divalidasi di UI | Medium | Gap validasi |
@@ -51,6 +58,8 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Usulan**: key section dengan id alamat; hapus alamat hanya menghapus section alamat itu, dengan konfirmasi bila ada barang.
 
 ## REG-03 — Filter Tahapan Tracking hanya mencocokkan tahap terkini
+> **STATUS 2026-12-15: GUGUR (bukan bug).** Kolom Status menampilkan tahap terkini di bawah badge, dan filter Tahapan memakai nilai itu (konfirmasi PO). REQ-015 yang menyebut "pernah mencapai tahap" sudah usang. Tidak dikirim ke developer.
+
 - **Severity**: Major
 - **Langkah**: Penugasan Tracking → Filter → Tahapan Tracking = Selesai Muat, ID Order = ORD6973131656 → Terapkan.
 - **Expected** (REQ-015): unit yang pernah Selesai Muat tampil, yaitu AT 1232 BB (Selesai, tahap terkini Selesai Bongkar) dan AT 1222 BD; L8001BB (belum ada tracking) tidak tampil.
@@ -58,6 +67,8 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Bukti**: `artifacts/verif-20261214/filter-tahap-out.json`, `filter-SM-ORD6973131656.png`.
 
 ## REG-04 — Edit Penugasan: tidak ada pembatasan field per status (EDPEN-01)
+> **STATUS 2026-12-16: GUGUR sebagai bug.** PO menetapkan perilaku sekarang sebagai aturan yang benar: hanya status Selesai dan kepemilikan (pengelola) yang mengunci Edit; sebelum Selesai semua field bebas diubah. REQ-076..078 diganti. Verifikasi 12-14 yang menyimpulkan "tidak ada pembatasan di semua status" keliru karena membuka /edit lewat URL langsung. Detail: `2026-12-16-draf-matriks-edit-penugasan.md`. Tidak dikirim ke developer.
+
 - **Severity**: Major — **menunggu matriks field per status dari PO**. Edit terbuka di semua status adalah keputusan PO, tetapi PO menyebut tiap status punya pembatasan field; verifikasi 61 halaman Edit (345 kontrol, interaksi nyata, 10 Simpan sungguhan) tidak menemukan pembatasan apa pun selain status Selesai.
 - **Langkah**: penugasan FTL Dalam Perjalanan tahap Selesai Muat (mis. ORD6973131656 AT 1222 BD) → `/penugasan-tracking/{id}/edit` → ubah No. Polisi, Jenis Armada, Sopir/WA → Simpan. FCL Dalam Perjalanan (ORD6963658607 ATCU1211201): ubah No. Kontainer/Segel dan nopol muat.
 - **Expected**: field terkunci sesuai REQ-076 (nopol/armada/sopir FTL/LTL setelah Selesai Muat), REQ-077 (nopol FCL/LCL), REQ-078 (No. Kontainer/Segel hanya sampai Belum Berangkat); server menolak.
@@ -65,6 +76,8 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Yang perlu diputuskan PO**: matriks Edit Penugasan (field × status). Matriks 2026-11-26 hanya mengatur Edit Order.
 
 ## REG-05 — Edit Penugasan LCL: Jadwal Kapal bisa diedit (EDPEN-02)
+> **STATUS 2026-12-16: GUGUR sebagai bug.** Jadwal Kapal LCL bisa diedit sebelum Selesai adalah aturan yang benar menurut PO (REQ-079 diganti). Catatan terbuka: perubahan ETD/ETA mengubah Waktu Perjalanan tanpa jejak di Riwayat Perubahan. Tidak dikirim ke developer.
+
 - **Severity**: Major
 - **Langkah**: buka Edit penugasan LCL berstatus Dalam Perjalanan/Selesai Muat → bagian Jadwal Kapal.
 - **Expected** (REQ-079/REQ-091): Jadwal Kapal read-only, seperti FCL.
@@ -93,6 +106,8 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Catatan**: terjadi di Tambah Penugasan FCL, bukan di Buat Order.
 
 ## REG-09 — Penugasan kelola vendor: banner "read-only" tidak ditegakkan (EDPEN-03)
+> **STATUS 2026-12-15: GUGUR.** Via menu Aksi item Edit hilang untuk penugasan kelola vendor dan server menolak 403 `OPERATIONAL_CONTROL_LOCKED`; temuan awal adalah artefak membuka /edit lewat URL langsung.
+
 - **Severity**: Medium
 - **Actual**: penugasan yang dikelola vendor menampilkan banner "mode read-only", tetapi semua field dan tombol Simpan tetap aktif untuk Admin; dropdown armada berisi 48 armada vendor IK.
 - **Belum diuji**: efek server (data pihak lain). Bukti: `artifacts/verif-20261214-b/probe-vendor/00..04_*`.
@@ -104,6 +119,8 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Actual**: 200, jenis kontainer penugasan berubah (40 ft → 20 ft), sehingga tidak sinkron dengan order. Server sudah mengabaikan field order-level lain (`status`, `vendorId`, `jumlahArmada`, `tanggalMuat`, `serviceType`, voyage, `modePenugasan`). Bukti: `artifacts/verif-20261214/api-matrix-out.json` (FBL-1).
 
 ## REG-11 — Nomor DO duplikat dalam satu unit tidak dibuang/ditolak
+> **STATUS 2026-12-15: GUGUR (bukan bug).** Duplikat dalam satu unit tidak berdampak di public tracking (dilebur di tracking, popup, dan Bagikan Tracking; pencarian tidak membedakan huruf besar-kecil). Sisa kosmetik: Detail Order admin menampilkan duplikat mentah.
+
 - **Severity**: Minor–Medium
 - **Keputusan PO**: DO yang sama di unit berbeda **boleh**; tiket hanya untuk duplikat di dalam satu unit.
 - **Langkah**: Step 2, kolom Nomor DO ketik `DO-1, DO-1, do-1, DO-2`, blur, lanjut sampai Simpan, buka Detail Order. Berlaku FTL, FCL, LTL.
@@ -111,15 +128,21 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Actual**: 4 chip tampil dan tersimpan; API `nomorDo` = "DO-1, DO-1, do-1, DO-2". Perlu diputuskan juga apakah `DO-1` dan `do-1` dianggap sama (case-insensitive).
 
 ## REG-12 — Teks modal "Tidak Bisa Edit" menyesatkan (EDPEN-05)
+> **STATUS 2026-12-15: turun ke catatan Low.** Modal hanya muncul bila /edit dibuka lewat URL langsung (Edit hilang dari menu pada status Selesai), jadi pengguna biasa tidak melihatnya. Teks tetap keliru.
+
 - **Severity**: Low (UX/copy)
 - **Actual**: modal untuk status Selesai berbunyi "Tidak bisa melakukan edit karena sudah dalam proses pengiriman", padahal yang diblok status Selesai dan penugasan Dalam Perjalanan justru bisa diedit. Tombol Batal/Simpan tetap dirender di belakang backdrop.
 
 ## REG-13 — GET `/api/pelabuhans` dan `/api/pelayarans` tidak mengecek entitlement (FND-07)
+> **STATUS 2026-12-15: GUGUR.** Tidak muncul di prod (kebutuhan dev/test), konfirmasi PO.
+
 - **Severity**: Low (turun dari critical)
 - **Actual**: token Vendor → 200 untuk kedua endpoint daftar (data sama dengan Admin); endpoint detail per id dan endpoint tulis ditolak (401/404). Pada tenant dengan add-on dicabut (bukti 2026-09-07) tetap 200.
 - **Catatan**: Vendor memang butuh daftar ini untuk Tambah Penugasan FCL, jadi perbaikan berupa guard entitlement (FCL/LCL), bukan blok role.
 
 ## REG-14 — Daftar Order: `status` bukan enum menghasilkan 500 dengan pesan Prisma
+> **STATUS 2026-12-15: GUGUR.** Tidak muncul di prod (kebutuhan dev/test), konfirmasi PO.
+
 - **Severity**: Minor (error handling + information disclosure; tema sama dengan REG-08)
 - **Langkah**: `GET /api/order?status=TERKIRIM` (enum yang benar `SELESAI`) dengan token Admin.
 - **Expected**: 400 dengan pesan ramah ("status tidak valid"), atau parameter diabaikan.
@@ -127,6 +150,8 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Bukti**: `results/_verifikasi-ulang-filter-pelabuhan-ppn__20261214.md` (bagian A.5).
 
 ## REG-15 — Batch Order: jam muat bergeser +7 jam
+> **STATUS 2026-12-15: ditahan.** PO akan memberi ID order untuk verifikasi ulang.
+
 - **Severity**: Major (jam dan tanggal order hasil import salah; 23:30 menjadi hari berikutnya)
 - **Langkah**: 1) `/order/batch`, pilih FTL (atau FCL/LTL/LCL). 2) Unggah xlsx dengan `Tgl Permintaan Muat` = `30/12/2026 08:00` (dan `30/12/2026 23:30`). 3) Lanjutkan sampai tersimpan. 4) Buka Detail Order hasil import. 5) Bandingkan dengan order Buat Order biasa dengan jam sama.
 - **Expected**: Detail/Edit menampilkan 30/12/2026 08:00 (dan 23:30); API menyimpan `2026-12-30T01:00:00.000Z` (dan `...T16:30Z`), sama seperti wizard.
@@ -135,6 +160,8 @@ Tidak dijadikan tiket: tanggal muat masa lalu diterima (keputusan PO: boleh), pa
 - **Pertanyaan terpisah (bukan tiket)**: kolom `Waktu Perjalanan (Jam)*` di berkas import diabaikan; Waktu Perjalanan diambil dari master rute.
 
 ## REG-16 — Dropzone foto tracking tidak menolak dini file tidak valid
+> **STATUS 2026-12-15: dibiarkan (backlog UX).** Server sudah menolak; tidak ada data rusak tersimpan.
+
 - **Severity**: Low (UX; server sudah menolak)
 - **Langkah**: Isi Data Tracking (Selesai Muat) → unggah `foto.gif`, lalu 0-byte `kosong.jpg` atau `program.exe.jpg` → Simpan.
 - **Expected**: dropzone membatasi `accept` ke JPG/PNG, menampilkan alert saat file ditolak, tanpa thumbnail rusak.

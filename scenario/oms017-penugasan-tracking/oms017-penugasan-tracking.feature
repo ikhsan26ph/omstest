@@ -815,7 +815,7 @@ Feature: OMS017 Penugasan Tracking
     And user mengklik tombol "Ya" pada dialog konfirmasi
     Then sistem menampilkan notifikasi data tersimpan
 
-  # [DEPRECATED 2026-12-14] Jadwal Kapal pada Edit Penugasan FCL kini read-only sesuai REQ-091 (revisi 2026-12-02); skenario yang mengharapkan jadwal enabled sudah digantikan TC-P-080. Catatan: pada LCL jadwal masih bisa diedit = bug-candidate REG-05
+  # [DEPRECATED 2026-12-14] Jadwal Kapal pada Edit Penugasan FCL kini read-only sesuai REQ-091 (revisi 2026-12-02); skenario yang mengharapkan jadwal enabled sudah digantikan TC-P-080. Catatan 2026-12-16: pada LCL jadwal DAPAT diedit sesuai aturan PO (REG-05 dilepas); FCL read-only (REQ-091)
   @positive @priority-high @REQ-079 @screen-150 @TC-P-069 @deprecated
   Scenario: [DEPRECATED] Mengubah jadwal kapal sebelum status Selesai Muat berhasil
     Given penugasan FCL "ORD6093390506" berstatus "Belum Berangkat"
@@ -962,13 +962,14 @@ Feature: OMS017 Penugasan Tracking
     And sistem menampilkan tabel "Kapal Connecting" berisi Pelabuhan Connecting, Kapal Connecting, Voyage, dan ETD Connecting yang tersimpan
     And label "Berangkat (ETD)" menampilkan tanggal berangkat dan label "Tiba (ETA)" menampilkan tanggal tiba
 
-  # 2026-12-14 bug-candidate REG-05: LCL jadwal kapal editable di Edit (FCL OK).
-  @positive @priority-medium @REQ-091 @REQ-079 @screen-149 @screen-sp-fcl @TC-P-080 @bug-candidate @REG-05
+  # 2026-12-16 keputusan PO: Jadwal Kapal FCL read-only = aturan resmi; REG-05 dilepas (Jadwal Kapal LCL boleh diedit, lihat TC-N-055).
+  @positive @priority-medium @REQ-091 @REQ-079 @screen-149 @screen-sp-fcl @TC-P-080
   Scenario: Jadwal kapal tampil read-only pada Edit Penugasan FCL dan tidak dapat diubah
     Given order FCL Door to Door dengan 1 kontainer sudah ditugaskan (jadwal tersimpan)
     When user membuka menu Aksi "Edit" pada baris penugasan order tersebut
     Then halaman "Edit Penugasan" menampilkan bagian "Jadwal Kapal" sebagai teks read-only
     And tidak ada isian "Voyage", "Nama Kapal", maupun pilihan "Pelayaran" pada halaman tersebut
+    And berlaku sama pada penugasan "Dalam Perjalanan"
 
   @positive @priority-high @REQ-092 @REQ-044 @REQ-081 @screen-sp-fcl @screen-sp-ok @TC-P-081
   Scenario: FCL CY to Door menyimpan kontainer secara parsial tanpa armada dan sopir muat
@@ -1163,8 +1164,8 @@ Feature: OMS017 Penugasan Tracking
     And user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Aksi" pada baris "ORD82090192"
     Then menu "Detail Penugasan" dalam keadaan enabled
-    And menu "Edit Penugasan" tidak tersedia atau dalam keadaan disabled
-    And menu "Isi Data Tracking" tidak tersedia atau dalam keadaan disabled
+    And menu "Edit Penugasan" hilang dari menu Aksi
+    And menu "Isi Data Tracking" hilang dari menu Aksi
 
   @negative @priority-high @REQ-002 @screen-134 @TC-N-003
   Scenario: Shipper tanpa vendor kelolaan mengakses URL Tambah Penugasan secara langsung
@@ -1179,8 +1180,9 @@ Feature: OMS017 Penugasan Tracking
     And terdapat order "ORD-VENDOR-Y" milik vendor "SPS SF"
     And user berada di halaman "Penugasan Tracking"
     When user mengklik tombol "Aksi" pada baris "ORD-VENDOR-Y"
-    Then menu "Edit Penugasan" tidak tersedia atau dalam keadaan disabled
-    And menu "Isi Data Tracking" tidak tersedia atau dalam keadaan disabled
+    Then menu "Edit Penugasan" hilang dari menu Aksi
+    And menu "Isi Data Tracking" hilang dari menu Aksi
+    And PUT /api/penugasan/{id} langsung oleh pihak non-pengelola ditolak 403 "OPERATIONAL_CONTROL_LOCKED"
 
   @negative @priority-medium @REQ-050 @screen-isi-data-tracking @TC-N-005
   Scenario: Update tracking dari Driver Hub tidak memengaruhi data tracking OMS
@@ -1616,39 +1618,49 @@ Feature: OMS017 Penugasan Tracking
   # NEGATIVE - EDIT PENUGASAN (REQ-075 s.d. REQ-079)
   # ==========================================================================
 
-  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
-  @negative @priority-high @REQ-076 @screen-149 @TC-N-052 @bug-candidate @REG-04
-  Scenario: Nopol FTL tidak dapat diubah setelah status Selesai Muat
-    Given penugasan FTL "LKL903902399" sudah mencapai tahap "Selesai Muat"
-    When user berada di halaman "Edit Penugasan"
-    Then field "No. Polisi" dalam keadaan disabled
-    And field "Sopir" dalam keadaan disabled
+  # 2026-12-16 keputusan PO: REQ-076 DIGANTI; kunci hanya Selesai. Tag REG-04 dilepas.
+  @negative @priority-high @REQ-076 @screen-149 @TC-N-052
+  Scenario: Nopol dan sopir FTL tetap dapat diubah setelah Selesai Muat selama penugasan belum Selesai
+    Given penugasan FTL "LKL903902399" berstatus "Dalam Perjalanan" pada tahap "Selesai Muat" dan dikelola pengguna yang login
+    When user membuka menu Aksi "Edit" pada baris penugasan
+    Then field "No. Polisi" dalam keadaan enabled
+    And field "Sopir" dalam keadaan enabled
+    When user mengisi field "No. Polisi" dengan "L 7777 SM"
+    And user mengklik tombol "Simpan"
+    And user mengklik tombol "Simpan" pada dialog "Konfirmasi Penugasan"
+    Then perubahan tersimpan (PUT 200) dan tercatat pada riwayat penugasan
 
-  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
-  @negative @priority-high @REQ-077 @screen-150 @TC-N-053 @bug-candidate @REG-04
-  Scenario: Nopol/armada FCL terkunci setelah status Selesai Muat
-    Given penugasan FCL "ORD6093390506" sudah mencapai tahap "Selesai Muat"
-    When user berada di halaman "Edit Penugasan"
-    Then field "No. Polisi/Jenis Armada" dalam keadaan disabled
-    And field "Sopir/No. WhatsApp" dalam keadaan disabled
+  # 2026-12-16 keputusan PO: REQ-077 DIGANTI; kunci hanya Selesai. Tag REG-04 dilepas.
+  @negative @priority-high @REQ-077 @screen-150 @TC-N-053
+  Scenario: Nopol/armada dan sopir FCL tetap dapat diubah setelah Selesai Muat selama penugasan belum Selesai
+    Given penugasan FCL "ORD6093390506" metode "Door to Door" berstatus "Dalam Perjalanan" pada tahap "Selesai Muat"
+    When user membuka menu Aksi "Edit" pada baris penugasan
+    Then field "No. Polisi/Jenis Armada" dalam keadaan enabled
+    And field "Sopir/No. WhatsApp" dalam keadaan enabled
+    When user mengubah armada muat dan mengklik "Simpan" lalu mengonfirmasi
+    Then perubahan tersimpan (PUT 200)
 
-  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
-  @negative @priority-high @REQ-078 @screen-150 @TC-N-054 @bug-candidate @REG-04
-  Scenario: No. Kontainer dan No. Segel terkunci setelah status melewati Menunggu Proses
+  # 2026-12-16 keputusan PO: REQ-078 DIGANTI; No. Kontainer/Segel bebas diubah sebelum Selesai. Tag REG-04 dilepas.
+  @negative @priority-high @REQ-078 @screen-150 @TC-N-054
+  Scenario: No. Kontainer dan No. Segel tetap dapat diubah saat penugasan Dalam Perjalanan (sebelum Selesai)
     Given penugasan FCL "ORD6093390506" berstatus "Dalam Perjalanan"
-    When user berada di halaman "Edit Penugasan"
-    Then field "No. Kontainer" dalam keadaan disabled
-    And field "No. Segel" dalam keadaan disabled
+    When user membuka menu Aksi "Edit" pada baris penugasan
+    Then field "No. Kontainer" dalam keadaan enabled
+    And field "No. Segel" dalam keadaan enabled
+    When user mengubah "No. Kontainer" dan mengklik "Simpan" lalu mengonfirmasi
+    Then perubahan tersimpan (PUT 200)
 
-  @negative @priority-high @REQ-079 @screen-150 @TC-N-055
-  Scenario: Jadwal kapal terkunci setelah status Selesai Muat
-    Given penugasan FCL "ORD6093390506" sudah mencapai tahap "Selesai Muat"
-    When user berada di halaman "Edit Penugasan"
-    Then field "Pelayaran" dalam keadaan disabled
-    And field "Nama Kapal" dalam keadaan disabled
-    And field "Berangkat (ETD)" dalam keadaan disabled
-    And field "Tiba (ETA)" dalam keadaan disabled
-    And radio "Jenis Jadwal Kapal" dalam keadaan disabled
+  # 2026-12-16 keputusan PO: REQ-079 DIGANTI; Jadwal Kapal LCL bebas diubah sebelum Selesai, FCL read-only (REQ-091).
+  @negative @priority-high @REQ-079 @REQ-091 @screen-150 @TC-N-055
+  Scenario: Jadwal kapal LCL tetap dapat diubah setelah Selesai Muat sedangkan jadwal kapal FCL read-only
+    Given penugasan LCL "Door to Door" berstatus "Dalam Perjalanan" pada tahap "Selesai Muat"
+    When user membuka menu Aksi "Edit" pada baris penugasan
+    Then field "Pelayaran", "Nama Kapal", "Voyage", "Berangkat (ETD)", "Tiba (ETA)" dan pilihan "Direct/Connecting" dalam keadaan enabled
+    When user mengubah "Nama Kapal" dan "Voyage" lalu mengklik "Simpan" dan mengonfirmasi
+    Then perubahan tersimpan (PUT 200) pada order dan tampil saat Edit dibuka ulang
+    And perubahan ETD/ETA ikut mengubah Waktu Perjalanan order
+    When user membuka menu Aksi "Edit" pada penugasan FCL
+    Then bagian "Jadwal Kapal" hanya teks read-only
 
   @negative @priority-high @REQ-034 @REQ-075 @screen-149 @TC-N-056
   Scenario: Mengosongkan field required pada Edit Penugasan diblokir
@@ -1660,7 +1672,7 @@ Feature: OMS017 Penugasan Tracking
     And border field "No. Kontainer" berwarna error
     And perubahan tidak tersimpan
 
-  # 2026-12-14 REG-10: celah UI vs API jenisKontainerId (UI read-only tetap benar).
+  # 2026-12-16 keputusan PO: Jenis Kontainer read-only di UI = aturan; celah API jenisKontainerId (REG-10, tiket di developer) bukan aturan.
   @negative @priority-medium @REQ-075 @screen-150 @TC-N-057 @REG-10
   Scenario: Informasi Order pada halaman Edit tidak dapat diubah
     Given user berada di halaman "Edit Penugasan" untuk order "ORD6093390506"
@@ -1668,12 +1680,17 @@ Feature: OMS017 Penugasan Tracking
     Then nilai "Vendor" tetap "SPS SF"
     And seluruh field Informasi Order dalam keadaan read-only
 
+  # 2026-12-16 keputusan PO: Selesai = kunci resmi (menu hilang, modal URL langsung, server 409).
   @negative @priority-medium @REQ-076 @REQ-079 @screen-127 @TC-N-058
-  Scenario: Penugasan berstatus Selesai tidak dapat diedit
+  Scenario: Penugasan berstatus Selesai tidak dapat diedit (menu Edit hilang, URL langsung = modal, server 409)
     Given penugasan "ORD00986289" berstatus "Selesai"
     And user berada di halaman "Penugasan Tracking"
-    When user mengklik menu aksi "Edit Penugasan" pada baris "ORD00986289"
-    Then seluruh field penugasan dalam keadaan disabled atau menu Edit tidak tersedia
+    When user mengklik tombol "Aksi" pada baris "ORD00986289"
+    Then sistem tidak menampilkan "Edit"
+    And sistem tidak menampilkan "Isi Data Tracking"
+    When user membuka URL "/penugasan-tracking/{id}/edit" secara langsung
+    Then sistem menampilkan modal "Tidak Bisa Edit" dan form tidak dirender
+    And PUT /api/penugasan/{id} langsung ditolak 409 "CANNOT_EDIT_IN_PROGRESS"
 
   @negative @priority-medium @REQ-024 @REQ-081 @REQ-099 @screen-134 @screen-sp-ftl @TC-N-059
   Scenario: Menyimpan pada form basi untuk order yang unitnya sudah penuh ditolak dengan 409
@@ -1890,7 +1907,7 @@ Feature: OMS017 Penugasan Tracking
     When user membuka action menu pada baris order vendor "SPS SF"
     Then menu "Edit Penugasan" dalam keadaan enabled
     When user membuka action menu pada baris order vendor "Vendor Lain"
-    Then menu "Edit Penugasan" tidak tersedia atau dalam keadaan disabled
+    Then menu "Edit Penugasan" hilang dari menu Aksi
 
   @edge @priority-medium @REQ-004 @screen-127 @TC-E-002
   Scenario: Total data tepat 20 hanya menghasilkan satu halaman
@@ -2245,24 +2262,26 @@ Feature: OMS017 Penugasan Tracking
     Then baris riwayat terkait menampilkan sopir dengan nama dan nomor WA
     And baris riwayat terkait menampilkan armada "-"
 
-  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
-  @edge @priority-high @REQ-063 @REQ-078 @screen-150 @screen-isi-data-tracking @TC-E-039 @bug-candidate @REG-04
-  Scenario: No. Kontainer terkunci di halaman Edit namun tetap dapat diubah pada form Selesai Muat
+  # 2026-12-16 keputusan PO: REQ-078 DIGANTI; No. Kontainer bebas diubah di Edit sebelum Selesai. Tag REG-04 dilepas.
+  @edge @priority-high @REQ-063 @REQ-078 @screen-150 @screen-isi-data-tracking @TC-E-039
+  Scenario: No. Kontainer dapat diubah di halaman Edit maupun di form Selesai Muat
     Given penugasan FCL "ORD6093390506" berstatus "Dalam Perjalanan"
-    When user berada di halaman "Edit Penugasan"
-    Then field "No. Kontainer" dalam keadaan disabled
+    When user membuka menu Aksi "Edit" pada baris penugasan
+    Then field "No. Kontainer" dalam keadaan enabled
     When user membuka halaman "Isi Data Tracking" pada tahap "Selesai Muat"
     Then field "No. Kontainer" dalam keadaan editable
 
-  # 2026-12-14 bug-candidate REG-04 (menunggu matriks PO): ekspektasi spec REQ-076..079 dipertahankan.
-  @edge @priority-high @REQ-076 @REQ-077 @REQ-079 @screen-150 @TC-E-040 @bug-candidate @REG-04
-  Scenario: Field terkunci tepat setelah status berpindah ke Selesai Muat
+  # 2026-12-16 keputusan PO: REQ-076/077/079 DIGANTI; batas kunci = Selesai, bukan Selesai Muat. Tag REG-04 dilepas.
+  @edge @priority-high @REQ-076 @REQ-077 @REQ-079 @REQ-091 @screen-150 @TC-E-040
+  Scenario: Field tetap dapat diubah setelah status berpindah ke Selesai Muat dan baru tertutup setelah penugasan Selesai
     Given penugasan FCL "ORD6093390506" berstatus "Belum Berangkat"
     And field "No. Polisi/Jenis Armada" dalam keadaan enabled
     When user menyimpan data tracking tahap "Selesai Muat"
-    And user membuka halaman "Edit Penugasan"
-    Then field "No. Polisi/Jenis Armada" dalam keadaan disabled
-    And field "Nama Kapal" dalam keadaan disabled
+    And user membuka menu Aksi "Edit" pada baris penugasan
+    Then field "No. Polisi/Jenis Armada" dalam keadaan enabled
+    And bagian "Jadwal Kapal" hanya teks read-only (FCL)
+    When user menyimpan data tracking sampai penugasan berstatus "Selesai"
+    Then menu Aksi tidak lagi menampilkan "Edit" dan "Isi Data Tracking"
 
   @edge @priority-medium @REQ-072 @screen-149 @TC-E-041
   Scenario: Membatalkan Edit Penugasan tidak menambah entri riwayat

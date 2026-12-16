@@ -460,3 +460,25 @@ Total skenario tetap **249** (tidak ada yang dihapus). Perubahan:
 | TC-P-059/065/070/081/091/002, TC-E-032 | catatan "perlu keputusan" (ekspektasi tidak diubah) | triase berbeda antar putaran |
 
 Status deprecated dicatat pada field `deprecated`, prefiks judul `[DEPRECATED]`, dan tag `@deprecated` di `.feature`. Rincian: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`.
+
+
+## Addendum — 2026-12-16 (keputusan PO: aturan Edit Penugasan)
+
+Perilaku sistem sekarang ditetapkan PO sebagai aturan yang benar. REQ-076..079 DIGANTI (teks lama USANG di `analysis.md`). Total skenario tetap **249** (tidak ada yang ditambah/dihapus; ID tidak berubah; kategori tetap).
+
+Aturan: (1) penugasan Selesai tidak bisa diedit (menu Edit/Isi Data Tracking hilang, server 409 `CANNOT_EDIT_IN_PROGRESS`, URL `/edit` langsung = modal "Tidak Bisa Edit"); (2) hanya pengelola (Admin/Vendor) yang dapat mengedit (pihak lain: Edit hilang, server 403 `OPERATIONAL_CONTROL_LOCKED`); (3) sebelum Selesai semua field bebas diubah (nopol/armada/sopir, No. Kontainer, No. Segel, Jadwal Kapal LCL); (4) Jadwal Kapal FCL read-only; (5) Jenis Kontainer read-only di UI (celah API = REG-10, bukan aturan).
+
+| ID | Perubahan | Alasan |
+|---|---|---|
+| TC-N-052, TC-N-053, TC-N-054 | judul/steps/expected dibalik: field tetap enabled dan Simpan 200 setelah Selesai Muat / saat Dalam Perjalanan; tag REG-04 dilepas | REQ-076/077/078 DIGANTI |
+| TC-N-055 | jadwal kapal LCL tetap editable setelah Selesai Muat; FCL read-only; REQ ditambah REQ-091 | REQ-079 DIGANTI |
+| TC-E-039, TC-E-040 | No. Kontainer enabled di Edit dan di form Selesai Muat; batas kunci = Selesai (menu Edit hilang); tag REG-04 dilepas | REQ-076..079 DIGANTI |
+| TC-N-058 | steps/expected: menu Edit dan Isi Data Tracking hilang; URL langsung = modal; PUT 409 | kunci Selesai dipertegas (celah server vs UI dipertahankan) |
+| TC-P-080 | tag/catatan REG-05 dilepas; expected tambah "sama pada Dalam Perjalanan" | Jadwal Kapal LCL boleh diedit; FCL read-only resmi |
+| TC-P-069 | tetap DEPRECATED; catatan REG-05 diganti catatan aturan baru | |
+| TC-N-004, TC-E-001, TC-N-002 | expected: Edit "hilang" (bukan disabled); N-004 + PUT 403 OPERATIONAL_CONTROL_LOCKED | aturan pengelola |
+| TC-N-057 | catatan: REG-10 = celah API, bukan aturan; tag REG-10 dipertahankan | |
+| TC-P-066/067/068, TC-E-052 | catatan saja (ekspektasi tetap sesuai) | |
+| TC-P-002 | catatan: pertanyaan terbuka menu Vendor (tanpa Bagikan Tracking/Riwayat Perubahan); ekspektasi tidak diubah | belum ada keputusan |
+
+Cakupan REQ-076..079 kini = aturan baru (status Full tidak berubah). Gap: pergantian tanggal ETD/ETA dan Kapal Connecting LCL, tahap Berangkat Muat/Berangkat Bongkar (tidak bisa dibuat via UI), mode Penugasan di Edit (tenant OMS-only), LTL PUT belum teruji live. Log: `results/_revisi-dok__oms017-aturan-edit__20261216.md`.

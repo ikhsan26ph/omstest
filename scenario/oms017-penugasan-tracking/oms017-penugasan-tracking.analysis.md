@@ -10,7 +10,7 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 > Sumber: `results/_triage__oms017-penugasan-tracking__20261212-tahap4.md`, `results/_verifikasi-ulang-edit-penugasan-detail__20261214.md`, `results/_verifikasi-ulang-penugasan-oms000__20261214.md`, `results/_oms017-state-tracking__20261212.md`, `results/_jendela-entitlement__20261212.md`. Log perubahan: `results/_revisi-dok__oms017-022-2324-000-master__20261214.md`. Hanya kegagalan berstatus SPEC-DRIFT yang direvisi; bug nyata dipertahankan sebagai ekspektasi spec dan diberi tag bug-candidate.
 > - **Model status nyata**: status penugasan hanya `Belum Berangkat` (BELUM_BERANGKAT), `Dalam Perjalanan` (IN_PROGRESS), `Selesai` (SELESAI) (+ penugasan dibatalkan/dialihkan pada pesan server). "Menunggu/Ditugaskan/Menuju Muat/Tiba Muat/Tiba Bongkar" bukan status penugasan; tahap tracking (`latestTracking`): BERANGKAT_MUAT, SELESAI_MUAT, BERANGKAT_BONGKAR, SELESAI_BONGKAR. Filter Status daftar hanya 3 nilai (tanpa Dibatalkan), sehingga penugasan Dibatalkan tidak dapat dibuat/ditemukan (TC-N-015 blocked).
 > - **Action menu (REQ-007)**: `Isi Kendala` dan `Alihkan Armada` adalah fitur TMS. OMS-only: FTL belum Selesai = 5 opsi; FCL/LCL Door to Door atau CY to Door = 6 opsi (dengan Penugasan Sopir Bongkar); Door to CY / CY to CY = 5 opsi. Tenant dengan TMS: FTL 7, FCL D2D/CY to Door 7, Door to CY 6. (TC-P-008/009/012 direvisi.)
-> - **Edit Penugasan (REQ-075..079)**: halaman Edit terbuka di SEMUA status kecuali Selesai (modal "Tidak Bisa Edit - Tidak bisa melakukan edit karena sudah dalam proses pengiriman", form tidak dirender; server 409). Pada Belum Berangkat dan Dalam Perjalanan (semua tahap) tidak ada pembatasan per field di UI maupun server (61 halaman, 345 kontrol, 10 Simpan nyata). Pembatasan field per status **MENUNGGU matriks Edit Penugasan dari PO** (matriks 2026-11-26 hanya untuk Edit Order). Ekspektasi REQ-076..079 pada TC-N-052/053/054, TC-E-039/040 dipertahankan dan ditandai **bug-candidate REG-04**. Jadwal Kapal: FCL read-only (REQ-091), LCL masih editable = **REG-05**; penugasan kelola vendor menampilkan banner read-only tetapi form aktif = **REG-09**; `jenisKontainerId` diterima API = **REG-10**.
+> - **[Pembatasan field/REG-04/REG-05 di bullet ini USANG, digantikan blok Revisi 2026-12-16 di bawah]** **Edit Penugasan (REQ-075..079)**: halaman Edit terbuka di SEMUA status kecuali Selesai (modal "Tidak Bisa Edit - Tidak bisa melakukan edit karena sudah dalam proses pengiriman", form tidak dirender; server 409). Pada Belum Berangkat dan Dalam Perjalanan (semua tahap) tidak ada pembatasan per field di UI maupun server (61 halaman, 345 kontrol, 10 Simpan nyata). Pembatasan field per status **MENUNGGU matriks Edit Penugasan dari PO** (matriks 2026-11-26 hanya untuk Edit Order). Ekspektasi REQ-076..079 pada TC-N-052/053/054, TC-E-039/040 dipertahankan dan ditandai **bug-candidate REG-04**. Jadwal Kapal: FCL read-only (REQ-091), LCL masih editable = **REG-05**; penugasan kelola vendor menampilkan banner read-only tetapi form aktif = **REG-09**; `jenisKontainerId` diterima API = **REG-10**.
 > - **Filter Tahapan Tracking (REQ-015)** hanya mencocokkan tahap terkini dan hanya 2 opsi (Selesai Muat, Selesai Bongkar) = **bug-candidate REG-03** (ekspektasi dipertahankan).
 > - **Mode Penugasan (REQ-065a/094)**: tenant OMS-only tidak merender Mode Penugasan maupun banner PIC; payload otomatis `usePengurus: true` (`modePenugasan=PENGURUS`). Pada tenant TMS+OMS tampil per card (diverifikasi di jendela entitlement 2026-12-13: TC-P-084/085/089/071 passed).
 > - **Riwayat Penugasan (REQ-072)**: tanpa perubahan, pop-up memuat satu entri "Penugasan Awal"; tidak ada empty state (TC-N-051 direvisi). **History Tracking (REQ-071)**: tab FCL kini `Per Lokasi` + `Timeline`, sama dengan LTL (TC-E-036 direvisi).
@@ -18,6 +18,13 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 > - Pop-up simpan per card kini berjudul "Konfirmasi Penugasan" (spec/keputusan 2026-11-25: "Penugasan Berhasil"), format tanggal Detail "DD/MM/YYYY, HH.mm", Info Order Edit FTL tanpa Jumlah Armada, menu Vendor tanpa Bagikan Tracking/Riwayat Perubahan: **belum diputuskan drift atau bug** (triase 11 vs 12 Des berbeda) - tercatat di `notes` TC-P-070/081/091/059/065/002, ekspektasi tidak diubah.
 > - Batas foto Isi Data Tracking = "Maks. 6 foto baru, 10MB per foto" vs REQ-057 4 MB: menunggu verifikasi/keputusan PO (TC-N-037, TC-E-026 tidak diubah).
 > - Data bertahap tersedia untuk skenario tracking: lihat `results/_oms017-state-tracking__20261212.md`.
+>
+> ## Revisi 2026-12-16 - keputusan PO: aturan Edit Penugasan (perilaku sistem sekarang = aturan benar)
+> Sumber: `shared/tickets/2026-12-16-draf-matriks-edit-penugasan.md`, `results/_draf-matriks-edit-penugasan__20261216.md`, `results/_verifikasi-ulang-edit-via-menu__20261215.md`. Log: `results/_revisi-dok__oms017-aturan-edit__20261216.md`.
+> - **REQ-076, REQ-077, REQ-078, REQ-079 DIGANTI 2026-12-16** (teks lama dipertahankan di baris REQ sebagai USANG). Tag bug-candidate REG-04 dan REG-05 DILEPAS.
+> - Aturan baru: (1) penugasan **Selesai** tidak bisa diedit (Edit dan Isi Data Tracking hilang dari menu Aksi; server 409 `CANNOT_EDIT_IN_PROGRESS`; URL `/edit` langsung = modal "Tidak Bisa Edit"); (2) hanya **pengelola** penugasan (Admin atau Vendor) yang dapat mengedit (pihak lain: Edit hilang dari menu, server 403 `OPERATIONAL_CONTROL_LOCKED`; Vendor tidak melihat penugasan yang dikelola Admin); (3) sebelum Selesai (Belum Berangkat dan Dalam Perjalanan, semua tahap) SEMUA field bebas diubah dan tersimpan: nopol/armada/Jenis Armada/sopir + WA, No. Kontainer, No. Segel, dan Jadwal Kapal LCL (Direct/Connecting, Pelayaran, Nama Kapal, Voyage, tanggal; perubahan ETD/ETA ikut mengubah Waktu Perjalanan order); (4) Jadwal Kapal **FCL read-only** (REQ-091); (5) **Jenis Kontainer read-only di UI** - API yang menerima `jenisKontainerId` tetap CELAH (tiket REG-10 di developer), bukan aturan.
+> - Admin dan Vendor berperilaku sama. **Pertanyaan terbuka:** menu Aksi Vendor tidak punya "Bagikan Tracking" dan "Riwayat Perubahan" (belum ada keputusan; ekspektasi TC-P-002 tidak diubah).
+> - Skenario terdampak: TC-N-052/053/054/055, TC-E-039/040, TC-N-058, TC-P-080 (REG-05 dilepas), TC-N-004/TC-E-001/TC-N-002 (Edit hilang, 403), TC-P-069 (tetap deprecated), catatan TC-P-066/067/068/057. REG-09 (banner read-only pada penugasan kelola vendor) tidak termasuk revisi ini. Total skenario tetap 249.
 
 
 ---
@@ -156,10 +163,10 @@ Ruang lingkup modul: pengelolaan penugasan armada/sopir terhadap order (FTL, LTL
 | ID | Requirement | Deskripsi | Aturan Validasi / Kondisi | Acceptance Criteria |
 |---|---|---|---|---|
 | REQ-075 | Bagian "Informasi Order" pada Edit | Halaman Edit menampilkan Informasi Order: ID Order, Vendor, Kota Asal, Kota Tujuan, Pelabuhan Asal (khusus FCL/LCL), Pelabuhan Tujuan (khusus FCL/LCL), Jenis Armada/Kontainer, Jumlah Armada/Kontainer, Metode Pengiriman (khusus FCL/LCL), Tanggal Permintaan Muat. | Pelabuhan Asal, Pelabuhan Tujuan, dan Metode Pengiriman hanya tampil untuk FCL/LCL. Informasi order bersifat read-only. | Order FTL → 3 field khusus FCL/LCL tidak tampil; Order FCL → seluruh field tampil. |
-| REQ-076 | Editability FTL/LTL | Untuk FTL/LTL, nopol/armada (dan sopir) dapat diubah sampai status Selesai Muat. | Setelah status Selesai Muat tercapai/terlewati, field tidak dapat diubah lagi. | Status Belum Berangkat → nopol dapat diubah; setelah Selesai Muat → nopol tidak dapat diubah. **Catatan 2026-12-14**: BUG-CANDIDATE REG-04 (menunggu matriks Edit Penugasan PO) - live Edit terbuka di semua status kecuali Selesai (modal "Tidak Bisa Edit", server 409); spec dipertahankan. |
-| REQ-077 | Editability nopol/armada FCL/LCL | Untuk FCL/LCL, nopol/armada dapat diubah sampai status Selesai Muat. | Setelah Selesai Muat, nopol/armada terkunci. | Sesuai kondisi status, field nopol/armada aktif atau terkunci. **Catatan 2026-12-14**: BUG-CANDIDATE REG-04 (menunggu matriks Edit Penugasan PO) - live Edit terbuka di semua status kecuali Selesai (modal "Tidak Bisa Edit", server 409); spec dipertahankan. |
-| REQ-078 | Editability No. Kontainer & No. Segel | Untuk FCL/LCL, No. Kontainer dan No. Segel hanya dapat diubah sampai status Menunggu Proses (belum berangkat). | Setelah status berpindah dari Menunggu Proses, No. Kontainer & No. Segel terkunci pada halaman Edit. Catatan: perubahan tetap dimungkinkan lewat form Selesai Muat (REQ-063). | Status masih Menunggu Proses → field editable; status sudah lanjut → field terkunci di halaman Edit. **Catatan 2026-12-14**: BUG-CANDIDATE REG-04 (menunggu matriks Edit Penugasan PO) - live Edit terbuka di semua status kecuali Selesai (modal "Tidak Bisa Edit", server 409); spec dipertahankan. |
-| REQ-079 | Editability Jadwal Kapal | Jadwal kapal dapat diubah sampai status Selesai Muat. | Setelah Selesai Muat, jadwal kapal terkunci. | Sebelum Selesai Muat → jadwal kapal editable; setelah Selesai Muat → terkunci. **Catatan 2026-12-14**: BUG-CANDIDATE REG-04 (menunggu matriks Edit Penugasan PO) - live Edit terbuka di semua status kecuali Selesai (modal "Tidak Bisa Edit", server 409); spec dipertahankan. LCL jadwal editable = REG-05. |
+| REQ-076 | Editability FTL/LTL **[DIGANTI 2026-12-16]** | **DIGANTI 2026-12-16 (keputusan PO):** Edit Penugasan FTL/LTL: sebelum penugasan Selesai (Belum Berangkat dan Dalam Perjalanan, semua tahap) SEMUA field bebas diubah dan tersimpan - nopol/armada, Jenis Armada (manual), sopir + No. WA. Hanya penugasan berstatus **Selesai** yang tidak bisa diedit. | Selesai: item Edit dan Isi Data Tracking hilang dari menu Aksi; server menolak 409 `CANNOT_EDIT_IN_PROGRESS`; bila URL `/edit` dibuka langsung tampil modal "Tidak Bisa Edit". Hanya pengelola penugasan (Admin atau Vendor) yang dapat mengedit; pihak lain: Edit hilang dari menu, server 403 `OPERATIONAL_CONTROL_LOCKED` (Vendor tidak melihat penugasan yang dikelola Admin). Admin dan Vendor berperilaku sama. | Belum Berangkat/Dalam Perjalanan (termasuk setelah Selesai Muat) -> nopol/sopir dapat diubah, Simpan 200; Selesai -> tidak dapat diedit (menu hilang, modal URL langsung, server 409). Tag bug-candidate REG-04 dilepas. **[USANG - teks lama, jangan dipakai]** Untuk FTL/LTL, nopol/armada (dan sopir) dapat diubah sampai status Selesai Muat. Setelah status Selesai Muat tercapai/terlewati, field tidak dapat diubah lagi. Status Belum Berangkat → nopol dapat diubah; setelah Selesai Muat → nopol tidak dapat diubah. |
+| REQ-077 | Editability nopol/armada FCL/LCL **[DIGANTI 2026-12-16]** | **DIGANTI 2026-12-16:** FCL/LCL: nopol/armada, Jenis Armada, sopir muat + WA bebas diubah sebelum Selesai (tidak terkunci setelah Selesai Muat). Tidak ada kontrol ini pada metode CY to Door/CY to CY. | Kunci hanya Selesai dan pengelola (lihat REQ-076). | Dalam Perjalanan, tahap Selesai Muat -> armada muat/sopir muat enabled dan Simpan 200. Tag REG-04 dilepas. **[USANG - teks lama, jangan dipakai]** Untuk FCL/LCL, nopol/armada dapat diubah sampai status Selesai Muat. Setelah Selesai Muat, nopol/armada terkunci. Sesuai kondisi status, field nopol/armada aktif atau terkunci. |
+| REQ-078 | Editability No. Kontainer & No. Segel **[DIGANTI 2026-12-16]** | **DIGANTI 2026-12-16:** FCL/LCL: No. Kontainer dan No. Segel bebas diubah di halaman Edit sampai penugasan Selesai (tidak hanya sampai Belum Berangkat). Perubahan lewat form Selesai Muat (REQ-063) tetap ada. | Kunci hanya Selesai dan pengelola (lihat REQ-076). **Jenis Kontainer** read-only di UI; API yang menerima `jenisKontainerId` = celah (tiket REG-10 di developer), BUKAN aturan. | Belum Berangkat/Dalam Perjalanan -> No. Kontainer/No. Segel enabled dan Simpan 200; Selesai -> tidak dapat diedit. Tag REG-04 dilepas. **[USANG - teks lama, jangan dipakai]** Untuk FCL/LCL, No. Kontainer dan No. Segel hanya dapat diubah sampai status Menunggu Proses (belum berangkat). Setelah status berpindah dari Menunggu Proses, No. Kontainer & No. Segel terkunci pada halaman Edit. Catatan: perubahan tetap dimungkinkan lewat form Selesai Muat (REQ-063). Status masih Menunggu Proses → field editable; status sudah lanjut → field terkunci di halaman Edit. |
+| REQ-079 | Editability Jadwal Kapal **[DIGANTI 2026-12-16]** | **DIGANTI 2026-12-16:** **Jadwal Kapal LCL** (Jenis Direct/Connecting, Pelayaran, Nama Kapal, Voyage, Closing Time, ETD, ETA, Kapal Connecting) bebas diubah sebelum Selesai, termasuk setelah Selesai Muat; perubahan ETD/ETA ikut mengubah Waktu Perjalanan order (perubahan berdampak level order). **Jadwal Kapal FCL read-only** di Edit (REQ-091). | Kunci hanya Selesai dan pengelola (lihat REQ-076). Pergantian tanggal ETD/ETA dan Kapal Connecting LCL belum diuji live. | LCL Dalam Perjalanan (Selesai Muat) -> Nama Kapal/Voyage dapat diubah, PUT 200 tersimpan di order; FCL -> teks read-only. Tag REG-05 dilepas. **[USANG - teks lama, jangan dipakai]** Jadwal kapal dapat diubah sampai status Selesai Muat. Setelah Selesai Muat, jadwal kapal terkunci. Sebelum Selesai Muat → jadwal kapal editable; setelah Selesai Muat → terkunci. |
 
 ### L. Riwayat Perubahan
 
@@ -279,18 +286,18 @@ Sumber: spesifikasi improvement dari user + verifikasi live staging 2026-11-25 s
 - 2a. Order FTL → tampil "Jenis Armada", tanpa Metode Pengiriman; Order FCL/LCL → tampil "Jenis Kontainer" dan Metode Pengiriman.
 - 1a. User memilih action "Riwayat Perubahan" langsung dari daftar (REQ-080).
 
-### UF-06 — Edit Penugasan (REQ-075 s.d. REQ-079)
+### UF-06 — Edit Penugasan (REQ-075 s.d. REQ-079) — DIGANTI 2026-12-16 (keputusan PO)
 **Flow Utama**
-1. User memilih action "Edit" pada baris penugasan.
-2. Sistem menampilkan Informasi Order (read-only) dan form penugasan yang dapat diubah.
-3. User mengubah data yang diizinkan sesuai status penugasan.
-4. User klik "Simpan" → konfirmasi → data tersimpan, perubahan tercatat pada Riwayat Penugasan.
+1. User (pengelola penugasan: Admin atau Vendor) memilih action "Edit" pada baris penugasan (item hanya ada bila penugasan belum Selesai dan user = pengelola).
+2. Sistem menampilkan Informasi Order (read-only; Jenis Kontainer read-only) dan form penugasan.
+3. User mengubah field apa pun: nopol/armada, Jenis Armada, sopir + WA, No. Kontainer, No. Segel; pada LCL juga Jadwal Kapal. FCL: Jadwal Kapal read-only.
+4. User klik "Simpan" -> dialog "Konfirmasi Penugasan" -> data tersimpan, perubahan tercatat pada Riwayat Penugasan.
 
 **Alternatif / Percabangan**
-- 3a. FTL/LTL, status sudah Selesai Muat → nopol/armada tidak dapat diubah.
-- 3b. FCL/LCL, status sudah lewat Menunggu Proses → No. Kontainer & No. Segel tidak dapat diubah di halaman Edit.
-- 3c. FCL/LCL, status sudah Selesai Muat → nopol/armada dan jadwal kapal tidak dapat diubah.
-- 4a. Field required dikosongkan → helper error + border error, penyimpanan diblokir.
+- 1a. Penugasan Selesai -> item Edit dan Isi Data Tracking hilang dari menu Aksi; URL `/edit` langsung = modal "Tidak Bisa Edit"; server 409 `CANNOT_EDIT_IN_PROGRESS`.
+- 1b. User bukan pengelola penugasan (Admin membuka penugasan vendor "dikelola vendor", atau sebaliknya) -> Edit hilang dari menu; server 403 `OPERATIONAL_CONTROL_LOCKED`.
+- 3a. **[USANG]** "FTL/LTL sudah Selesai Muat -> nopol tidak dapat diubah", "FCL/LCL lewat Menunggu Proses -> No. Kontainer/Segel terkunci", "FCL/LCL Selesai Muat -> nopol dan jadwal kapal terkunci" tidak berlaku lagi (diganti aturan di atas).
+- 4a. Field required dikosongkan -> helper error + border error, penyimpanan diblokir.
 
 ### UF-07 — Simpan Parsial Penugasan FTL/FCL (REQ-081 s.d. REQ-101) — improvement 2026-11
 **Prasyarat:** order FTL/FCL dengan total unit ≥ 2 (REQ-083).
@@ -327,7 +334,7 @@ Sumber: spesifikasi improvement dari user + verifikasi live staging 2026-11-25 s
 | **Pengurus/Admin (web)** | Ya | Ya | Ya | Ya | Ya | Ya | Satu-satunya pihak yang dapat mengisi data tracking; tidak melalui Driver Hub (REQ-050). |
 
 Catatan matriks:
-- Aksi Edit tetap tunduk pada aturan editability berbasis status (REQ-076 s.d. REQ-079) meskipun role memiliki akses penuh.
+- Aksi Edit tunduk pada dua kunci (keputusan PO 2026-12-16): penugasan **Selesai** tidak bisa diedit, dan hanya **pengelola** penugasan (Admin atau Vendor) yang dapat mengedit. Tidak ada kunci per field/tahap sebelum Selesai. **[USANG: "aturan editability berbasis status REQ-076 s.d. REQ-079"]**. Menu Aksi Vendor tidak memiliki "Bagikan Tracking" dan "Riwayat Perubahan" - PERTANYAAN TERBUKA (belum ada keputusan).
 - Driver / Driver Hub **tidak** memiliki akses tulis pada modul ini.
 
 ---
@@ -765,7 +772,7 @@ Detail untuk order FCL berstatus `Belum Berangkat`, dengan tombol Edit di header
 
 **Catatan perilaku:**
 - Untuk FCL, tab pertama History Tracking bernama `Per Tahapan` (vs `Per Lokasi` pada LTL di 133a) — selector harus per-jenis shipment. **[Usang 2026-12-14: live FCL kini `Per Lokasi` + `Timeline`, sama dengan LTL; lihat TC-E-036.]**
-- Tombol `Edit Penugasan` tampil di header hanya saat status `Belum Berangkat` (dukungan REQ-076–REQ-079).
+- Tombol `Edit Penugasan` tampil di header hanya saat status `Belum Berangkat` (dukungan REQ-076–REQ-079). **[Usang 2026-12-16: Edit tersedia di Belum Berangkat dan Dalam Perjalanan; hanya hilang saat Selesai atau user bukan pengelola.]**
 - Typo pada data dummy: `Maksassar (MAK)`.
 
 ---
@@ -817,11 +824,11 @@ Form penugasan FCL dengan seluruh field terisi dan bagian `Pilih Order` sudah be
 | Tiba (ETA) | datepicker | filled | value `25/08/2026` | `getByLabel('Tiba (ETA)')` |
 | Tombol Batal / Simpan | button | enabled | `Batal` / `Simpan` | `getByRole('button', { name: 'Simpan' })` |
 
-**Catatan perilaku:** semua field kontainer & jadwal **enabled** pada state ini (status penugasan setara `Menunggu Proses`/`Belum Berangkat`) → baseline untuk REQ-077/REQ-078/REQ-079.
+**Catatan perilaku:** semua field kontainer & jadwal **enabled** pada state ini (status penugasan setara `Menunggu Proses`/`Belum Berangkat`) → baseline untuk REQ-077/REQ-078/REQ-079. **[2026-12-16: seluruh field enabled sampai Selesai; Jadwal Kapal FCL read-only, REQ-079 DIGANTI.]**
 
 ---
 
-### 150 — Edit Penugasan FCL (No. Kontainer & No. Segel terkunci)
+### 150 — Edit Penugasan FCL (No. Kontainer & No. Segel terkunci) **[USANG 2026-12-16: mockup kunci No. Kontainer/Segel tidak berlaku; field tersebut bebas diubah sebelum Selesai]**
 
 Varian 149 dengan hanya 1 card kontainer, dan field `No. Kontainer` & `No. Segel` dirender **abu/disabled**. Ini adalah bukti visual REQ-078.
 
@@ -836,7 +843,7 @@ Varian 149 dengan hanya 1 card kontainer, dan field `No. Kontainer` & `No. Segel
 | Tombol Batal / Simpan | button | enabled | `Batal` / `Simpan` | `getByRole('button', { name: 'Simpan' })` |
 
 **Catatan perilaku:**
-- Kombinasi state (No. Kontainer/No. Segel terkunci, armada & jadwal kapal masih editable) = status sudah lewat `Menunggu Proses` namun belum `Selesai Muat` → tepat mencerminkan REQ-077 + REQ-078 + REQ-079.
+- Kombinasi state (No. Kontainer/No. Segel terkunci, armada & jadwal kapal masih editable) = status sudah lewat `Menunggu Proses` namun belum `Selesai Muat` → tepat mencerminkan REQ-077 + REQ-078 + REQ-079. **[USANG 2026-12-16: tidak ada pengunci per status; REQ-077/078/079 DIGANTI.]**
 - `Jumlah Kontainer : 2` tetapi hanya 1 card kontainer dirender — inkonsistensi mockup vs REQ-029 (lihat D-14).
 
 ---
